@@ -1,0 +1,11 @@
+GitHub commands
+
+Create/merge branches on GitHub itself I reckon as its easier to create and then when merging easier to deal with conflicts 
+
+git branch or git status = See what branch you're currently on
+git checkout <branch_name> = switches you from branch you're currently on to <branch_name>
+git commit -m "xxxxxx" = saves changes with describing message
+git push = pushes changes to your GitHub branch 
+
+
+
