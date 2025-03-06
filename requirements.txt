@@ -1,0 +1,16 @@
+# Flask Functionality Packages
+Flask-Login
+Flask-Migrate
+Flask-Script
+Flask-SQLAlchemy
+Flask-WTF
+Flask-Admin
+WTForms
+
+# Flask Framework Packages
+click
+Flask
+itsdangerous
+Jinja2
+MarkupSafe
+Werkzeug
