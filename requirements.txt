@@ -6,6 +6,8 @@ Flask-SQLAlchemy
 Flask-WTF
 Flask-Admin
 WTForms
+python-dotenv
+pyotp
 
 # Flask Framework Packages
 click
