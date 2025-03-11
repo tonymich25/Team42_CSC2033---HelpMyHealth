@@ -1,10 +1,17 @@
 from flask import Flask
-import os
+import base64
+import secrets
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
-from flask_login import UserMixin, LoginManager
 from sqlalchemy import MetaData
+from datetime import datetime
+from flask_login import UserMixin
+from dotenv import load_dotenv
+import pyotp
+import os
 
+# Loading the env file
+load_dotenv()
 app = Flask(__name__)
 
 # SECRET KEY FOR FLASK FORMS
@@ -48,11 +55,147 @@ class User(db.Model, UserMixin):
     # Role information
     role = db.Column(db.String(100), nullable=False)
 
+    # Log information
+    log = db.relationship("Log", uselist=False, back_populates="user")
+
+    # MFA information
+    multifactorkey = db.Column(db.String(100), nullable=False)
+    multifactorenabled = db.Column(db.Boolean, nullable=False)
+
+    # Salt for runtime encryption key
+    salt = db.Column(db.String(100), nullable=False)
+
+    # Login manager properties
+    active = db.Column(db.Boolean, nullable=False, default=True)
+
+    # List of the user's communities
+    communities = db.relationship("Community", back_populates="user")
+
+    xp = db.Column(db.Integer, nullable=False)
+    height = db.Column(db.Integer, nullable=False)
+    weight = db.Column(db.Integer, nullable=False)
+    weight_goal = db.Column(db.Integer, nullable=True)
+    age = db.Column(db.Integer, nullable=False)
+    gender = db.Column(db.String(100), nullable=False)
+    avatar = db.Column(db.Integer, nullable=True)
+    calorie_goal = db.Column(db.Integer, nullable=True)
+    meal_plans = db.relationship("MealPlan", back_populates="user")
+
+    # User posts
+    posts = db.relationship("Post", back_populates="user")
+
     # Declaring a constructor
-    def __init__(self, email, firstname, lastname, phone, password):
+    def __init__(self, email, firstname, lastname, phone, password, height, weight, age, gender):
         self.email = email
         self.firstname = firstname
         self.lastname = lastname
         self.phone = phone
         self.password = password
         self.role = "end_user"
+        self.multifactorkey = pyotp.random_base32()
+        self.multifactorenabled = False
+        self.salt = base64.b64encode(secrets.token_bytes(32)).decode()
+        self.xp = 0
+        self.height = height
+        self.weight = weight
+        self.age = age
+        self.gender = gender
+
+
+class Log(db.Model):
+    __tablename__ = 'logs'
+
+    # Declaring the fields for the log table
+    id = db.Column(db.Integer, primary_key=True)
+    userid = db.Column(db.Integer, db.ForeignKey('users.id'))
+    registration = db.Column(db.DateTime, nullable=False)
+    latestlogin = db.Column(db.DateTime, nullable=True)
+    previouslogin = db.Column(db.DateTime, nullable=True)
+    latestIP = db.Column(db.String(100), nullable=True)
+    previousIP = db.Column(db.String(100), nullable=True)
+    user = db.relationship("User", back_populates="log")
+
+    # Declaring the constructor
+    def __init__(self, userid):
+        self.userid = userid
+        self.registration = datetime.now()
+
+class Post(db.Model):
+    __tablename__ = 'posts'
+    # Declaring the fields for the posts table
+    id = db.Column(db.Integer, primary_key=True)
+    userid = db.Column(db.Integer, db.ForeignKey('users.id'))
+    communityid = db.Column(db.Integer, db.ForeignKey('communities.id'))
+    created = db.Column(db.DateTime, nullable=False)
+    title = db.Column(db.Text, nullable=False)
+    body = db.Column(db.Text, nullable=False)
+    user = db.relationship("User", back_populates="posts")
+    community = db.relationship("Community", back_populates="posts")
+
+    # Declaring the constructor
+    def __init__(self, userid, communityid, title, body):
+        self.userid = userid
+        self.communityid = communityid
+        self.created = datetime.now()
+        self.title = title
+        self.body = body
+
+class Community(db.Model):
+    __tablename__ = 'communities'
+    # Declaring the fields for the communities table
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.Text, nullable=False)
+    users = db.relationship("User", order_by=User.id, back_populates="community")
+    posts = db.relationship("Post", order_by=Post.id, back_populates="community")
+    challenges = db.Column(db.Text, nullable=True)
+
+    # Declaring the constructor
+    def __init__(self, name):
+        self.name = name
+        self.users = []
+
+class Workout(db.Model):
+    __tablename__ = 'workouts'
+    # Declaring the fields for the workouts table
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.Text, nullable=False)
+    difficulties = db.Column(db.Text, nullable=True)
+    description = db.Column(db.String(100), nullable=True)
+    # video?
+
+    # Declaring the constructor
+    def __init__(self, name, difficulties, description):
+        self.name = name
+        self.difficulties = difficulties
+        self.description = description
+
+class Meal(db.Model):
+    __tablename__ = 'meals'
+    # Declaring the fields for the meals table
+    name = db.Column(db.String(100), nullable=True)
+    id = db.Column(db.Integer, primary_key=True)
+    calories = db.Column(db.Integer, nullable=False)
+    ingredients = db.Column(db.Text, nullable=True)
+
+    # Declaring the constructor
+    def __init__(self, name, calories, ingredients):
+        self.name = name
+        self.calories = calories
+        self.ingredients = ingredients
+
+
+
+class MealPlan(db.Model):
+    __tablename__ = 'mealPlans'
+    # Declaring the fields for the meal plans table
+    id = db.Column(db.Integer, primary_key=True)
+    total_calories = db.Column(db.Integer, nullable=False)
+    meals = db.relationship("Meal", order_by=Meal.id, back_populates="mealplan")
+    user = db.relationship("User", back_populates="mealplan")
+
+    # Declaring the constructor
+    def __init__(self, total_calories, meals, user):
+        self.total_calories = total_calories
+        self.meals = meals
+        self.user = user
+
