@@ -11,7 +11,7 @@ def create():
 def posts():
 
 
-def update(id):
+def update():
 
 
-def delete(id):
+def delete():
