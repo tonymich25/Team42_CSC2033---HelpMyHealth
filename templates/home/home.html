@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h1>THIS IS THE HOME PAGE</h1>
+
+
+    <div class="container">
+    <div class="box"></div>
+        <div class="p-2 row">
+            <div class="col-12">
+                <div class="p-2 bg-light border border-primary" style="text-align: left">
+
+                    <table class="table">
+                            <tr>
+                                <td> Age: </td>
+                                {% if age == None %}
+                                        <td>--</td>
+                                    {% else %}
+                                        <td> {{ age }}</td>
+                                    {% endif %}
+                            </tr>
+                            <tr>
+                                <td> Height: </td>
+                                {% if height == None %}
+                                        <td>--</td>
+                                    {% else %}
+                                        <td>{{ height }}</td>
+                                    {% endif %}
+
+                            </tr>
+                            <tr>
+                                <td> Weight: </td>
+                                {% if weight == None %}
+                                        <td>--</td>
+                                    {% else %}
+                                        <td>{{ weight }}</td>
+                                    {% endif %}
+
+                            </tr>
+                            <tr>
+                                <td> Weight Goal: </td>
+                                {% if weight_goal == None %}
+                                    <td>--</td>
+                                {% else %}
+                                    <td>{{ weight_goal }}</td>
+                                {% endif %}
+                            </tr>
+                            <tr>
+                                <td> BMI: </td>
+                                {% if bmi == None %}
+                                        <td>--</td>
+                                    {% else %}
+                                        <td>{{ bmi }}</td>
+                                    {% endif %}
+
+
+
+                            </tr>
+
+
+
+                        </table>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+{% endblock %}
