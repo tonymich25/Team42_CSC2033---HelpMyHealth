@@ -1,0 +1,21 @@
+version: '3.8'
+services:
+  db:
+    image: postgres:latest
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password123!
+      POSTGRES_DB: HelpMyHealth
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  app:
+    build: .
+    container_name: helpmyhealth
+    ports:
+      - "5000:5000"
+    depends_on:
+      - db
+
