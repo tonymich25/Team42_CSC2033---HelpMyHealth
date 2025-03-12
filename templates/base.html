@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>App Test</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.6"></script>
+</head>
+<body>
+
+    <a class="nav-item nav-link" href="{{ url_for('home.home') }}">Home</a>
+
+    <div class="container-fluid p-3 my-5 text-center">
+            {% block content %}
+                <!-- The content of any template extending the base template will be embedded in this block -->
+            {% endblock %}
+    </div>
+</body>
+</html>
