@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create an Account</title>
+    <style>
+        /* Reset default margin and padding */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Full page styling */
+        body {
+            font-family: Arial, sans-serif;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: url(../images/login_background.jpg) no-repeat center center/cover;
+            background-blend-mode:darken;
+            background-size: cover;
+            background-attachment: fixed; /* Makes background fixed when scrolling */
+        }
+
+        /* Centering the form container */
+        .container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            max-width: 1200px;
+            height: 80%;
+            background: rgba(0, 0, 0, 0.5); /* Transparent overlay for better contrast */
+            border-radius: 10px;
+        }
+
+        /* Center section with the form */
+        .center-side {
+            width: 100%;
+            max-width: 400px; /* Limit form box width */
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column; /* Align items vertically */
+            height: 100%;
+        }
+
+        /* Form container */
+        .form-container {
+            height: 600px;
+            background-color: rgba(255, 255, 255, 0.282);
+            padding: 70px;
+            border-radius: 15px;
+            border-color: rgb(255, 255, 255);
+            border: 1px solid #ddd;
+            color: #fff;
+            width: 450px;
+            max-width: 700px;
+            text-align: center; /* Centers all inline elements inside the form */
+
+        }
+
+        .logo{
+            width: 120px;
+            display: block;
+            margin-right: auto;
+            margin-left: auto;
+        }
+
+
+        /* Header for the form */
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            margin-top: 50px;
+        }
+
+        /* Input fields */
+        .input-field {
+            width: 100%;
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 15px;
+            border: 1px solid #ddd;
+            background-color: #f7f7f7ab;
+        }
+
+        .input-field::placeholder {
+            color: rgb(255, 255, 255); /* Placeholder text color */
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+
+        /* Sign up button */
+        .btn {
+            width: 60%;
+            height: auto;
+            padding: 15px;
+            background-color: #4CA851;
+            border: none;
+            color: white;
+            font-size: 16px;
+            border-radius: 25px;
+            cursor: pointer;
+            display: block;
+            margin: 0 auto; 
+            text-align: center;
+        }
+
+        .btn:hover {
+            background-color: #408E4E;
+        }
+
+        /* Social sign-up buttons section */
+        .or-sign-up {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .social-buttons {
+            display: flex;
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        .social-btn {
+            width: 40px;
+            height: 40px;
+            background-color: #fff;
+            margin: 0 5px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .social-btn img {
+            width: 24px;
+            height: 24px;
+        }
+
+        /* Login link */
+        .login-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #ccc;
+        }
+
+        .login-link a {
+            color: #ffffff;
+            text-decoration: none;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="center-side">
+        <div class="form-container">
+            <img src="" alt="Logo" class="logo">
+            <h2>Create an Account</h2>
+            <form action="#">
+                <input type="text" class="input-field" placeholder="Username" required>
+                <input type="email" class="input-field" placeholder="Email Address" required>
+                <input type="password" class="input-field" placeholder="Password" required>
+                <input type="password" class="input-field" placeholder="Confirm Password" required>
+                <button type="submit" class="btn">Sign up</button>
+            </form>
+
+            <div class="or-sign-up">
+                <p>or sign up using:</p>
+                <div class="social-buttons">
+                    <div class="social-btn apple"><img src= "../images/apple.png" alt="Apple"></div>
+                    <div class="social-btn google"><img src="../images/google.png" alt="Google"></div>
+                    <div class="social-btn twitter"><img src="../images/x.png" alt="Twitter"></div>
+                </div>
+            </div>
+
+            <p class="login-link">Already a user? <a href="#">Login here</a></p>
+        </div>
+    </div>
+</body>
+</html>
