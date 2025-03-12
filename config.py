@@ -5,7 +5,7 @@ from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
 from sqlalchemy import MetaData
 from datetime import datetime
-from flask_login import UserMixin
+from flask_login import UserMixin, LoginManager, login_user
 from dotenv import load_dotenv
 import pyotp
 import os
@@ -16,6 +16,13 @@ app = Flask(__name__)
 
 # SECRET KEY FOR FLASK FORMS
 app.config['SECRET_KEY'] = os.getenv('SECRET_KEY')
+
+
+
+# Initialising Login Manager
+login_manager = LoginManager()
+login_manager.init_app(app)
+
 
 # DATABASE CONFIGURATION
 app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('SQLALCHEMY_DATABASE_URI')
@@ -69,17 +76,20 @@ class User(db.Model, UserMixin):
     active = db.Column(db.Boolean, nullable=False, default=True)
 
     # List of the user's communities
-    communities = db.relationship("Community", back_populates="user")
+    community = db.relationship("Community", back_populates="users")
+    community_id = db.Column(db.Integer, db.ForeignKey('communities.id'), nullable=True)
 
     xp = db.Column(db.Integer, nullable=False)
     height = db.Column(db.Integer, nullable=False)
     weight = db.Column(db.Integer, nullable=False)
+    start_weight = db.Column(db.Integer, nullable=True)
     weight_goal = db.Column(db.Integer, nullable=True)
     age = db.Column(db.Integer, nullable=False)
     gender = db.Column(db.String(100), nullable=False)
     avatar = db.Column(db.Integer, nullable=True)
     calorie_goal = db.Column(db.Integer, nullable=True)
     meal_plans = db.relationship("MealPlan", back_populates="user")
+    meal_plan_id = db.Column(db.Integer, db.ForeignKey('mealPlans.id'), nullable=True)
 
     # User posts
     posts = db.relationship("Post", back_populates="user")
@@ -100,6 +110,11 @@ class User(db.Model, UserMixin):
         self.weight = weight
         self.age = age
         self.gender = gender
+
+    @login_manager.user_loader
+    def load_user(id):
+        return User.query.get(int(id))
+
 
 
 class Log(db.Model):
@@ -176,6 +191,8 @@ class Meal(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     calories = db.Column(db.Integer, nullable=False)
     ingredients = db.Column(db.Text, nullable=True)
+    meal_plan_id = db.Column(db.Integer, db.ForeignKey('mealPlans.id'), nullable=False)  # ForeignKey to MealPlan
+    meal_plan = db.relationship("MealPlan", back_populates="meals")
 
     # Declaring the constructor
     def __init__(self, name, calories, ingredients):
@@ -190,12 +207,39 @@ class MealPlan(db.Model):
     # Declaring the fields for the meal plans table
     id = db.Column(db.Integer, primary_key=True)
     total_calories = db.Column(db.Integer, nullable=False)
-    meals = db.relationship("Meal", order_by=Meal.id, back_populates="mealplan")
-    user = db.relationship("User", back_populates="mealplan")
+    meals = db.relationship("Meal", order_by=Meal.id, back_populates="meal_plan")
+    user = db.relationship("User", back_populates="meal_plans")
 
     # Declaring the constructor
     def __init__(self, total_calories, meals, user):
         self.total_calories = total_calories
         self.meals = meals
         self.user = user
+
+
+class Habit(db.Model):
+    __tablename__ = 'habits'
+
+    name = db.Column(db.Text, nullable=False)
+    #image = db.Column(db.Text, nullable=False)
+    id = db.Column(db.Integer, primary_key=True)
+
+
+class UserHabits(db.Model):
+    __tablename__ = 'userHabits'
+
+    userid = db.Column(db.Integer, db.ForeignKey('users.id'))
+    habits = db.Column(db.Integer, db.ForeignKey('habits.id'))
+    id = db.Column(db.Integer, primary_key=True)
+    habit = db.relationship("Habit")
+
+
+# IMPORT BLUEPRINTS
+from home.views import home_bp
+
+# REGISTER BLUEPRINTS
+app.register_blueprint(home_bp)
+
+
+
 
