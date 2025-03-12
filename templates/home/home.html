@@ -1,71 +1,95 @@
 {% extends "base.html" %}
 
 {% block content %}
-    <h1>THIS IS THE HOME PAGE</h1>
+
+    <div class="container" >
+        <div class="row">
+            <div class="col-3" style="padding: 0;">
+            {{ form.csrf_token() }}
+                <div class="p-2 bg-light border border-primary" style="text-align: left; width: 600px; height: 600px; position: relative;">
+
+                    <h4>Weekly Habits</h4>
 
 
-    <div class="container">
-    <div class="box"></div>
-        <div class="p-2 row">
-            <div class="col-12">
-                <div class="p-2 bg-light border border-primary" style="text-align: left">
+                    {% for habit in habits %}
+                        <div class="card border border-dark" style="width: 25%; margin: 5px; padding: 0;">
+                            <div class="card-header bg-dark text-white border border-dark" style="padding: 6px;">
+                                <h10>{{ habit.habit.name }}</h10>
+                            </div>
+                        </div>
+                    {% endfor %}
 
-                    <table class="table">
-                            <tr>
-                                <td> Age: </td>
-                                {% if age == None %}
-                                        <td>--</td>
-                                    {% else %}
-                                        <td> {{ age }}</td>
-                                    {% endif %}
-                            </tr>
-                            <tr>
-                                <td> Height: </td>
-                                {% if height == None %}
-                                        <td>--</td>
-                                    {% else %}
-                                        <td>{{ height }}</td>
-                                    {% endif %}
-
-                            </tr>
-                            <tr>
-                                <td> Weight: </td>
-                                {% if weight == None %}
-                                        <td>--</td>
-                                    {% else %}
-                                        <td>{{ weight }}</td>
-                                    {% endif %}
-
-                            </tr>
-                            <tr>
-                                <td> Weight Goal: </td>
-                                {% if weight_goal == None %}
-                                    <td>--</td>
-                                {% else %}
-                                    <td>{{ weight_goal }}</td>
-                                {% endif %}
-                            </tr>
-                            <tr>
-                                <td> BMI: </td>
-                                {% if bmi == None %}
-                                        <td>--</td>
-                                    {% else %}
-                                        <td>{{ bmi }}</td>
-                                    {% endif %}
+                    <a href="#habitcreator" class="btn btn-primary" style="position: absolute; top: 10px; right: 10px;">
+                        Create A New Habit
+                    </a>
 
 
+                    <div id="habitcreator" class="habitcreator">
+                        <div class="habitcreator-content">
+                            <span class="close" onclick="window.location.href = '#'">x</span>
 
-                            </tr>
+                            <h5>Create a weekly habit</h5>
 
 
+                            <form hx-post="{{ url_for('home.create_habit') }}" hx-target="#habitcreator" hx-swap="outerHTML" >
+                            {{ form.hidden_tag() }}
 
-                        </table>
+                                <div class="form-group">
+                                    {{ form.name.label }}<span class="text-danger">*</span>
+                                    {{ form.name(class="form-control") }}
+                                </div>
 
+                                <button type="submit" class="btn btn-primary">Add Habit</button>
+                            </form>
+
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
 
+    <style>
+        /* The Modal */
+        .habitcreator {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.4); /* Black with opacity */
+        }
+
+        .habitcreator-content {
+            background-color: white;
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 400px;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover,
+        .close:focus {
+            color: black;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        /* Display modal when the modal id is targeted */
+        #habitcreator:target {
+            display: block;
+        }
+    </style>
 
 {% endblock %}
