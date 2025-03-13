@@ -1,0 +1,167 @@
+:root {
+    --white: #FFFFFF;
+    --primary: #4CA851;
+    --primaryDark: #408E4E;
+    --transparentLight: #FFFFFF48;
+    --transparentDark: #f7f7f7ab;
+    --topperFontSize: clamp(0.8125rem, 1.6vw, 1rem);
+    --headerFontSize: clamp(1.9375rem, 3.9vw, 3.0625rem);
+    --sectionPadding: clamp(3.75rem, 7.82vw, 6.25rem) 1rem;
+}
+
+/* Reset default margin and padding */
+*, *:before, *:after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box; /* Prevents padding from affecting height and width */
+}
+
+/* Full page styling */
+body {
+    font-family: "Urbanist", sans-serif;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: url(../images/login_background.jpg) no-repeat center center/cover;
+    background-blend-mode:darken;
+    background-size: cover;
+    background-attachment: fixed; /* Makes background fixed when scrolling */
+}
+
+/* Centering the form container */
+.container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    max-width: 1200px;
+    height: 80%;
+    border-radius: 10px;
+}
+
+/* Center section with the form */
+.center-side {
+    width: 100%;
+    max-width: 400px; /* Limit form box width */
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column; /* Align items vertically */
+    height: 100%;
+}
+
+/* Form container */
+.form-container {
+    min-height: 200px;
+    height: auto;
+    background-color: var(--transparentLight);
+    padding: 70px;
+    border-radius: 15px;
+    border-color: white;
+    border: 1px solid #ddd;
+    color: white;
+    width: 450px;
+    max-width: 700px;
+    text-align: center; /* Centers all inline elements inside the form */
+}
+
+.logo {
+    width: 120px;
+    display: block;
+    margin-right: auto;
+    margin-left: auto;
+}
+
+/* Header for the form */
+h2 {
+    text-align: center;
+    margin-bottom: 20px;
+    margin-top: 50px;
+}
+
+/* Input fields */
+.input-field {
+    width: 100%;
+    margin-bottom: 15px;
+    padding: 10px;
+    border-radius: 15px;
+    border: 1px solid #ddd;
+    background-color: var(--transparentDark);
+}
+
+.input-field::placeholder {
+    color: white; /* Placeholder text color */
+}
+
+.input-field:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
+/* Sign up button */
+.btn {
+    width: 60%;
+    height: auto;
+    padding: 15px;
+    background-color: var(--primary);
+    border: none;
+    color: white;
+    font-size: 16px;
+    border-radius: 25px;
+    cursor: pointer;
+    display: block;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.btn:hover {
+    background-color: var(--primaryDark);
+}
+
+/* Social sign-up buttons section */
+.or-sign-up {
+    text-align: center;
+    margin-top: 20px;
+}
+
+.social-buttons {
+    display: flex;
+    justify-content: center;
+    margin-top: 10px;
+}
+
+.social-btn {
+    width: 40px;
+    height: 40px;
+    background-color: white;
+    margin: 0 5px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+}
+
+.social-btn img {
+    width: 24px;
+    height: 24px;
+}
+
+/* Hyperlink */
+.hyperlink {
+    display: block;
+    text-align: center;
+    margin-top: 20px;
+    color: white;
+}
+
+.hyperlink a {
+    color: white;
+    text-decoration: none;
+}
+
+.hyperlink a:hover {
+    text-decoration: underline;
+}
