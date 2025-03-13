@@ -11,33 +11,32 @@ home_bp = Blueprint('home', __name__, template_folder='home')
 
 @home_bp.route('/home', methods=['GET', 'POST'])
 def home():
+    # Load form
     form = HabitCreatorForm()
 
 
     test_user = User.query.filter_by(firstname='Test').first()
-
-    # If the test user doesn't exist, create it
+    # Create fake user
     if not test_user:
         test_user = User(
-
-            # Add a username field
-            email='testuser@example.com',  # Set an email address
-            firstname='Test',  # Set first name
-            lastname='User',  # Set last name
-            password='password123',  # Hashed password
-            phone='9951234567',  # Set phone number
+            email='testuser@example.com',
+            firstname='Test',
+            lastname='User',
+            password='password123',
+            phone='9951234567',
             height=175,
-            # Set height
-            weight=70,  # Set weight
-            age=20,  # Set age
-            gender='Male'  # Set gender
+            weight=70,
+            age=20,
+            gender='Male'
         )
         db.session.add(test_user)
         db.session.commit()
 
+
+    # Create sample habit for current_user
     habit = Habit.query.filter_by(id=30).first()
     if not habit:
-        # Create some sample habits if none exist
+
         habit = Habit(
             name='Something',
             id=30
@@ -49,43 +48,61 @@ def home():
 
 
 
-
-
-
-
     db.session.commit()
 
     login_user(test_user)
 
-
+    print(f"User ID: {current_user.get_id()}")
 
     # Get all user habits and render them
-    all_habits = UserHabits.query.order_by(asc('id')).filter_by(userid=current_user.id).all()
+    all_habits = UserHabits.query.order_by(asc('id')).filter_by(userid=current_user.get_id()).all()
 
 
     return render_template('home/home.html', form=form, habits=all_habits)
 
 
-
-
-
 @home_bp.route('/create_habit', methods=['POST'])
 def create_habit():
-
     form = HabitCreatorForm()
 
+
     if form.validate_on_submit():
-        new_habit = Habit(name=form.name.data)
-        db.session.add(new_habit)
-        db.session.commit()
+        habit_name = request.form.get('name')
 
-        user_habit = UserHabits(userid=current_user.id, habits=new_habit.id)
-        db.session.add(user_habit)
-        db.session.commit()
+        habit = Habit.query.filter_by(name=habit_name).first()
 
-        return render_template("partials/habit_item.html", habit=new_habit)
+        if habit:
+            existing_user_habit = UserHabits.query.order_by(asc('id')).filter_by(habits=habit.id, userid=current_user.get_id()).first()
 
-    return render_template("partials/habit_form.html", form=form)
+            # Adds only if the user doesn't already have this habit
+            if not existing_user_habit:
+                user_habit = UserHabits(userid=current_user.get_id(), habits=habit.id)
+                db.session.add(user_habit)
+                db.session.commit()
+
+                # Render partial with new habit
+                return render_template('partials/habit_item.html', habit=habit, form=form)
+
+            # Render partial without habit since user already has it
+            return render_template('partials/habit_item.html',habit=None, form=form)
+
+        else:
+
+            # If the habit doesn't exist, create it and add to the user_habits table
+            new_habit = Habit(name=habit_name)
+            db.session.add(new_habit)
+            db.session.commit()
+            # Add habit to user
+            user_habit = UserHabits(userid=current_user.get_id(), habits=new_habit.id)
+            db.session.add(user_habit)
+            db.session.commit()
+            # Render partial with new habit
+            return render_template('partials/habit_item.html', habit=new_habit,form=form)
 
 
+    # Get all habits of user to display on habit tracker
+    user_habits = UserHabits.query.order_by(asc('id')).filter_by(userid=current_user.get_id()).all()
+
+    # Return the updated habit list as part of the response
+    return render_template('partials/habit_item.html', habits=user_habits, form=form)
 
