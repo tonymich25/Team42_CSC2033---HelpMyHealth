@@ -72,11 +72,11 @@ class User(db.Model, UserMixin):
     communities = db.relationship("Community", back_populates="user")
 
     xp = db.Column(db.Integer, nullable=False)
-    height = db.Column(db.Integer, nullable=False)
-    weight = db.Column(db.Integer, nullable=False)
+    height = db.Column(db.Integer, nullable=True)
+    weight = db.Column(db.Integer, nullable=True)
     weight_goal = db.Column(db.Integer, nullable=True)
-    age = db.Column(db.Integer, nullable=False)
-    gender = db.Column(db.String(100), nullable=False)
+    age = db.Column(db.Integer, nullable=True)
+    gender = db.Column(db.String(100), nullable=True)
     avatar = db.Column(db.Integer, nullable=True)
     calorie_goal = db.Column(db.Integer, nullable=True)
     meal_plans = db.relationship("MealPlan", back_populates="user")
@@ -172,10 +172,10 @@ class Workout(db.Model):
 class Meal(db.Model):
     __tablename__ = 'meals'
     # Declaring the fields for the meals table
-    name = db.Column(db.String(100), nullable=True)
+    name = db.Column(db.String(100), nullable=False)
     id = db.Column(db.Integer, primary_key=True)
     calories = db.Column(db.Integer, nullable=False)
-    ingredients = db.Column(db.Text, nullable=True)
+    ingredients = db.Column(db.Text, nullable=False)
 
     # Declaring the constructor
     def __init__(self, name, calories, ingredients):
@@ -199,3 +199,10 @@ class MealPlan(db.Model):
         self.meals = meals
         self.user = user
 
+
+
+# IMPORT BLUEPRINTS
+from accounts.views import accounts_bp
+
+# REGISTER BLUEPRINTS
+app.register_blueprint(accounts_bp)
