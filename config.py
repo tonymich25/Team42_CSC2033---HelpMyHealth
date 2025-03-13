@@ -115,6 +115,9 @@ class User(db.Model, UserMixin):
     def load_user(id):
         return User.query.get(int(id))
 
+    def get_id(self):
+        return str(self.id)
+
 
 
 class Log(db.Model):
