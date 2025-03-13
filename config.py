@@ -199,3 +199,10 @@ class MealPlan(db.Model):
         self.meals = meals
         self.user = user
 
+
+
+# IMPORT BLUEPRINTS
+from accounts.views import accounts_bp
+
+# REGISTER BLUEPRINTS
+app.register_blueprint(accounts_bp)
