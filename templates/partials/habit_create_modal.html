@@ -1,6 +1,6 @@
 {% if max_habits == False %}
 
-        <div id="habitcreator" class="habitcreator">
+        <div id="habitcreator" class="habiteditor">
 
             <div class="habitcreator-content">
 
@@ -12,6 +12,12 @@
                     <div class="form-group">
                         {{ form.name.label }}<span class="text-danger">*</span>
                         {{ form.name(class="form-control") }}
+
+
+                        {{ form.image_filename(class="form-control") }}
+
+                        {{ form.color(class="form-control") }}
+
                     </div>
                     <button type="submit" class="btn btn-primary">Add Habit</button>
                 </form>
@@ -24,7 +30,7 @@
 
 <style>
 
-        .habitcreator {
+        .habiteditor {
             display: none;
             position: fixed;
             z-index: 1;
