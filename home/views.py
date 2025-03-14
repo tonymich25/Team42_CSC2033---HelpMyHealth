@@ -33,7 +33,8 @@ def home():
         db.session.commit()
 
 
-    # Create sample habit for current_user
+
+    """# Create sample habit for current_user
     habit = Habit.query.filter_by(id=30).first()
     if not habit:
 
@@ -45,10 +46,9 @@ def home():
         user_habit = UserHabits(userid=test_user.id, habits=habit.id)
         db.session.add(user_habit)
 
+    db.session.commit()"""
 
 
-
-    db.session.commit()
 
     login_user(test_user)
 
@@ -57,11 +57,18 @@ def home():
     # Get all user habits and render them
     all_habits = UserHabits.query.order_by(asc('id')).filter_by(userid=current_user.get_id()).all()
 
+    print(f"All Habits: {len(all_habits)}")
 
-    return render_template('home/home.html', form=form, habits=all_habits)
+    if len(all_habits) >= 5:
+        max_habits = True
+
+    else:
+        max_habits = False
+
+    return render_template('home/home.html', form=form, habits=all_habits, max_habits=max_habits)
 
 
-@home_bp.route('/create_habit', methods=['POST'])
+@home_bp.route('/create_habit', methods=['POST', 'GET'])
 def create_habit():
     form = HabitCreatorForm()
 
@@ -80,11 +87,22 @@ def create_habit():
                 db.session.add(user_habit)
                 db.session.commit()
 
+                all_habits = UserHabits.query.order_by(asc('id')).filter_by(userid=current_user.get_id()).all()
+
+                if len(all_habits) >= 5:
+                    max_habits = True
+
+                else:
+                    max_habits = False
+
                 # Render partial with new habit
-                return render_template('partials/habit_item.html', habit=habit, form=form)
+                return render_template('partials/habit_item.html', habit=habit, form=form, max_habits=max_habits)
+
+
+            max_habits = False
 
             # Render partial without habit since user already has it
-            return render_template('partials/habit_item.html',habit=None, form=form)
+            return render_template('partials/habit_item.html',habit=None, form=form, max_habits=max_habits)
 
         else:
 
@@ -96,13 +114,29 @@ def create_habit():
             user_habit = UserHabits(userid=current_user.get_id(), habits=new_habit.id)
             db.session.add(user_habit)
             db.session.commit()
+
+            all_habits = UserHabits.query.order_by(asc('id')).filter_by(userid=current_user.get_id()).all()
+
+            if len(all_habits) >= 5:
+                max_habits = True
+
+            else:
+                max_habits = False
+
+
             # Render partial with new habit
-            return render_template('partials/habit_item.html', habit=new_habit,form=form)
+            return render_template('partials/habit_item.html', habit=new_habit,form=form, max_habits=max_habits)
 
 
     # Get all habits of user to display on habit tracker
     user_habits = UserHabits.query.order_by(asc('id')).filter_by(userid=current_user.get_id()).all()
 
+    if len(user_habits) >= 5:
+        max_habits = True
+
+    else:
+        max_habits = False
+
     # Return the updated habit list as part of the response
-    return render_template('partials/habit_item.html', habits=user_habits, form=form)
+    return render_template('partials/habit_item.html', habits=user_habits, form=form, max_habits=max_habits)
 
