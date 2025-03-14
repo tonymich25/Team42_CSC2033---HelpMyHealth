@@ -5,14 +5,14 @@ from flask_login import login_required, login_user, logout_user, current_user
 from sqlalchemy import asc
 
 from config import UserHabits, User, db, Habit
-from home.forms import HabitCreatorForm
+from home.forms import HabitCreatorForm, HabitEditorForm
 
 home_bp = Blueprint('home', __name__, template_folder='home')
 
 @home_bp.route('/home', methods=['GET', 'POST'])
 def home():
     # Load form
-    form = HabitCreatorForm()
+    form=HabitCreatorForm()
 
 
     test_user = User.query.filter_by(firstname='Test').first()
@@ -70,18 +70,21 @@ def home():
 
 @home_bp.route('/create_habit', methods=['POST', 'GET'])
 def create_habit():
+
     form = HabitCreatorForm()
 
 
     if form.validate_on_submit():
-        habit_name = request.form.get('name')
+        habit_name = form.name.data
+        habit_color = form.color.data
+        habit_image_filename = form.image_filename.data
 
-        habit = Habit.query.filter_by(name=habit_name).first()
+        habit = Habit.query.filter_by(name=habit_name, color=habit_color, image_filename=habit_image_filename).first()
 
         if habit:
             existing_user_habit = UserHabits.query.order_by(asc('id')).filter_by(habits=habit.id, userid=current_user.get_id()).first()
 
-            # Adds only if the user doesn't already have this habit
+            # Adds only if the user doesn't already have this habit / already exists but isn't associated with user
             if not existing_user_habit:
                 user_habit = UserHabits(userid=current_user.get_id(), habits=habit.id)
                 db.session.add(user_habit)
@@ -107,7 +110,7 @@ def create_habit():
         else:
 
             # If the habit doesn't exist, create it and add to the user_habits table
-            new_habit = Habit(name=habit_name)
+            new_habit = Habit(name=habit_name,color=habit_color, image_filename=habit_image_filename)
             db.session.add(new_habit)
             db.session.commit()
             # Add habit to user
@@ -140,3 +143,30 @@ def create_habit():
     # Return the updated habit list as part of the response
     return render_template('partials/habit_item.html', habits=user_habits, form=form, max_habits=max_habits)
 
+"""
+@home_bp.route('/edit_habit', methods=['POST', 'GET'])
+def edit_habit():
+
+    form = HabitEditorForm()
+
+    user_habits = UserHabits.query.order_by(asc('id')).filter_by(userid=current_user.get_id()).all()
+    form.habits.choices = [(habit.habit.id, habit.habit.name) for habit in user_habits]
+
+
+    if form.validate_on_submit():
+
+        # Update the habit details
+        habit_name = form.name.data
+        habit_image_filename = form.image_filename.data
+        habit_color = form.color.data
+        new_habit = Habit(name=habit_name, color=habit_color, image_filename=habit_image_filename)
+        db.session.add(new_habit)
+        db.session.commit()
+
+        flash("Habit updated successfully!", "success")
+        return redirect(url_for('show_habits'))
+
+    else:
+        new_habit=None
+
+    return render_template('partials/habit_item.html', form=form, habit=new_habit)"""
