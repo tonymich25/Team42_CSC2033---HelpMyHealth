@@ -1,18 +1,24 @@
-<div id="habitcreator" class="habitcreator">
-    <div class="habitcreator-content">
-        <span class="close" onclick="window.location.href = '#'">x</span>
-        <h5>Create a weekly habit</h5>
+{% if max_habits == False %}
 
-        <form hx-post="{{ url_for('home.create_habit') }}" hx-target="#habitcreator" hx-swap="outerHTML">
-            {{ form.hidden_tag() }}
-            <div class="form-group">
-                {{ form.name.label }}<span class="text-danger">*</span>
-                {{ form.name(class="form-control") }}
+        <div id="habitcreator" class="habitcreator">
+
+            <div class="habitcreator-content">
+
+                <span class="close" onclick="window.location.href = '#'">x</span>
+                <h5>Create a weekly habit</h5>
+
+                <form hx-post="{{ url_for('home.create_habit') }}" hx-target="#habitcreator" hx-swap="outerHTML">
+                    {{ form.hidden_tag() }}
+                    <div class="form-group">
+                        {{ form.name.label }}<span class="text-danger">*</span>
+                        {{ form.name(class="form-control") }}
+                    </div>
+                    <button type="submit" class="btn btn-primary">Add Habit</button>
+                </form>
             </div>
-            <button type="submit" class="btn btn-primary">Add Habit</button>
-        </form>
-    </div>
-</div>
+        </div>
+
+{% endif %}
 
 
 
