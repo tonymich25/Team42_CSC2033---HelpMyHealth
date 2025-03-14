@@ -4,8 +4,9 @@
 
     <div class="container" >
         <div class="row">
-            <div class="col-3" style="padding: 0;">
-            {{ form.csrf_token() }}
+            <div class="col-9" style="padding: 0;">
+                {{ form.csrf_token() }}
+
                 <div class="p-2 bg-light border border-primary" style="text-align: left; width: 600px; height: 600px; position: relative;">
 
                     <h4>Weekly Habits</h4>
@@ -15,6 +16,9 @@
                             <div class="card-header bg-dark text-white border border-dark" style="padding: 6px;">
 
                                 <h10>{{ habit.habit.name }}</h10>
+                                <img src="{{ url_for('static', filename='images/habit/' + habit.habit.image_filename) }}" width="100">
+                                <p> {{  habit.habit.color }}</p>
+
                             </div>
                         </div>
                     {% endfor %}
@@ -26,12 +30,13 @@
 
                     {% if max_habits == False %}
 
-                        {% include "partials/habit_modal.html" %}
-
-
+                        {% include "partials/habit_create_modal.html" %}
 
                     {% endif %}
 
+                    <a href="#habiteditor" class="btn btn-primary" style="position: absolute; top: 10px; right: 200px;">
+                        Edit A Habit
+                    </a>
 
 
                 </div>
