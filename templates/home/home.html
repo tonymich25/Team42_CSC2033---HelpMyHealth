@@ -24,7 +24,14 @@
                         Create A New Habit
                     </a>
 
-                    {% include "partials/habit_modal.html" %}
+                    {% if max_habits == False %}
+
+                        {% include "partials/habit_modal.html" %}
+
+
+
+                    {% endif %}
+
 
 
                 </div>
