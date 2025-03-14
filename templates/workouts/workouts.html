@@ -1,6 +1,59 @@
 {% extends "base.html" %}
 
 {% block content %}
+
+    <div class="container">
+        <h1>Workout Plan</h1>
+        <div class="p-2 row">
+            <div class="col-3"></div>
+            <div class="col-6">
+                <div>
+                    <p>Please complete the following form to create a workout plan.
+                    </p>
+                </div>
+                <form method="POST">
+                    <div class="text-left p-2 bg-light border border-primary">
+                        <div style="text-align: left">
+                            {{ form.csrf_token() }}
+                            <div class="form-group">
+                                {{ form.mon.label}}<span class="text-danger">*</span>
+                                {{ form.mon(class="form-control") }}
+
+                                <br>
+                                {{ form.tue.label}}<span class="text-danger">*</span>
+                                {{ form.tue(class="form-control") }}
+
+                                <br>
+                                {{ form.wed.label}}<span class="text-danger">*</span>
+                                {{ form.wed(class="form-control") }}
+
+                                <br>
+                                {{ form.thur.label}}<span class="text-danger">*</span>
+                                {{ form.thur(class="form-control") }}
+
+                                <br>
+                                {{ form.fri.label}}<span class="text-danger">*</span>
+                                {{ form.fri(class="form-control") }}
+
+                                <br>
+                                {{ form.sat.label}}<span class="text-danger">*</span>
+                                {{ form.sat(class="form-control") }}
+
+                                <br>
+                                {{ form.sun.label}}<span class="text-danger">*</span>
+                                {{ form.sun(class="form-control") }}
+
+                            </div>
+                        </div>
+                        <div>
+                            {{ form.submit(class="btn btn-success") }}
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <iframe
       width="800"
       height="600"
