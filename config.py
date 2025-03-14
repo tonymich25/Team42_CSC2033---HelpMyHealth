@@ -224,8 +224,9 @@ class Habit(db.Model):
     __tablename__ = 'habits'
 
     name = db.Column(db.Text, nullable=False)
-    #image = db.Column(db.Text, nullable=False)
     id = db.Column(db.Integer, primary_key=True)
+    image_filename = db.Column(db.Text, nullable=False)
+    color = db.Column(db.Text, nullable=False)
 
 
 class UserHabits(db.Model):
