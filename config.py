@@ -197,13 +197,13 @@ class WorkoutPlan(db.Model):
     sat = db.Column(db.Integer, db.ForeignKey('workouts.id'))
     sun = db.Column(db.Integer, db.ForeignKey('workouts.id'))
 
-    mon_workout = db.relationship("Workout")
-    tue_workout = db.relationship("Workout")
-    wed_workout = db.relationship("Workout")
-    thur_workout = db.relationship("Workout")
-    fri_workout = db.relationship("Workout")
-    sat_workout = db.relationship("Workout")
-    sun_workout = db.relationship("Workout")
+    mon_workout = db.relationship("Workout", foreign_keys = mon)
+    tue_workout = db.relationship("Workout", foreign_keys = tue)
+    wed_workout = db.relationship("Workout", foreign_keys = wed)
+    thur_workout = db.relationship("Workout", foreign_keys = thur)
+    fri_workout = db.relationship("Workout", foreign_keys = fri)
+    sat_workout = db.relationship("Workout", foreign_keys = sat)
+    sun_workout = db.relationship("Workout", foreign_keys = sun)
 
     # Declaring the constructor
     def __init__(self, mon, tue, wed, thur, fri, sat, sun):
@@ -221,7 +221,8 @@ class MealPlan(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     total_calories = db.Column(db.Integer, nullable=False)
     meals = db.relationship("Meal", order_by=Meal.id, back_populates="mealplan")
-    user = db.relationship("User", back_populates="mealplan")
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'))
+    user = db.relationship("User", back_populates="meal_plans")
 
     # Declaring the constructor
     def __init__(self, total_calories, meals, user):
