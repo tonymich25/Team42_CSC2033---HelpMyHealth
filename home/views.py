@@ -75,11 +75,8 @@ def create_habit():
 
 
     if form_create.validate_on_submit():
-        habit_name = form_create.name.data
-        habit_color = form_create.color.data
-        habit_image_filename = form_create.image_filename.data
 
-        habit = Habit.query.filter_by(name=habit_name, color=habit_color, image_filename=habit_image_filename).first()
+        habit = Habit.query.filter_by(name=form_create.name.data, color=form_create.color.data, image_filename=form_create.image_filename.data).first()
 
         if habit:
             existing_user_habit = UserHabits.query.order_by(asc('id')).filter_by(habitid=habit.id, userid=current_user.get_id()).first()
@@ -115,7 +112,7 @@ def create_habit():
         else:
 
             # If the habit doesn't exist, create it and add to the user_habits table
-            new_habit = Habit(name=habit_name,color=habit_color, image_filename=habit_image_filename)
+            new_habit = Habit(name=form_create.name.data,color=form_create.color.data, image_filename=form_create.image_filename.data)
             db.session.add(new_habit)
             db.session.commit()
             # Add habit to user
@@ -160,17 +157,18 @@ def edit_habit():
 
     if form_edit.validate_on_submit():
 
-        # Get the selected habit ID
-        habit_id = form_edit.habits.data
-        habit_name = form_edit.name.data
-        habit_image_filename = form_edit.image_filename.data
-        habit_color = form_edit.color.data
-        #print({habit_id})
-        # Update the selected habit
-        habit_to_update = Habit.query.get(habit_id)
-        habit_to_update.name = habit_name
-        habit_to_update.color = habit_color
-        habit_to_update.image_filename = habit_image_filename
+        habit = Habit.query.filter_by(name=form_edit.name.data,color=form_edit.color.data,image_filename=form_edit.image_filename.data).first()
+
+
+        if habit :
+            habits_num = len(user_habits)
+            return render_template('partials/habit_list.html', form_create=form_create, form_edit=form_edit, habits=user_habits, habits_num=habits_num)
+
+
+        habit_to_update = Habit.query.get(form_edit.habits.data)
+        habit_to_update.name = form_edit.name.data
+        habit_to_update.color = form_edit.color.data
+        habit_to_update.image_filename = form_edit.image_filename.data
 
         #print({habit_to_update.name, habit_to_update.image_filename})
         db.session.commit()
@@ -182,12 +180,37 @@ def edit_habit():
 
         return render_template('partials/habit_list.html', form_create=form_create, form_edit=form_edit, habits=user_habits, habits_num=habits_num)
 
-    else:
-        print('jdjwajdaw')
-        print(form_edit.errors)
-        habit_to_update=None
 
     user_habits = UserHabits.query.order_by(asc('id')).filter_by(userid=current_user.get_id()).all()
     habits_num = len(user_habits)
 
     return render_template('partials/habit_list.html', form_create=form_create, form_edit=form_edit, habit=user_habits, habits_num=habits_num)
+
+
+
+
+@home_bp.route('/delete_habit', methods=['POST'])
+def delete_habit():
+
+    habit_id = request.form.get('habits')
+
+    UserHabits.query.filter_by(habitid=habit_id, userid=current_user.get_id()).delete()
+
+    # Delete habit only if is assigned to one user
+    # Maybe don't do this because some basic shouldn't be deleted
+    other_users = UserHabits.query.filter_by(habitid=habit_id).count()
+    if other_users == 0:
+        Habit.query.filter_by(id=habit_id).delete()
+
+    db.session.commit()
+
+
+    form_create = HabitCreatorForm()
+    form_edit = HabitEditorForm()
+
+    user_habits = UserHabits.query.order_by(asc('id')).filter_by(userid=current_user.get_id()).all()
+    habits_num = len(user_habits)
+
+    form_edit.habits.choices = [(h.habit.id, h.habit.name) for h in user_habits]
+
+    return render_template('partials/habit_list.html',form_create=form_create, form_edit=form_edit, habits=user_habits, habits_num=habits_num)
