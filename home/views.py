@@ -12,8 +12,8 @@ home_bp = Blueprint('home', __name__, template_folder='home')
 @home_bp.route('/home', methods=['GET', 'POST'])
 def home():
     # Load form
-    form=HabitCreatorForm()
-
+    form_create=HabitCreatorForm()
+    form_edit=HabitEditorForm()
 
     test_user = User.query.filter_by(firstname='Test').first()
     # Create fake user
@@ -56,6 +56,8 @@ def home():
 
     # Get all user habits and render them
     all_habits = UserHabits.query.order_by(asc('id')).filter_by(userid=current_user.get_id()).all()
+    # This is to pass all the users habits to the edit list for them to be able to be edited
+    form_edit.habits.choices = [(habits.habit.id, habits.habit.name) for habits in all_habits]
 
     print(f"All Habits: {len(all_habits)}")
 
@@ -65,19 +67,20 @@ def home():
     else:
         max_habits = False
 
-    return render_template('home/home.html', form=form, habits=all_habits, max_habits=max_habits)
+    return render_template('home/home.html', form_create=form_create, form_edit=form_edit, habits=all_habits, max_habits=max_habits)
 
 
 @home_bp.route('/create_habit', methods=['POST', 'GET'])
 def create_habit():
 
-    form = HabitCreatorForm()
+    form_create = HabitCreatorForm()
+    form_edit = HabitEditorForm()
 
 
-    if form.validate_on_submit():
-        habit_name = form.name.data
-        habit_color = form.color.data
-        habit_image_filename = form.image_filename.data
+    if form_create.validate_on_submit():
+        habit_name = form_create.name.data
+        habit_color = form_create.color.data
+        habit_image_filename = form_create.image_filename.data
 
         habit = Habit.query.filter_by(name=habit_name, color=habit_color, image_filename=habit_image_filename).first()
 
@@ -98,14 +101,22 @@ def create_habit():
                 else:
                     max_habits = False
 
+                # For edit list
+                all_habits = UserHabits(userid=current_user.get_id(), habits=habit.id)
+                form_edit.habits.choices = [(habits.habit.id, habits.habit.name) for habits in all_habits]
+
                 # Render partial with new habit
-                return render_template('partials/habit_item.html', habit=habit, form=form, max_habits=max_habits)
+                return render_template('partials/habit_list.html', habits=all_habits, form_create=form_create, form_edit=form_edit, max_habits=max_habits)
 
 
             max_habits = False
 
+            # For edit list
+            all_habits = UserHabits.query.order_by(asc('id')).filter_by(userid=current_user.get_id()).all()
+            form_edit.habits.choices = [(habits.habit.id, habits.habit.name) for habits in all_habits]
+
             # Render partial without habit since user already has it
-            return render_template('partials/habit_item.html',habit=None, form=form, max_habits=max_habits)
+            return render_template('partials/habit_list.html', habits=all_habits, form_create=form_create, form_edit=form_edit, max_habits=max_habits)
 
         else:
 
@@ -127,46 +138,63 @@ def create_habit():
                 max_habits = False
 
 
-            # Render partial with new habit
-            return render_template('partials/habit_item.html', habit=new_habit,form=form, max_habits=max_habits)
+            form_edit.habits.choices = [(habits.habit.id, habits.habit.name) for habits in all_habits]
+
+            # Render partial with all habits
+            return render_template('partials/habit_list.html', habits=all_habits, form_create=form_create, form_edit=form_edit, max_habits=max_habits)
 
 
     # Get all habits of user to display on habit tracker
-    user_habits = UserHabits.query.order_by(asc('id')).filter_by(userid=current_user.get_id()).all()
+    all_habits = UserHabits.query.order_by(asc('id')).filter_by(userid=current_user.get_id()).all()
 
-    if len(user_habits) >= 5:
+    if len(all_habits) >= 5:
         max_habits = True
 
     else:
         max_habits = False
 
-    # Return the updated habit list as part of the response
-    return render_template('partials/habit_item.html', habits=user_habits, form=form, max_habits=max_habits)
 
-"""
+    form_edit.habits.choices = [(habits.habit.id, habits.habit.name) for habits in all_habits]
+
+    # Return the updated habit list as part of the response                 # fix here
+    return render_template('partials/habit_list.html', habits=all_habits, form_create=form_create, form_edit=form_edit, max_habits=max_habits)
+
+
 @home_bp.route('/edit_habit', methods=['POST', 'GET'])
 def edit_habit():
 
-    form = HabitEditorForm()
+
+    form_edit = HabitEditorForm()
 
     user_habits = UserHabits.query.order_by(asc('id')).filter_by(userid=current_user.get_id()).all()
-    form.habits.choices = [(habit.habit.id, habit.habit.name) for habit in user_habits]
+    form_edit.habits.choices = [(habits.habit.id, habits.habit.name) for habits in user_habits]
 
 
-    if form.validate_on_submit():
+    if form_edit.validate_on_submit():
 
-        # Update the habit details
-        habit_name = form.name.data
-        habit_image_filename = form.image_filename.data
-        habit_color = form.color.data
-        new_habit = Habit(name=habit_name, color=habit_color, image_filename=habit_image_filename)
-        db.session.add(new_habit)
+        # Get the selected habit ID
+        habit_id = form_edit.habits.data
+        habit_name = form_edit.name.data
+        habit_image_filename = form_edit.image_filename.data
+        habit_color = form_edit.color.data
+        #print({habit_id})
+        # Update the selected habit
+        habit_to_update = Habit.query.get(habit_id)
+        habit_to_update.name = habit_name
+        habit_to_update.color = habit_color
+        habit_to_update.image_filename = habit_image_filename
+
+        #print({habit_to_update.name, habit_to_update.image_filename})
         db.session.commit()
 
-        flash("Habit updated successfully!", "success")
-        return redirect(url_for('show_habits'))
+        user_habits = UserHabits.query.order_by(asc('id')).filter_by(userid=current_user.get_id()).all()
+        form_edit.habits.choices = [(habits.habit.id, habits.habit.name) for habits in user_habits]
+
+        return render_template('partials/habit_list.html', form_edit=form_edit, habits=user_habits)
 
     else:
-        new_habit=None
+        print('jdjwajdaw')
+        print(form_edit.errors)
+        habit_to_update=None
 
-    return render_template('partials/habit_item.html', form=form, habit=new_habit)"""
+    return render_template('partials/habit_list.html', form_edit=form_edit, habit=user_habits)
