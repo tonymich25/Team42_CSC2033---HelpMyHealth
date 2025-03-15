@@ -33,8 +33,6 @@ class HabitCreatorForm(FlaskForm):
 
 class HabitEditorForm(FlaskForm):
 
-
-                        #idk what this is
     habits = SelectField(choices=[],validators=[DataRequired()])
     name = StringField(validators=[DataRequired()])
     image_filename = SelectField(choices=[
