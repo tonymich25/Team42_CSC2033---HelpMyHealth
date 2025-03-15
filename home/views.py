@@ -61,13 +61,10 @@ def home():
 
     print(f"All Habits: {len(all_habits)}")
 
-    if len(all_habits) >= 5:
-        max_habits = True
+    habits_num = len(all_habits)
 
-    else:
-        max_habits = False
 
-    return render_template('home/home.html', form_create=form_create, form_edit=form_edit, habits=all_habits, max_habits=max_habits)
+    return render_template('home/home.html', form_create=form_create, form_edit=form_edit, habits=all_habits, habits_num=habits_num)
 
 
 @home_bp.route('/create_habit', methods=['POST', 'GET'])
@@ -85,38 +82,35 @@ def create_habit():
         habit = Habit.query.filter_by(name=habit_name, color=habit_color, image_filename=habit_image_filename).first()
 
         if habit:
-            existing_user_habit = UserHabits.query.order_by(asc('id')).filter_by(habits=habit.id, userid=current_user.get_id()).first()
+            existing_user_habit = UserHabits.query.order_by(asc('id')).filter_by(habitid=habit.id, userid=current_user.get_id()).first()
 
             # Adds only if the user doesn't already have this habit / already exists but isn't associated with user
             if not existing_user_habit:
-                user_habit = UserHabits(userid=current_user.get_id(), habits=habit.id)
+                user_habit = UserHabits(userid=current_user.get_id(), habitid=habit.id)
                 db.session.add(user_habit)
                 db.session.commit()
 
                 all_habits = UserHabits.query.order_by(asc('id')).filter_by(userid=current_user.get_id()).all()
 
-                if len(all_habits) >= 5:
-                    max_habits = True
-
-                else:
-                    max_habits = False
+                habits_num = len(all_habits)
 
                 # For edit list
-                all_habits = UserHabits(userid=current_user.get_id(), habits=habit.id)
+
                 form_edit.habits.choices = [(habits.habit.id, habits.habit.name) for habits in all_habits]
 
                 # Render partial with new habit
-                return render_template('partials/habit_list.html', habits=all_habits, form_create=form_create, form_edit=form_edit, max_habits=max_habits)
+                return render_template('partials/habit_list.html', habits=all_habits, form_create=form_create, form_edit=form_edit, habits_num=habits_num)
 
 
-            max_habits = False
+            all_habits = UserHabits.query.order_by(asc('id')).filter_by(userid=current_user.get_id()).all()
+            habits_num = len(all_habits)
 
             # For edit list
             all_habits = UserHabits.query.order_by(asc('id')).filter_by(userid=current_user.get_id()).all()
             form_edit.habits.choices = [(habits.habit.id, habits.habit.name) for habits in all_habits]
 
             # Render partial without habit since user already has it
-            return render_template('partials/habit_list.html', habits=all_habits, form_create=form_create, form_edit=form_edit, max_habits=max_habits)
+            return render_template('partials/habit_list.html', habits=all_habits, form_create=form_create, form_edit=form_edit, habits_num=habits_num)
 
         else:
 
@@ -125,45 +119,39 @@ def create_habit():
             db.session.add(new_habit)
             db.session.commit()
             # Add habit to user
-            user_habit = UserHabits(userid=current_user.get_id(), habits=new_habit.id)
+            user_habit = UserHabits(userid=current_user.get_id(), habitid=new_habit.id)
             db.session.add(user_habit)
             db.session.commit()
 
             all_habits = UserHabits.query.order_by(asc('id')).filter_by(userid=current_user.get_id()).all()
 
-            if len(all_habits) >= 5:
-                max_habits = True
 
-            else:
-                max_habits = False
+            habits_num = len(all_habits)
 
 
             form_edit.habits.choices = [(habits.habit.id, habits.habit.name) for habits in all_habits]
 
             # Render partial with all habits
-            return render_template('partials/habit_list.html', habits=all_habits, form_create=form_create, form_edit=form_edit, max_habits=max_habits)
+            return render_template('partials/habit_list.html', habits=all_habits, form_create=form_create, form_edit=form_edit, habits_num=habits_num)
 
 
     # Get all habits of user to display on habit tracker
     all_habits = UserHabits.query.order_by(asc('id')).filter_by(userid=current_user.get_id()).all()
 
-    if len(all_habits) >= 5:
-        max_habits = True
 
-    else:
-        max_habits = False
+    habits_num = len(all_habits)
 
 
     form_edit.habits.choices = [(habits.habit.id, habits.habit.name) for habits in all_habits]
 
     # Return the updated habit list as part of the response                 # fix here
-    return render_template('partials/habit_list.html', habits=all_habits, form_create=form_create, form_edit=form_edit, max_habits=max_habits)
+    return render_template('partials/habit_list.html', habits=all_habits, form_create=form_create, form_edit=form_edit, habits_num=habits_num)
 
 
 @home_bp.route('/edit_habit', methods=['POST', 'GET'])
 def edit_habit():
 
-
+    form_create = HabitCreatorForm()
     form_edit = HabitEditorForm()
 
     user_habits = UserHabits.query.order_by(asc('id')).filter_by(userid=current_user.get_id()).all()
@@ -190,11 +178,16 @@ def edit_habit():
         user_habits = UserHabits.query.order_by(asc('id')).filter_by(userid=current_user.get_id()).all()
         form_edit.habits.choices = [(habits.habit.id, habits.habit.name) for habits in user_habits]
 
-        return render_template('partials/habit_list.html', form_edit=form_edit, habits=user_habits)
+        habits_num = len(user_habits)
+
+        return render_template('partials/habit_list.html', form_create=form_create, form_edit=form_edit, habits=user_habits, habits_num=habits_num)
 
     else:
         print('jdjwajdaw')
         print(form_edit.errors)
         habit_to_update=None
 
-    return render_template('partials/habit_list.html', form_edit=form_edit, habit=user_habits)
+    user_habits = UserHabits.query.order_by(asc('id')).filter_by(userid=current_user.get_id()).all()
+    habits_num = len(user_habits)
+
+    return render_template('partials/habit_list.html', form_create=form_create, form_edit=form_edit, habit=user_habits, habits_num=habits_num)
