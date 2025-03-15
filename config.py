@@ -233,7 +233,7 @@ class UserHabits(db.Model):
     __tablename__ = 'userHabits'
 
     userid = db.Column(db.Integer, db.ForeignKey('users.id'))
-    habits = db.Column(db.Integer, db.ForeignKey('habits.id'))
+    habitid = db.Column(db.Integer, db.ForeignKey('habits.id'))
     id = db.Column(db.Integer, primary_key=True)
     habit = db.relationship("Habit")
 
