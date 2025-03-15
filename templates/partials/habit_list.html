@@ -1,0 +1,14 @@
+
+<div id="habit-list-container">
+    {% for habit in habits %}
+        <div class="card border border-dark" style="width: 25%; margin: 5px; padding: 0;">
+            <div class="card-header bg-dark text-white border border-dark" style="padding: 6px;">
+                <h10>{{ habit.habit.name }}</h10>
+                <img src="{{ url_for('static', filename='images/habit/' + habit.habit.image_filename) }}" width="100">
+                <p>{{ habit.habit.color }}</p>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% include "partials/habit_create_modal.html" %}
+{% include "partials/habit_edit_modal.html" %}
