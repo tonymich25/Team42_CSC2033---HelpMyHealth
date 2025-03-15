@@ -5,12 +5,13 @@
     <div class="container" >
         <div class="row">
             <div class="col-9" style="padding: 0;">
-                {{ form.csrf_token() }}
+
 
                 <div class="p-2 bg-light border border-primary" style="text-align: left; width: 600px; height: 600px; position: relative;">
 
                     <h4>Weekly Habits</h4>
 
+                    <div id="habit-list-container">
                     {% for habit in habits %}
                         <div class="card border border-dark" style="width: 25%; margin: 5px; padding: 0;">
                             <div class="card-header bg-dark text-white border border-dark" style="padding: 6px;">
@@ -22,6 +23,7 @@
                             </div>
                         </div>
                     {% endfor %}
+                    </div>
 
 
                     <a href="#habitcreator" class="btn btn-primary" style="position: absolute; top: 10px; right: 10px;">
@@ -37,7 +39,7 @@
                     <a href="#habiteditor" class="btn btn-primary" style="position: absolute; top: 10px; right: 200px;">
                         Edit A Habit
                     </a>
-
+                     {% include "partials/habit_edit_modal.html" %}
 
                 </div>
             </div>
