@@ -1,32 +1,42 @@
 
 {% if habits_num != 0 %}
 <div id="habiteditor" class="habiteditor">
-     <div class="habiteditor-content">
+    <div class="habiteditor-content">
 
-         <span class="close" onclick="window.location.href = '#'">x</span>
-         <h5>Edit a weekly habit</h5>
+        <span class="close" onclick="window.location.href = '#'">x</span>
+        <h5>Edit a weekly habit</h5>
 
-         <form hx-post="{{ url_for('home.edit_habit') }}" hx-target="#habit-list-container" hx-swap="outerHTML" hx-on::after-request="window.location.href='#'">
+        <form>
             {{ form_edit.csrf_token() }}
-             <div class="form-group">
+
+            <div class="form-group">
+                {{ form_edit.habits(class="form-control") }}
+            </div>
+
+            <div class="form-group">
+                {{ form_edit.name.label }}<span class="text-danger">*</span>
+                {{ form_edit.name(class="form-control") }}
+            </div>
+            <div class="form-group">
+                {{ form_edit.image_filename(class="form-control") }}
+            </div>
+            <div class="form-group">
+                {{ form_edit.color(class="form-control") }}
+            </div>
 
 
-
-                 {{ form_edit.habits(class="form-control") }}
-
-                 {{ form_edit.name.label }}<span class="text-danger">*</span>
-                 {{ form_edit.name(class="form-control") }}
+            <button type="submit" hx-post="{{ url_for('home.edit_habit') }}" hx-target="#habit-list-container" hx-swap="outerHTML" hx-on::after-request="window.location.href='#'" class="btn btn-primary">
+                Edit Habit
+            </button>
 
 
-                 {{ form_edit.image_filename(class="form-control") }}
+            <button type="submit" hx-post="{{ url_for('home.delete_habit') }}" hx-target="#habit-list-container" hx-swap="outerHTML" hx-on::after-request="window.location.href='#'" class="btn btn-danger">
+                Delete Habit
+            </button>
 
-                 {{ form_edit.color(class="form-control") }}
 
-             </div>
-             <button type="submit" class="btn btn-primary">Edit Habit</button>
-
-         </form>
-     </div>
+        </div>
+    </form>
 </div>
 {% endif %}
 
