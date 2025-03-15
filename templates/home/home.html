@@ -30,16 +30,17 @@
                         Create A New Habit
                     </a>
 
-                    {% if max_habits == False %}
-
+                    {% if habits_num < 5 %}
                         {% include "partials/habit_create_modal.html" %}
-
                     {% endif %}
 
                     <a href="#habiteditor" class="btn btn-primary" style="position: absolute; top: 10px; right: 200px;">
                         Edit A Habit
                     </a>
-                     {% include "partials/habit_edit_modal.html" %}
+
+                    {% if habits_num != 0 %}
+                        {% include "partials/habit_edit_modal.html" %}
+                    {% endif    %}
 
                 </div>
             </div>
