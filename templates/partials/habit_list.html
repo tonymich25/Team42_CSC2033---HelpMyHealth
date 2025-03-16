@@ -1,6 +1,6 @@
-
 <div id="habit-list-container">
     {% for habit in habits %}
+
         <div class="card border border-dark" style="width: 25%; margin: 5px; padding: 0;">
             <div class="card-header bg-dark text-white border border-dark" style="padding: 6px;">
                 <h10>{{ habit.habit.name }}</h10>
@@ -8,7 +8,22 @@
                 <p>{{ habit.habit.color }}</p>
             </div>
         </div>
+
+        <div class="habit-logger">
+            {% for day_date in week_dates %}
+                <button
+                        hx-post="{{ url_for('home.log_habit') }}"
+                        hx-vals='{"habitid": "{{ habit.habit.id }}", "date": "{{ day_date.strftime('%Y-%m-%d') }}"}'
+                        hx-swap="outerHTML"
+                        class="btn btn-secondary
+                        {% if habit.is_completed_for_day(current_user.get_id(), day_date) %}
+                            btn-success
+                        {% endif %}">
+                        <!-- Maybe not safest way of passing user_id ^ -->
+                        {{ day_date.strftime('%A') }}  {{ day_date.strftime('%Y-%m-%d') }}
+                </button>
+            {% endfor %}
+        </div>
+
     {% endfor %}
 </div>
-{% include "partials/habit_create_modal.html" %}
-{% include "partials/habit_edit_modal.html" %}
