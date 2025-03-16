@@ -1,0 +1,13 @@
+<button
+    id="habit-button-{{ habitid }}-{{ date.strftime('%Y-%m-%d') }}"
+    hx-post="{{ url_for('home.log_habit') }}"
+    hx-vals='{"habitid": "{{ habitid }}", "date": "{{ date.strftime('%Y-%m-%d') }}"}'
+    hx-swap="outerHTML"
+    class="btn
+    {% if completed %}
+        btn-success
+    {% else %}
+        btn-secondary
+    {% endif %}">
+    {{ date.strftime('%A') }}  {{ date.strftime('%Y-%m-%d') }}
+</button>
