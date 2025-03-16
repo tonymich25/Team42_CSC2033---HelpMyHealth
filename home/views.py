@@ -13,7 +13,7 @@ home_bp = Blueprint('home', __name__, template_folder='home')
 
 @home_bp.route('/home', methods=['GET', 'POST'])
 def home():
-    # Load form
+    # Load forms
     form_create=HabitCreatorForm()
     form_edit=HabitEditorForm()
 
@@ -34,24 +34,7 @@ def home():
         db.session.add(test_user)
         db.session.commit()
 
-
-
-    """# Create sample habit for current_user
-    habit = Habit.query.filter_by(id=30).first()
-    if not habit:
-
-        habit = Habit(
-            name='Something',
-            id=30
-        )
-        db.session.add(habit)
-        user_habit = UserHabits(userid=test_user.id, habits=habit.id)
-        db.session.add(user_habit)
-
-    db.session.commit()"""
-
-
-
+    # Login fake user
     login_user(test_user)
 
     print(f"User ID: {current_user.get_id()}")
@@ -90,6 +73,11 @@ def create_habit():
     week_dates = [monday + timedelta(days=i) for i in range(7)]
 
 
+    # Get all habits of user to display on habit tracker
+    all_habits = UserHabits.query.order_by(asc('id')).filter_by(userid=current_user.get_id()).all()
+    habits_num = len(all_habits)
+    form_edit.habits.choices = [(habits.habit.id, habits.habit.name) for habits in all_habits]
+
     if form_create.validate_on_submit():
 
         habit = Habit.query.filter_by(name=form_create.name.data, color=form_create.color.data, image_filename=form_create.image_filename.data).first()
@@ -103,26 +91,15 @@ def create_habit():
                 db.session.add(user_habit)
                 db.session.commit()
 
+                # Re-initialise these values for the form
                 all_habits = UserHabits.query.order_by(asc('id')).filter_by(userid=current_user.get_id()).all()
-
                 habits_num = len(all_habits)
-
-                # For edit list
-
                 form_edit.habits.choices = [(habits.habit.id, habits.habit.name) for habits in all_habits]
 
                 # Render partial with new habit
                 return render_template('partials/habit_list.html', habits=all_habits, form_create=form_create, form_edit=form_edit, habits_num=habits_num, week_dates=week_dates)
 
 
-
-
-            all_habits = UserHabits.query.order_by(asc('id')).filter_by(userid=current_user.get_id()).all()
-            habits_num = len(all_habits)
-
-            # For edit list
-            all_habits = UserHabits.query.order_by(asc('id')).filter_by(userid=current_user.get_id()).all()
-            form_edit.habits.choices = [(habits.habit.id, habits.habit.name) for habits in all_habits]
 
             # Render partial without habit since user already has it
             return render_template('partials/habit_list.html', habits=all_habits, form_create=form_create, form_edit=form_edit, habits_num=habits_num, week_dates=week_dates)
@@ -141,13 +118,12 @@ def create_habit():
             db.session.add(user_habit)
             db.session.commit()
 
+
+            # Re-initialise these values for the form
             all_habits = UserHabits.query.order_by(asc('id')).filter_by(userid=current_user.get_id()).all()
-
-
             habits_num = len(all_habits)
-
-
             form_edit.habits.choices = [(habits.habit.id, habits.habit.name) for habits in all_habits]
+
 
             # Render partial with all habits
             return render_template('partials/habit_list.html', habits=all_habits, form_create=form_create, form_edit=form_edit, habits_num=habits_num, week_dates=week_dates)
@@ -155,14 +131,6 @@ def create_habit():
 
 
 
-    # Get all habits of user to display on habit tracker
-    all_habits = UserHabits.query.order_by(asc('id')).filter_by(userid=current_user.get_id()).all()
-
-
-    habits_num = len(all_habits)
-
-
-    form_edit.habits.choices = [(habits.habit.id, habits.habit.name) for habits in all_habits]
 
     # Return the updated habit list as part of the response                 # fix here
     return render_template('partials/habit_list.html', habits=all_habits, form_create=form_create, form_edit=form_edit, habits_num=habits_num, week_dates=week_dates)
@@ -188,8 +156,7 @@ def edit_habit():
     user_habits = UserHabits.query.order_by(asc('id')).filter_by(userid=current_user.get_id()).all()
     form_edit.habits.choices = [(habits.habit.id, habits.habit.name) for habits in user_habits]
 
-
-
+    habits_num = len(user_habits)
 
     if form_edit.validate_on_submit():
 
@@ -197,7 +164,7 @@ def edit_habit():
 
 
         if habit :
-            habits_num = len(user_habits)
+
             return render_template('partials/habit_list.html', form_create=form_create, form_edit=form_edit, habits=user_habits, habits_num=habits_num, week_dates=week_dates)
 
 
@@ -216,9 +183,6 @@ def edit_habit():
 
         return render_template('partials/habit_list.html', form_create=form_create, form_edit=form_edit, habits=user_habits, habits_num=habits_num, week_dates=week_dates)
 
-
-    user_habits = UserHabits.query.order_by(asc('id')).filter_by(userid=current_user.get_id()).all()
-    habits_num = len(user_habits)
 
     return render_template('partials/habit_list.html', form_create=form_create, form_edit=form_edit, habit=user_habits, habits_num=habits_num, week_dates=week_dates)
 
