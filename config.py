@@ -5,7 +5,7 @@ from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
 from sqlalchemy import MetaData
 from datetime import datetime
-from flask_login import UserMixin, LoginManager, login_user
+from flask_login import UserMixin, LoginManager
 from dotenv import load_dotenv
 import pyotp
 import os
@@ -26,7 +26,7 @@ login_manager.init_app(app)
 
 # DATABASE CONFIGURATION
 app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('SQLALCHEMY_DATABASE_URI')
-app.config['SQLACHEMY_ECHO'] = bool(os.getenv('SQLALCHEMY_ECHO'))
+app.config['SQLALCHEMY_ECHO'] = bool(os.getenv('SQLALCHEMY_ECHO'))
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = bool(os.getenv('SQLALCHEMY_TRACK_MODIFICATIONS'))
 
 metadata = MetaData(
@@ -223,19 +223,38 @@ class MealPlan(db.Model):
 class Habit(db.Model):
     __tablename__ = 'habits'
 
-    name = db.Column(db.Text, nullable=False)
     id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.Text, nullable=False)
     image_filename = db.Column(db.Text, nullable=False)
     color = db.Column(db.Text, nullable=False)
+
+
 
 
 class UserHabits(db.Model):
     __tablename__ = 'userHabits'
 
-    userid = db.Column(db.Integer, db.ForeignKey('users.id'))
-    habitid = db.Column(db.Integer, db.ForeignKey('habits.id'))
     id = db.Column(db.Integer, primary_key=True)
+    userid = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    habitid = db.Column(db.Integer, db.ForeignKey('habits.id'), nullable=False)
     habit = db.relationship("Habit")
+
+    def is_completed_for_day(self, userid, target_date):
+        log = HabitLog.query.filter_by(habitid=self.id, userid=userid, date=target_date).first()
+        if log:
+            return log.completed
+        else:
+            return False
+
+
+class HabitLog(db.Model):
+    __tablename__ = 'habitLogs'
+
+    id = db.Column(db.Integer, primary_key=True)
+    userid = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    habitid = db.Column(db.Integer, db.ForeignKey('habits.id'), nullable=False)
+    date = db.Column(db.Date, nullable=False)
+    completed = db.Column(db.Boolean, nullable=False, default=False)
 
 
 # IMPORT BLUEPRINTS
