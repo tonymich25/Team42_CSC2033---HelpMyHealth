@@ -10,6 +10,7 @@
             {{ form_edit.csrf_token() }}
 
             <div class="form-group">
+                {{ form_edit.habits.label }}<span class="text-danger">*</span>
                 {{ form_edit.habits(class="form-control") }}
             </div>
 
@@ -18,9 +19,11 @@
                 {{ form_edit.name(class="form-control") }}
             </div>
             <div class="form-group">
+                {{ form_create.image_filename.label }}<span class="text-danger">*</span>
                 {{ form_edit.image_filename(class="form-control") }}
             </div>
             <div class="form-group">
+                {{ form_create.color.label }}<span class="text-danger">*</span>
                 {{ form_edit.color(class="form-control") }}
             </div>
 
