@@ -13,13 +13,18 @@
 
                         {{ form_create.name.label }}<span class="text-danger">*</span>
                         {{ form_create.name(class="form-control") }}
-
-
-                        {{ form_create.image_filename(class="form-control") }}
-
-                        {{ form_create.color(class="form-control") }}
-
                     </div>
+                    <div class="form-group">
+
+                        {{ form_create.image_filename.label }}<span class="text-danger">*</span>
+                        {{ form_create.image_filename(class="form-control") }}
+                    </div>
+                    <div class="form-group">
+
+                        {{ form_create.color.label }}<span class="text-danger">*</span>
+                        {{ form_create.color(class="form-control") }}
+                    </div>
+
                     <button type="submit" class="btn btn-primary">Add Habit</button>
                 </form>
             </div>
