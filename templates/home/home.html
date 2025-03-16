@@ -7,7 +7,7 @@
             <div class="col-9" style="padding: 0;">
 
 
-                <div class="p-2 bg-light border border-primary" style="text-align: left; width: 600px; height: 600px; position: relative;">
+                <div class="p-2 bg-light border border-primary" style="text-align: left; width: 1000px; height: 1000px; position: relative;">
 
                     <h4>Weekly Habits</h4>
 
@@ -22,8 +22,27 @@
 
                             </div>
                         </div>
+
+                        <div class="habit-logger">
+                            {% for day_date in week_dates %}
+                                <button
+                                    hx-post="{{ url_for('home.log_habit') }}"
+                                    hx-vals='{"habitid": "{{ habit.habit.id }}", "date": "{{ day_date.strftime('%Y-%m-%d') }}"}'
+                                    hx-swap="outerHTML"
+                                    class="btn btn-secondary
+                                    {% if habit.is_completed_for_day(current_user.get_id(), day_date) %}
+                                        btn-success
+                                    {% endif %}">
+                                    <!-- Maybe not safest way of passing user_id ^ -->
+
+                                    {{ day_date.strftime('%A') }}  {{ day_date.strftime('%Y-%m-%d') }}
+                                </button>
+                            {% endfor %}
+                        </div>
+
                     {% endfor %}
                     </div>
+
 
 
                     <a href="#habitcreator" class="btn btn-primary" style="position: absolute; top: 10px; right: 10px;">
@@ -33,6 +52,8 @@
                     {% if habits_num < 5 %}
                         {% include "partials/habit_create_modal.html" %}
                     {% endif %}
+
+
 
                     <a href="#habiteditor" class="btn btn-primary" style="position: absolute; top: 10px; right: 200px;">
                         Edit A Habit
