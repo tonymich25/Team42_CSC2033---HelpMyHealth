@@ -30,4 +30,4 @@ class RegistrationForm(FlaskForm):
 
         return "Password meets strength criteria"
 
-class LoginForm(FlaskForm):
+#class LoginForm(FlaskForm):

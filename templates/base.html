@@ -6,8 +6,13 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>HelpMyHealth</title>
+    <link rel="stylesheet" href="../css/style2.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Urbanist:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
 </head>
 
 <body>
@@ -21,12 +26,12 @@
 
 <section class="container-fluid p-3 my-3">
   <nav class = "nav nav-pills flex-column flex-sm-row">
-      <a class="nav-item nav-link" href="{{ url_for('###') }}">Home</a>
+      <a class="nav-item nav-link" href="{{ url_for('home.html') }}">Home</a>
       <a class="nav-item nav-link" href="{{ url_for('accounts.account') }}">Account</a>
-      <a class="nav-item nav-link" href="{{ url_for('###') }}">Workouts</a>
-      <a class="nav-item nav-link" href="{{ url_for('###') }}">Meals</a>
-      <a class="nav-item nav-link" href="{{ url_for('###') }}">Communities</a>
-      <a class="nav-item nav-link" href="{{ url_for('###') }}">Learn More</a>
+      <a class="nav-item nav-link" href="{{ url_for('workouts.html') }}">Workouts</a>
+      <a class="nav-item nav-link" href="{{ url_for('meals.html') }}">Meals</a>
+      <a class="nav-item nav-link" href="{{ url_for('explore.html') }}">Communities</a>
+      <a class="nav-item nav-link" href="{{ url_for('info.html') }}">Learn More</a>
       <!-- <a class="nav-item nav-link" href="http://127.0.0.1:5000/admin">DB Admin</a> -->
   </nav>
 
