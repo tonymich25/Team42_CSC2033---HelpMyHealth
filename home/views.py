@@ -80,7 +80,7 @@ def create_habit():
 
     if form_create.validate_on_submit():
 
-        habit = Habit.query.filter_by(name=form_create.name.data, color=form_create.color.data, image_filename=form_create.image_filename.data).first()
+        habit = Habit.query.filter_by(name=form_create.name.data).first()
 
         if habit:
             existing_user_habit = UserHabits.query.order_by(asc('id')).filter_by(habitid=habit.id, userid=current_user.get_id()).first()
