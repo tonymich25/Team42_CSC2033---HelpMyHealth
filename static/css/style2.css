@@ -17,12 +17,6 @@
 /* Full page styling */
 body {
     font-family: "Urbanist", sans-serif;
-    height: 100vh;
-    display: flex;
-    justify-content: center;
+    justify-content: top;
     align-items: center;
-    background: url(../images/login_background.jpg) no-repeat center center/cover;
-    background-blend-mode:darken;
-    background-size: cover;
-    background-attachment: fixed; /* Makes background fixed when scrolling */
 }
