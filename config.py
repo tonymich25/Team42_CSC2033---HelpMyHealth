@@ -232,9 +232,18 @@ class MealPlan(db.Model):
 
 
 # IMPORT BLUEPRINTS
+from home.views import home_bp
 from accounts.views import accounts_bp
 from workouts.views import workouts_bp
+from community.views import community_bp
+from meals.views import meals_bp
+from information.views import information_bp
+
 
 # REGISTER BLUEPRINTS
+app.register_blueprint(home_bp)
 app.register_blueprint(accounts_bp)
 app.register_blueprint(workouts_bp)
+app.register_blueprint(community_bp)
+app.register_blueprint(meals_bp)
+app.register_blueprint(information_bp)
