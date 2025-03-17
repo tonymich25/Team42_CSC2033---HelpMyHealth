@@ -173,6 +173,8 @@ def edit_habit():
         habit_to_update.color = form_edit.color.data
         habit_to_update.image_filename = form_edit.image_filename.data
 
+        HabitLog.query.filter_by(habitid=habit_to_update.id, userid=current_user.get_id()).delete()
+
         #print({habit_to_update.name, habit_to_update.image_filename})
         db.session.commit()
 
@@ -192,9 +194,9 @@ def edit_habit():
 @home_bp.route('/delete_habit', methods=['POST'])
 def delete_habit():
 
-    habit_id = request.form.get('habits')
+    habitid = request.form.get('habits')
 
-    UserHabits.query.filter_by(habitid=habit_id, userid=current_user.get_id()).delete()
+    UserHabits.query.filter_by(habitid=habitid, userid=current_user.get_id()).delete()
 
     # Gets today's date
     today = datetime.today().date()
@@ -206,9 +208,12 @@ def delete_habit():
 
     # Delete habit only if is assigned to one user
     # Maybe don't do this because some basic shouldn't be deleted
-    other_users = UserHabits.query.filter_by(habitid=habit_id).count()
+    other_users = UserHabits.query.filter_by(habitid=habitid).count()
     if other_users == 0:
-        Habit.query.filter_by(id=habit_id).delete()
+        Habit.query.filter_by(id=habitid).delete()
+
+    # Remove all logs for deleted Habit of the user
+    HabitLog.query.filter_by(habitid=habitid, userid=current_user.get_id()).delete()
 
     db.session.commit()
 
