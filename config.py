@@ -72,11 +72,11 @@ class User(db.Model, UserMixin):
     communities = db.relationship("Community", back_populates="user")
 
     xp = db.Column(db.Integer, nullable=False)
-    height = db.Column(db.Integer, nullable=False)
-    weight = db.Column(db.Integer, nullable=False)
+    height = db.Column(db.Integer, nullable=True)
+    weight = db.Column(db.Integer, nullable=True)
     weight_goal = db.Column(db.Integer, nullable=True)
-    age = db.Column(db.Integer, nullable=False)
-    gender = db.Column(db.String(100), nullable=False)
+    age = db.Column(db.Integer, nullable=True)
+    gender = db.Column(db.String(100), nullable=True)
     avatar = db.Column(db.Integer, nullable=True)
     calorie_goal = db.Column(db.Integer, nullable=True)
     meal_plans = db.relationship("MealPlan", back_populates="user")
@@ -169,13 +169,15 @@ class Workout(db.Model):
         self.difficulties = difficulties
         self.description = description
 
+
+
 class Meal(db.Model):
     __tablename__ = 'meals'
     # Declaring the fields for the meals table
-    name = db.Column(db.String(100), nullable=True)
+    name = db.Column(db.String(100), nullable=False)
     id = db.Column(db.Integer, primary_key=True)
     calories = db.Column(db.Integer, nullable=False)
-    ingredients = db.Column(db.Text, nullable=True)
+    ingredients = db.Column(db.Text, nullable=False)
 
     # Declaring the constructor
     def __init__(self, name, calories, ingredients):
@@ -183,7 +185,35 @@ class Meal(db.Model):
         self.calories = calories
         self.ingredients = ingredients
 
+class WorkoutPlan(db.Model):
+    __tablename__ = 'workoutPlans'
+    # Declaring the fields for the workout plans table
+    id = db.Column(db.Integer, primary_key=True)
+    mon  = db.Column(db.Integer, db.ForeignKey('workouts.id'))
+    tue = db.Column(db.Integer, db.ForeignKey('workouts.id'))
+    wed = db.Column(db.Integer, db.ForeignKey('workouts.id'))
+    thur = db.Column(db.Integer, db.ForeignKey('workouts.id'))
+    fri = db.Column(db.Integer, db.ForeignKey('workouts.id'))
+    sat = db.Column(db.Integer, db.ForeignKey('workouts.id'))
+    sun = db.Column(db.Integer, db.ForeignKey('workouts.id'))
 
+    mon_workout = db.relationship("Workout")
+    tue_workout = db.relationship("Workout")
+    wed_workout = db.relationship("Workout")
+    thur_workout = db.relationship("Workout")
+    fri_workout = db.relationship("Workout")
+    sat_workout = db.relationship("Workout")
+    sun_workout = db.relationship("Workout")
+
+    # Declaring the constructor
+    def __init__(self, mon, tue, wed, thur, fri, sat, sun):
+        self.mon = mon
+        self.tue = tue
+        self.wed = wed
+        self.thur = thur
+        self.fri = fri
+        self.sat = sat
+        self.sun = sun
 
 class MealPlan(db.Model):
     __tablename__ = 'mealPlans'
@@ -202,7 +232,18 @@ class MealPlan(db.Model):
 
 
 # IMPORT BLUEPRINTS
+from home.views import home_bp
 from accounts.views import accounts_bp
+from workouts.views import workouts_bp
+from community.views import community_bp
+from meals.views import meals_bp
+from information.views import information_bp
+
 
 # REGISTER BLUEPRINTS
+app.register_blueprint(home_bp)
 app.register_blueprint(accounts_bp)
+app.register_blueprint(workouts_bp)
+app.register_blueprint(community_bp)
+app.register_blueprint(meals_bp)
+app.register_blueprint(information_bp)

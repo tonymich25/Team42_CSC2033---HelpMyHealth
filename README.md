@@ -1,1 +1,10 @@
 # CSC2033_Team42_24-25
+
+Steps for accessing the app:
+1. Close the repository
+2. Make sure you have Docker installed, if not it can be downloaded from here:
+https://www.docker.com/
+3. Run these commands to create and run the Docker images:
+* docker build -t helpmyhealth .
+* docker compose up
+4. Access the website at http://127.0.0.1:5001
