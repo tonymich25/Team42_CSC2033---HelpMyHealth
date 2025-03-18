@@ -272,4 +272,3 @@ def log_habit():
     db.session.commit()
 
     return render_template('partials/habit_logger.html', habitid=habitid, date=log_date, completed=completed)
-

@@ -1,5 +1,29 @@
-{% extends "base.html" %}
+<!DOCTYPE html>
+<html lang="en" class="landing-page">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Landing Page</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style1.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Urbanist:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="landing-container">
+        <header class="header">
+            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo" class="logo">
+            <h1>Transform Your Health Journey with <span>Name.</span></h1>
+            <p>Track your workouts, plan your meals, join a thriving community, and level up your fitness goals—all in one place.</p>
+            <div class="cta-buttons">
+                <a href="{{ url_for('accounts.register') }}" class="btn get-started">Get Started</a>
+                <a href="{{ url_for('accounts.login') }}" class="btn sign-in">Sign In</a>
+            </div>
+        </header>
 
-{% block content %}
-    <h1>HelpMyHealth</h1>
-{% endblock %}
+        <section class="background-image">
+            <img src="{{ url_for('static', filename='images/landing-background.jpg') }}" alt="Fitness Image">
+        </section>
+    </div>
+</body>
+</html>

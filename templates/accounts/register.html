@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" class="register-page">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create an Account</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style1.css') }}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Urbanist:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <div class="center-side">
+        <div class="form-container">
+            <img src="" alt="Logo" class="logo">
+            <h2>Create an Account</h2>
+            <form action="#">
+                <input type="text" class="input-field" placeholder="Username" required>
+                <input type="email" class="input-field" placeholder="Email Address" required>
+                <input type="password" class="input-field" placeholder="Password" required>
+                <input type="password" class="input-field" placeholder="Confirm Password" required>
+                <button type="submit" class="btn">Sign Up</button>
+            </form>
+
+            <div class="or-sign-up">
+                <p>Or sign up using:</p>
+                <div class="social-buttons">
+                    <div class="social-btn apple"><img src="{{ url_for('static', filename='images/apple.png') }}" alt="Apple"></div>
+                    <div class="social-btn google"><img src="{{ url_for('static', filename='images/google.png') }}" alt="Google"></div>
+                    <div class="social-btn twitter"><img src="{{ url_for('static', filename='images/x.png') }}" alt="X"></div>
+                </div>
+            </div>
+
+            <p class="hyperlink">Already a user? <a href="{{ url_for('accounts.login') }}">Login here!</a></p>
+        </div>
+    </div>
+</body>
+</html>
