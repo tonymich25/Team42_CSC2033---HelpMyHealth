@@ -19,7 +19,7 @@ app.config['SECRET_KEY'] = os.getenv('SECRET_KEY')
 
 # DATABASE CONFIGURATION
 app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('SQLALCHEMY_DATABASE_URI')
-app.config['SQLACHEMY_ECHO'] = bool(os.getenv('SQLALCHEMY_ECHO'))
+app.config['SQLALCHEMY_ECHO'] = bool(os.getenv('SQLALCHEMY_ECHO'))
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = bool(os.getenv('SQLALCHEMY_TRACK_MODIFICATIONS'))
 
 metadata = MetaData(
@@ -37,6 +37,15 @@ db = SQLAlchemy(app, metadata=metadata)
 migrate = Migrate(app, db)
 
 # Database tables
+
+class UserCommunity(db.Model):
+    __tablename__ = 'user_community'
+    userID = db.Column(db.Integer, db.ForeignKey('users.id'), primary_key=True)
+    communityID = db.Column(db.Integer, db.ForeignKey('communities.id'), primary_key=True)
+
+    # Relationships
+    user = db.relationship('User', back_populates='user_communities')
+    community = db.relationship('Community', back_populates='user_communities')
 
 class User(db.Model, UserMixin):
     __tablename__ = 'users'
@@ -69,7 +78,7 @@ class User(db.Model, UserMixin):
     active = db.Column(db.Boolean, nullable=False, default=True)
 
     # List of the user's communities
-    communities = db.relationship("Community", back_populates="user")
+    user_communities = db.relationship('UserCommunity', back_populates='user')
 
     xp = db.Column(db.Integer, nullable=False)
     height = db.Column(db.Integer, nullable=True)
@@ -145,7 +154,7 @@ class Community(db.Model):
     # Declaring the fields for the communities table
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.Text, nullable=False)
-    users = db.relationship("User", order_by=User.id, back_populates="community")
+    user_communities = db.relationship('UserCommunity', back_populates='community')
     posts = db.relationship("Post", order_by=Post.id, back_populates="community")
     challenges = db.Column(db.Text, nullable=True)
 
@@ -196,6 +205,7 @@ class WorkoutPlan(db.Model):
     fri = db.Column(db.Integer, db.ForeignKey('workouts.id'))
     sat = db.Column(db.Integer, db.ForeignKey('workouts.id'))
     sun = db.Column(db.Integer, db.ForeignKey('workouts.id'))
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
 
     mon_workout = db.relationship("Workout", foreign_keys = mon)
     tue_workout = db.relationship("Workout", foreign_keys = tue)
@@ -204,6 +214,7 @@ class WorkoutPlan(db.Model):
     fri_workout = db.relationship("Workout", foreign_keys = fri)
     sat_workout = db.relationship("Workout", foreign_keys = sat)
     sun_workout = db.relationship("Workout", foreign_keys = sun)
+    user = db.relationship("User", foreigb_keys = user_id)
 
     # Declaring the constructor
     def __init__(self, mon, tue, wed, thur, fri, sat, sun):
