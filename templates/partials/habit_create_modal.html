@@ -1,0 +1,78 @@
+{% if habits_num < 5 %}
+
+        <div id="habitcreator" class="habiteditor">
+
+            <div class="habitcreator-content">
+
+                <span class="close" onclick="window.location.href = '#'">x</span>
+                <h5>Create a weekly habit</h5>
+
+                <form hx-post="{{ url_for('home.create_habit') }}" hx-target="#habit-list-container" hx-swap="outerHTML" hx-on::after-request="window.location.href='#'">
+                    {{ form_create.csrf_token() }}
+                    <div class="form-group">
+
+                        {{ form_create.name.label }}<span class="text-danger">*</span>
+                        {{ form_create.name(class="form-control") }}
+                    </div>
+                    <div class="form-group">
+
+                        {{ form_create.image_filename.label }}<span class="text-danger">*</span>
+                        {{ form_create.image_filename(class="form-control") }}
+                    </div>
+                    <div class="form-group">
+
+                        {{ form_create.color.label }}<span class="text-danger">*</span>
+                        {{ form_create.color(class="form-control") }}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Add Habit</button>
+                </form>
+            </div>
+        </div>
+
+{% endif %}
+
+
+
+<style>
+
+        .habiteditor {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.4);
+        }
+
+        .habitcreator-content {
+            background-color: white;
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 400px;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover,
+        .close:focus {
+            color: black;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+
+        #habitcreator:target {
+            display: block;
+        }
+
+</style>
