@@ -1,0 +1,162 @@
+:root {
+    --white: #FFFFFF;
+    --greenHighlight: #AED914;
+    --greenPrimary: #3FA64E;
+    --greenSecondary: #358C4B;
+    --greenDark: #1A7352;
+    --topperFontSize: clamp(0.8125rem, 1.6vw, 1rem);
+    --headerFontSize: clamp(1.9375rem, 3.9vw, 3.0625rem);
+    --sectionPadding: clamp(3.75rem, 7.82vw, 6.25rem) 1rem;
+}
+
+/* Reset default padding */
+*, *:before, *:after {
+    box-sizing: border-box; /* Prevents padding from affecting height and width */
+}
+
+/* Full page styling */
+body {
+    font-family: "Urbanist", sans-serif;
+    margin: 0;
+    padding: 0;
+}
+
+.container-fluid {
+    display: flex;
+    margin: 1% 4%;
+ }
+
+h1 {
+    text-align: center;
+}
+
+h2 {
+    text-align: left;
+    margin-bottom: 10px;
+}
+
+p {
+    text-align: left;
+    margin-bottom: 10px;
+}
+
+ul {
+    text-align: left;
+    padding-left: 20px;
+}
+
+ul li {
+    margin-bottom: 5px;
+}
+
+.hyperlink {
+    color: white;
+}
+
+
+/* Navigation menu */
+.vertical-nav {
+    display: block;
+    width: 150px;
+    height: 100vh;
+    background: var(--greenDark);
+    padding: 10px;
+    position: fixed;
+    left: 0;
+    top: 0;
+    transition: transform 0.3s ease-in-out;
+    z-index:1;
+}
+
+.main {
+    width: 70vw;
+    padding: 20px;
+    flex-grow: 1;
+    position:absolute;
+    top:0px;
+    left:150px;
+    right:0;
+}
+
+@media (max-width: 768px) {
+    .vertical-nav {
+        transform: translateX(-100%);
+    }
+
+    .main-content {
+        margin-left: 0px;
+    }
+
+    .vertical-nav.active {
+        transform: translateX(0);
+    }
+}
+
+.vertical-nav .nav-link {
+    color: white;
+    font-size: 18px;
+    padding: 10px;
+    margin-bottom: 5px;
+}
+
+.vertical-nav .nav-link:hover {
+    background: var(--greenHighlight);
+    color: white;
+}
+
+.vertical-nav .nav-link:active {
+    background: var(--greenHighlight);
+    color: white;
+}
+
+/* Information page */
+
+.information .container {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    max-width: 1200px;
+    margin: auto;
+}
+
+@media (max-width: 768px) {
+    .information .container {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .information .left-section, .right-section {
+        width: 100%;
+    }
+}
+
+.information .left-section {
+    width: 65%;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.information .right-section {
+    width: 35%;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.information .info-block {
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.information .left {
+    background-color: var(--greenPrimary);
+    color: white;
+}
+
+.information .right {
+    background-color: var(--greenSecondary);
+    color: white;
+}
+
