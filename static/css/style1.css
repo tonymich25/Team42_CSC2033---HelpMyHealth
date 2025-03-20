@@ -76,6 +76,7 @@ html.landing-page {
     background-color: var(--transparentDark);
     border-color: var(--primaryDark);
     color: black;
+    margin-top: -60%;
 }
 
 .light {
