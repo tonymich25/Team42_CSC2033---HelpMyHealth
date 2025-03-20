@@ -36,7 +36,7 @@ def registration():
 
         return redirect(url_for('accounts.login'))
 
-    return redirect(url_for('accounts.register'))
+    return render_template('accounts/register.html', form=form)
 
 @accounts_bp.route('/login', methods=['GET', 'POST'])
 def login():
