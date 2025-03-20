@@ -234,7 +234,7 @@ class WorkoutPlan(db.Model):
     fri_workout = db.relationship("Workout", foreign_keys = fri)
     sat_workout = db.relationship("Workout", foreign_keys = sat)
     sun_workout = db.relationship("Workout", foreign_keys = sun)
-    user = db.relationship("User", foreigb_keys = user_id)
+    user = db.relationship("User", foreign_keys = user_id)
 
     # Declaring the constructor
     def __init__(self, mon, tue, wed, thur, fri, sat, sun):
