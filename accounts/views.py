@@ -1,16 +1,12 @@
 import flask_login
 from flask import Blueprint, render_template, flash, redirect, url_for, session, request
 from flask_login import login_user, logout_user, login_required, current_user
-
+from templates import accounts
 from accounts.forms import RegistrationForm
 from accounts.forms import LoginForm
 from config import User, db
 
 accounts_bp = Blueprint('accounts', __name__, template_folder='templates')
-
-
-
-accounts_bp = Blueprint('accounts', __name__)
 
 @accounts_bp.route('/register', methods=['GET', 'POST'])
 def registration():
@@ -42,7 +38,7 @@ def registration():
 
     return redirect(url_for('accounts.registration'))
 
-@accounts_bp.route('/login')
+@accounts_bp.route('/login', methods=['GET', 'POST'])
 def login():
     form = LoginForm()
 
@@ -59,8 +55,7 @@ def login():
 
     return render_template('accounts/login.html', form=form)
 
-@accounts_bp.route('/account')
-@login_required
+@accounts_bp.route('/account', methods=['GET', 'POST'])
 def account():
     return render_template('accounts/account.html', user=flask_login.current_user)
 
