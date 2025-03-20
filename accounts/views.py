@@ -15,7 +15,7 @@ def registration():
     if form.validate_on_submit():
         if User.query.filter_by(email=form.email.data).first():
             flash('Email already exists', category="danger")
-            return redirect(url_for('accounts.registration'))
+            return redirect(url_for('accounts.register'))
 
         password = form.password.data
 
@@ -36,7 +36,7 @@ def registration():
 
         return redirect(url_for('accounts.login'))
 
-    return redirect(url_for('accounts.registration'))
+    return redirect(url_for('accounts.register'))
 
 @accounts_bp.route('/login', methods=['GET', 'POST'])
 def login():
