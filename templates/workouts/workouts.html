@@ -1,35 +1,33 @@
 {% extends "base.html" %}
 
 {% block content %}
-
     <div class="container">
         <h1>Workout Plan</h1>
         <div class="p-2 row">
             <div class="col-3"></div>
                 <div class="col-6">
                     <div class="text-left p-2 bg-light border border-primary" style="text-align: left">
-                        {% for workout in workouts %}
+                        {% for i in range(7) %}
                             <div class="card border border-dark">
-                                {% if workout %}
+                                <h3>{{ days[i] }}</h3>
+                                {% if workouts[i] %}
                                     <div class="card-header bg-dark text-white border border-dark">
-                                        <h4>Name: {{ workout.name }}</h4>
+                                        <h4>Name: {{ workouts[i].name }}</h4>
                                     </div>
-                                    <div class="card-body">Calories: {{workout.calories }}</div>
-                                    <div class="card-body">Calories: {{workout.difficulties }}</div>
-                                    <div class="card-body">Calories: {{workout.description }}</div>
-                                    <div class="card-footer">
+                                    <div class="card-body">Calories: {{workouts[i].calories }}</div>
+                                    <div class="card-body">Calories: {{workouts[i].difficulties }}</div>
+                                    <div class="card-body">Calories: {{workouts[i].description }}</div>
                                 {% else %}
-                                <div class="card-header bg-dark text-white border border-dark">
-                                <h4>No workout for this day</h4>
-                                </div>
+                                    <div class="card-header bg-dark text-white border border-dark">
+                                        <h4>No workout for this day</h4>
+                                    </div>
                                 {% endif %}
                             </div>
-                        </div>
                         {% endfor %}
-                        </div>
+                    </div>
         </div>
     </div>
-
+    -
     <iframe
       width="800"
       height="600"
