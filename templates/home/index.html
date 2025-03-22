@@ -9,21 +9,20 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Urbanist:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
 </head>
-<body>
-    <div class="landing-container">
-        <header class="header">
-            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo" class="logo">
-            <h1>Transform Your Health Journey with <span>Name.</span></h1>
-            <p>Track your workouts, plan your meals, join a thriving community, and level up your fitness goals—all in one place.</p>
-            <div class="cta-buttons">
-                <a href="{{ url_for('accounts.register') }}" class="btn get-started">Get Started</a>
-                <a href="{{ url_for('accounts.login') }}" class="btn sign-in">Sign In</a>
-            </div>
-        </header>
 
-        <section class="background-image">
-            <img src="{{ url_for('static', filename='images/landing-background.jpg') }}" alt="Fitness Image">
-        </section>
+<body>
+    <div class="center-side">
+        <div class="container dark">
+            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo" class="logo">
+            <h2>Transform Your Health Journey with <span>HelpMyHealth.</span></h2>
+            <p>Track your workouts, plan your meals, join a thriving community, and level up your fitness goals — all in one place.</p>
+
+            <div class="landing-buttons">
+                <a href="{{ url_for('accounts.registration') }}" class="btn">Get Started</a>
+                <a href="{{ url_for('accounts.login') }}" class="btn">Sign In</a>
+            </div>
+
+        </div>
     </div>
 </body>
 </html>
