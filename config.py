@@ -97,8 +97,7 @@ class User(db.Model, UserMixin):
     gender = db.Column(db.String(100), nullable=True)
     avatar = db.Column(db.Integer, nullable=True)
     calorie_goal = db.Column(db.Integer, nullable=True)
-    meal_plans = db.relationship("MealPlan", back_populates="user")
-    meal_plan_id = db.Column(db.Integer, db.ForeignKey('mealPlans.id'), nullable=True)
+    meal_plans = db.relationship("MealPlan", back_populates="user", foreign_keys="MealPlan.user_id")
 
     # User posts
     posts = db.relationship("Post", back_populates="user")
@@ -204,8 +203,8 @@ class Meal(db.Model):
     name = db.Column(db.String(100), nullable=False)
     id = db.Column(db.Integer, primary_key=True)
     calories = db.Column(db.Integer, nullable=False)
-    ingredients = db.Column(db.Text, nullable=True)
-    meal_plan_id = db.Column(db.Integer, db.ForeignKey('mealPlans.id'), nullable=False)  # ForeignKey to MealPlan
+    ingredients = db.Column(db.Text, nullable=False)
+    meal_plan_id = db.Column(db.Integer, db.ForeignKey('mealPlans.id'), nullable=True)  # ForeignKey to MealPlan
     meal_plan = db.relationship("MealPlan", back_populates="meals")
 
     # Declaring the constructor
@@ -251,7 +250,7 @@ class MealPlan(db.Model):
     # Declaring the fields for the meal plans table
     id = db.Column(db.Integer, primary_key=True)
     total_calories = db.Column(db.Integer, nullable=False)
-    meals = db.relationship("Meal", order_by=Meal.id, back_populates="mealplan")
+    meals = db.relationship("Meal", order_by=Meal.id, back_populates="meal_plan")
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'))
     user = db.relationship("User", back_populates="meal_plans")
 
