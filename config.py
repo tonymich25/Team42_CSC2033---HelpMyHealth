@@ -1,3 +1,5 @@
+from email.policy import default
+
 from flask import Flask
 import base64
 import secrets
@@ -26,7 +28,7 @@ login_manager.init_app(app)
 
 # DATABASE CONFIGURATION
 app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('SQLALCHEMY_DATABASE_URI')
-app.config['SQLALCHEMY_ECHO'] = bool(os.getenv('SQLALCHEMY_ECHO'))
+app.config['SQLALCHEMY_ECHO'] = True if os.getenv('SQLALCHEMY_ECHO') == 'True' else False
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = bool(os.getenv('SQLALCHEMY_TRACK_MODIFICATIONS'))
 
 metadata = MetaData(
@@ -45,19 +47,12 @@ migrate = Migrate(app, db)
 
 # Database tables
 
-class UserCommunity(db.Model):
-    __tablename__ = 'user_community'
-    userID = db.Column(db.Integer, db.ForeignKey('users.id'), primary_key=True)
-    communityID = db.Column(db.Integer, db.ForeignKey('communities.id'), primary_key=True)
-
-    # Relationships
-    user = db.relationship('User', back_populates='user_communities')
-    community = db.relationship('Community', back_populates='user_communities')
-
 class User(db.Model, UserMixin):
     __tablename__ = 'users'
 
     id = db.Column(db.Integer, primary_key=True)
+    # User should get default profile pic
+    #profilepic = db.Column(db.Text, nullable=False)
 
     # User authentication information.
     email = db.Column(db.String(100), nullable=False, unique=True)
@@ -97,8 +92,8 @@ class User(db.Model, UserMixin):
     gender = db.Column(db.String(100), nullable=True)
     avatar = db.Column(db.Integer, nullable=True)
     calorie_goal = db.Column(db.Integer, nullable=True)
-    meal_plans = db.relationship("MealPlan", back_populates="user")
-    meal_plan_id = db.Column(db.Integer, db.ForeignKey('mealPlans.id'), nullable=True)
+    #meal_plans = db.relationship("MealPlan",db.ForeignKey('mealPlans.id'), back_populates="user")
+    #meal_plan_id = db.Column(db.Integer, db.ForeignKey('mealPlans.id'), nullable=True)
 
     # User posts
     posts = db.relationship("Post", back_populates="user")
@@ -172,14 +167,34 @@ class Community(db.Model):
     # Declaring the fields for the communities table
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.Text, nullable=False)
+    description = db.Column(db.Text, nullable=False)
     user_communities = db.relationship('UserCommunity', back_populates='community')
     posts = db.relationship("Post", order_by=Post.id, back_populates="community")
-    challenges = db.Column(db.Text, nullable=True)
+    daily_challenge = db.Column(db.Text, nullable=True)
+    image_filename = db.Column(db.Text, nullable=False, default="default_community_banner.png")
+    difficulty = db.Column(db.Text, nullable=False)
+    category = db.Column(db.Text, nullable=False)
 
     # Declaring the constructor
-    def __init__(self, name):
+    def __init__(self, name, description, daily_challenge, image_filename, difficulty, category):
         self.name = name
-        self.users = []
+        self.description = description
+        self.daily_challenge = daily_challenge
+        self.image_filename = image_filename
+        self.difficulty = difficulty
+        self.category = category
+
+
+
+class UserCommunity(db.Model):
+    __tablename__ = 'userCommunity'
+    userid = db.Column(db.Integer, db.ForeignKey('users.id'), primary_key=True)
+    communityid = db.Column(db.Integer, db.ForeignKey('communities.id'), primary_key=True)
+
+    # Relationships
+    user = db.relationship('User', back_populates='user_communities')
+    community = db.relationship('Community', back_populates='user_communities')
+
 
 class Workout(db.Model):
     __tablename__ = 'workouts'
@@ -197,7 +212,7 @@ class Workout(db.Model):
         self.description = description
 
 
-
+"""
 class Meal(db.Model):
     __tablename__ = 'meals'
     # Declaring the fields for the meals table
@@ -205,7 +220,7 @@ class Meal(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     calories = db.Column(db.Integer, nullable=False)
     ingredients = db.Column(db.Text, nullable=True)
-    meal_plan_id = db.Column(db.Integer, db.ForeignKey('mealPlans.id'), nullable=False)  # ForeignKey to MealPlan
+    meal_planid = db.Column(db.Integer, db.ForeignKey('mealPlans.id'), nullable=False)  # ForeignKey to MealPlan
     meal_plan = db.relationship("MealPlan", back_populates="meals")
 
     # Declaring the constructor
@@ -213,6 +228,23 @@ class Meal(db.Model):
         self.name = name
         self.calories = calories
         self.ingredients = ingredients
+
+
+class MealPlan(db.Model):
+    __tablename__ = 'mealPlans'
+    # Declaring the fields for the meal plans table
+    id = db.Column(db.Integer, primary_key=True)
+    total_calories = db.Column(db.Integer, nullable=False)
+    meals = db.relationship("Meal", order_by=Meal.id, back_populates="meal_plan")
+    userid = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+
+
+    # Declaring the constructor
+    def __init__(self, total_calories, meals, user):
+        self.total_calories = total_calories
+        self.meals = meals
+        self.user = user
+"""
 
 class WorkoutPlan(db.Model):
     __tablename__ = 'workoutPlans'
@@ -246,21 +278,6 @@ class WorkoutPlan(db.Model):
         self.sat = sat
         self.sun = sun
 
-class MealPlan(db.Model):
-    __tablename__ = 'mealPlans'
-    # Declaring the fields for the meal plans table
-    id = db.Column(db.Integer, primary_key=True)
-    total_calories = db.Column(db.Integer, nullable=False)
-    meals = db.relationship("Meal", order_by=Meal.id, back_populates="mealplan")
-    user_id = db.Column(db.Integer, db.ForeignKey('users.id'))
-    user = db.relationship("User", back_populates="meal_plans")
-
-    # Declaring the constructor
-    def __init__(self, total_calories, meals, user):
-        self.total_calories = total_calories
-        self.meals = meals
-        self.user = user
-
 
 class Habit(db.Model):
     __tablename__ = 'habits'
@@ -269,8 +286,6 @@ class Habit(db.Model):
     name = db.Column(db.Text, nullable=False)
     image_filename = db.Column(db.Text, nullable=False)
     color = db.Column(db.Text, nullable=False)
-
-
 
 
 class UserHabits(db.Model):
