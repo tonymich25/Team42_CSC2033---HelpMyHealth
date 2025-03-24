@@ -24,6 +24,22 @@
                                 {% endif %}
                             </div>
                         {% endfor %}
+                        <form method="POST">
+                            <div class="text-left p-2 bg-light border border-primary" style="text-align: left">
+                                {{ form.csrf_token() }}
+                                <div class="form-group">
+                                    {{ form.day.label(class="form-label") }}
+                                    {{ form.day(class="form-control") }}
+                                </div>
+                                <div class="form-group">
+                                    {{ form.workout.label(class="form-label") }}
+                                    {{ form.workout(class="form-control") }}
+                                </div>
+                                <div class="form-group">
+                                    {{ form.submit(class="btn btn-primary") }}
+                                </div>
+                            </div>
+                        </form>
                     </div>
         </div>
     </div>
