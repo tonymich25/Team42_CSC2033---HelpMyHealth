@@ -89,8 +89,8 @@ class User(db.Model, UserMixin):
 
     xp = db.Column(db.Integer, nullable=False)
 
-    height = db.Column(db.Integer, nullable=False)
-    weight = db.Column(db.Integer, nullable=False)
+    height = db.Column(db.Integer, nullable=True)
+    weight = db.Column(db.Integer, nullable=True)
     start_weight = db.Column(db.Integer, nullable=True)
     weight_goal = db.Column(db.Integer, nullable=True)
     age = db.Column(db.Integer, nullable=True)
@@ -103,7 +103,7 @@ class User(db.Model, UserMixin):
     posts = db.relationship("Post", back_populates="user")
 
     # Declaring a constructor
-    def __init__(self, email, firstname, lastname, phone, password, height, weight, age, gender):
+    def __init__(self, email, firstname, lastname, phone, password):
         self.email = email
         self.firstname = firstname
         self.lastname = lastname
@@ -114,10 +114,6 @@ class User(db.Model, UserMixin):
         self.multifactorenabled = False
         self.salt = base64.b64encode(secrets.token_bytes(32)).decode()
         self.xp = 0
-        self.height = height
-        self.weight = weight
-        self.age = age
-        self.gender = gender
 
     @login_manager.user_loader
     def load_user(id):
