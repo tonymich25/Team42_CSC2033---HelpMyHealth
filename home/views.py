@@ -25,11 +25,7 @@ def home():
             firstname='Test',
             lastname='User',
             password='password123',
-            phone='9951234567',
-            height=175,
-            weight=70,
-            age=20,
-            gender='Male'
+            phone='9951234567'
         )
         db.session.add(test_user)
         db.session.commit()

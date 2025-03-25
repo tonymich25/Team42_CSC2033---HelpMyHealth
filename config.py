@@ -88,7 +88,8 @@ class User(db.Model, UserMixin):
     user_communities = db.relationship('UserCommunity', back_populates='user')
 
     xp = db.Column(db.Integer, nullable=False)
-
+    current_water = db.Column(db.Integer, nullable=False)
+    current_streak = db.Column(db.Integer, nullable=False)
     height = db.Column(db.Integer, nullable=True)
     weight = db.Column(db.Integer, nullable=True)
     start_weight = db.Column(db.Integer, nullable=True)
@@ -114,6 +115,8 @@ class User(db.Model, UserMixin):
         self.multifactorenabled = False
         self.salt = base64.b64encode(secrets.token_bytes(32)).decode()
         self.xp = 0
+        self.current_water = 0
+        self.current_streak = 0
 
     @login_manager.user_loader
     def load_user(id):
