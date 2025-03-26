@@ -5,7 +5,7 @@ from unicodedata import category
 from community.forms import CommunityForm, CommunityCreatorForm
 from sqlalchemy import desc
 from flask_login import login_required, current_user, login_user
-from flask import Blueprint, render_template, url_for
+from flask import Blueprint, render_template, url_for, request
 
 from config import Community, db, UserCommunity, User
 
@@ -43,11 +43,44 @@ def explore():
 
 
 
-@community_bp.route('/community/<int:community_id>')
+@community_bp.route('/community/<int:community_id>', methods=['POST', 'GET'])
 def community(community_id):
 
-    return render_template('communities/community.html')
+    community = Community.query.filter_by(id=community_id).first()
 
+    return render_template('communities/community.html', community_id=community_id, community=community)
+
+
+@community_bp.route('/community/join', methods=['POST', 'GET'])
+def join_community():
+
+    community_id = request.form.get('community_id')
+
+    print(f"Received community ID: {community_id}")
+    community = Community.query.filter_by(id=community_id).first()
+
+    if not community:
+        return "ERROR COMMUNITY DOES NOT EXIST"
+
+    # If they are already joined then remove them
+    if community.user_is_joined(current_user.get_id(), community_id):
+        print(community.creatorid)
+        print(current_user.get_id())
+
+        if current_user.get_id() == community.creatorid:
+            print("cannot unjoin")
+            return "Cannot un-join a community that you created"
+        print("Un-joining a community")
+
+        UserCommunity.query.filter_by(userid=current_user.get_id(), communityid=community.id).delete()
+        db.session.commit()
+        return render_template('partials/community_join.html', community=community, community_id=community_id)
+
+    user_community = UserCommunity(userid=current_user.get_id(), communityid=community.id)
+    db.session.add(user_community)
+    db.session.commit()
+
+    return render_template('partials/community_join.html', community=community, community_id=community_id)
 
 
 
@@ -72,9 +105,11 @@ def create_community():
                                   daily_challenge=form_create.daily_challenge.data,
                                   image_filename=form_create.image_filename.data,
                                   difficulty=form_create.difficulty.data,
-                                  category=form_create.category.data)
+                                  category=form_create.category.data,
+                                  creatorid=current_user.get_id())
 
         db.session.add(new_community)
+        db.session.commit()
 
         user_community = UserCommunity(userid = current_user.get_id(), communityid = new_community.id)
 
