@@ -1,0 +1,21 @@
+
+<div id="community-list-container" class="d-flex flex-wrap" >
+    {% for community in communities %}
+
+        <div class="card border border-dark mr-3 mb-3" style="width: 18rem;">
+            <div class="card-header bg-dark text-white">
+                <h5>{{ community.name }}</h5>
+            </div>
+            <img src="{{ url_for('static', filename='images/community/' + community.image_filename) }}" class="card-img-top" >
+
+            <a  href="{{ url_for('community.community', community_id=community.id) }}">
+                <button>Open</button>
+
+            </a>
+
+        </div>
+
+    {% endfor %}
+</div>
+
+{% include "partials/community_create_modal.html" %}
