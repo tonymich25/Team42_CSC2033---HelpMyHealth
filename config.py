@@ -120,7 +120,7 @@ class User(db.Model, UserMixin):
         return User.query.get(int(id))
 
     def get_id(self):
-        return str(self.id)
+        return int(self.id)
 
 
 
@@ -174,15 +174,24 @@ class Community(db.Model):
     image_filename = db.Column(db.Text, nullable=False, default="default_community_banner.png")
     difficulty = db.Column(db.Text, nullable=False)
     category = db.Column(db.Text, nullable=False)
+    creatorid = db.Column(db.Integer, nullable=False)
+
+    def user_is_joined(self, userid, communityid):
+        if UserCommunity.query.filter_by(userid=userid, communityid=communityid).first():
+            return True
+        else:
+            return False
+
 
     # Declaring the constructor
-    def __init__(self, name, description, daily_challenge, image_filename, difficulty, category):
+    def __init__(self, name, description, daily_challenge, image_filename, difficulty, category, creatorid):
         self.name = name
         self.description = description
         self.daily_challenge = daily_challenge
         self.image_filename = image_filename
         self.difficulty = difficulty
         self.category = category
+        self.creatorid = creatorid
 
 
 
@@ -194,6 +203,8 @@ class UserCommunity(db.Model):
     # Relationships
     user = db.relationship('User', back_populates='user_communities')
     community = db.relationship('Community', back_populates='user_communities')
+
+
 
 
 class Workout(db.Model):
