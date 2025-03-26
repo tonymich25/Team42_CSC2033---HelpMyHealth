@@ -212,6 +212,24 @@ class Meal(db.Model):
         self.calories = calories
         self.ingredients = ingredients
 
+
+class MealLog(db.Model):
+    __tablename__ = 'meal_logs'
+
+    id = db.Column(db.Integer, primary_key=True)
+    userid = db.Column(db.Integer, nullable=False)
+    meal_id = db.Column(db.Integer, db.ForeignKey('meals.id'), nullable=False)
+    calories = db.Column(db.Integer, nullable=False)
+    date = db.Column(db.Date, nullable=False)
+
+    meal = db.relationship("Meal", backref="logs")
+
+    def __init__(self, userid, meal_id, calories, date):
+        self.userid = userid
+        self.meal_id = meal_id
+        self.calories = calories
+        self.date = date
+
 class WorkoutPlan(db.Model):
     __tablename__ = 'workoutPlans'
     # Declaring the fields for the workout plans table
