@@ -1,5 +1,16 @@
 
 <div id="community-list-container" class="d-flex flex-wrap" >
+
+    <h5>Category:
+        {% if category != None %}
+            {{ category }}
+        {% endif %}
+        Difficulty:
+        {% if difficulty != None %}
+            {{ difficulty }}
+        {% endif %}
+    </h5>
+
     {% for community in communities %}
 
         <div class="card border border-dark mr-3 mb-3" style="width: 18rem;">
@@ -19,3 +30,4 @@
 </div>
 
 {% include "partials/community_create_modal.html" %}
+{% include "partials/community_filter_modal.html" %}
