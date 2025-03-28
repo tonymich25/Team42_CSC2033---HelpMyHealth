@@ -2,7 +2,7 @@ import flask
 import flask_login
 from unicodedata import category
 
-from community.forms import CommunityForm, CommunityCreatorForm
+from community.forms import CommunityForm, CommunityCreatorForm, CommunityFilterForm
 from sqlalchemy import desc
 from flask_login import login_required, current_user, login_user
 from flask import Blueprint, render_template, url_for, request
@@ -14,6 +14,7 @@ community_bp = Blueprint('community', __name__, template_folder='templates')
 @community_bp.route('/explore')
 def explore():
     form_create = CommunityCreatorForm()
+    form_filter = CommunityFilterForm()
     communities = Community.query.all()
 
     test_user = User.query.filter_by(firstname='Test').first()
@@ -38,8 +39,83 @@ def explore():
 
     print(f"User ID: {current_user.get_id()}")
 
-    return render_template('communities/explore.html', communities=communities, form_create=form_create)
+    return render_template('communities/explore.html', communities=communities, form_create=form_create, form_filter=form_filter)
 
+
+
+@community_bp.route('/create_community', methods=['GET', 'POST'])
+def create_community():
+    form_create = CommunityCreatorForm()
+    form_filter = CommunityFilterForm()
+    communities = Community.query.all()
+
+    if form_create.validate_on_submit():
+
+        new_community = Community.query.filter_by(name=form_create.name.data,
+                                  difficulty=form_create.difficulty.data,
+                                  category=form_create.category.data).first()
+
+        if new_community:
+            #Some error here
+            return render_template('partials/community_list.html', communities=communities, form_create=form_create, form_filter=form_filter)
+
+
+
+        new_community = Community(name=form_create.name.data, description=form_create.description.data,
+                                  daily_challenge=form_create.daily_challenge.data,
+                                  image_filename=form_create.image_filename.data,
+                                  difficulty=form_create.difficulty.data,
+                                  category=form_create.category.data,
+                                  creatorid=current_user.get_id())
+
+        db.session.add(new_community)
+        db.session.commit()
+
+        user_community = UserCommunity(userid = current_user.get_id(), communityid = new_community.id)
+
+        db.session.add(user_community)
+        db.session.commit()
+
+        communities = Community.query.all()
+
+        return render_template('partials/community_list.html', communities=communities, form_create=form_create, form_filter=form_filter)
+
+
+
+
+    return render_template('partials/community_list.html', communities=communities, form_create=form_create, form_filter=form_filter)
+
+
+@community_bp.route('/filter', methods=['GET', 'POST'])
+def filter_communities():
+
+    form_filter = CommunityFilterForm()
+    form_create = CommunityCreatorForm()
+
+    communities = Community.query
+
+    # These are used just to display the current filters active
+    category=form_filter.category.data
+    difficulty = form_filter.difficulty.data
+
+    if form_filter.validate_on_submit():
+
+        if form_filter.category.data != "all":
+            communities = communities.filter_by(category=form_filter.category.data)
+
+        if form_filter.difficulty.data != "all":
+            communities = communities.filter_by(difficulty=form_filter.difficulty.data)
+
+
+        communities = communities.all()
+
+                                                                                                                                                            # Used for displaying the current filters
+        return render_template('partials/community_list.html', communities=communities, form_create=form_create, form_filter=form_filter, category=category, difficulty=difficulty)
+
+
+    communities = communities.all()
+                                                                                                                                                        # Used for displaying the current filters
+    return render_template('partials/community_list.html', form_create=form_create, form_filter=form_filter, communities=communities, category="Failed", difficulty="Failed")
 
 
 
@@ -49,6 +125,7 @@ def community(community_id):
     community = Community.query.filter_by(id=community_id).first()
 
     return render_template('communities/community.html', community_id=community_id, community=community)
+
 
 
 @community_bp.route('/community/join', methods=['POST', 'GET'])
@@ -81,52 +158,6 @@ def join_community():
     db.session.commit()
 
     return render_template('partials/community_join.html', community=community, community_id=community_id)
-
-
-
-@community_bp.route('/create_community', methods=['GET', 'POST'])
-def create_community():
-    form_create = CommunityCreatorForm()
-    communities = Community.query.all()
-
-    if form_create.validate_on_submit():
-
-        new_community = Community.query.filter_by(name=form_create.name.data,
-                                  difficulty=form_create.difficulty.data,
-                                  category=form_create.category.data).first()
-
-        if new_community:
-            #Some error here
-            return render_template('partials/community_list.html', communities=communities, form_create=form_create)
-
-
-
-        new_community = Community(name=form_create.name.data, description=form_create.description.data,
-                                  daily_challenge=form_create.daily_challenge.data,
-                                  image_filename=form_create.image_filename.data,
-                                  difficulty=form_create.difficulty.data,
-                                  category=form_create.category.data,
-                                  creatorid=current_user.get_id())
-
-        db.session.add(new_community)
-        db.session.commit()
-
-        user_community = UserCommunity(userid = current_user.get_id(), communityid = new_community.id)
-
-        db.session.add(user_community)
-        db.session.commit()
-
-        communities = Community.query.all()
-
-        return render_template('partials/community_list.html', communities=communities, form_create=form_create)
-
-
-
-
-    return render_template('partials/community_list.html', communities=communities, form_create=form_create)
-
-
-
 
 
 
