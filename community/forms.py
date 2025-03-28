@@ -31,3 +31,20 @@ class CommunityCreatorForm(FlaskForm):
         ("default_community_banner.png", "default fix")])
     daily_challenge = TextAreaField()
     submit = SubmitField()
+
+
+class CommunityFilterForm(FlaskForm):
+    category = SelectField(choices=[
+        ("all", "All"),
+        ("exercise", "Exercise & Gym"),
+        ("diet", "Diet & Nutrition"),
+        ("yoga", "Yoga & Flexibility"),
+        ("meditation", "Meditation & Mindfulness"),
+        ("lifestyle", "Lifestyle & Recovery"),
+    ])
+    difficulty = SelectField(choices=[
+        ("all", "All"),
+        ("beginner", "Beginner"),
+        ("intermediate", "Intermediate"),
+        ("advanced", "Advanced")
+    ])
