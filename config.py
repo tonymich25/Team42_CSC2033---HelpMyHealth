@@ -1,6 +1,9 @@
 from flask import Flask
 import base64
 import secrets
+
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
 from sqlalchemy import MetaData
@@ -18,10 +21,18 @@ app = Flask(__name__)
 app.config['SECRET_KEY'] = os.getenv('SECRET_KEY')
 
 
-
 # Initialising Login Manager
 login_manager = LoginManager()
 login_manager.init_app(app)
+
+
+# Rate Limiter
+default_limits = os.getenv("DEFAULT_LIMITS").split("; ")
+limiter = Limiter(
+    get_remote_address,
+    app=app,
+    default_limits=[default_limits]
+)
 
 
 # DATABASE CONFIGURATION
@@ -45,6 +56,7 @@ migrate = Migrate(app, db)
 
 # Database tables
 
+
 class UserCommunity(db.Model):
     __tablename__ = 'user_community'
     userID = db.Column(db.Integer, db.ForeignKey('users.id'), primary_key=True)
@@ -53,6 +65,7 @@ class UserCommunity(db.Model):
     # Relationships
     user = db.relationship('User', back_populates='user_communities')
     community = db.relationship('Community', back_populates='user_communities')
+
 
 class User(db.Model, UserMixin):
     __tablename__ = 'users'
@@ -126,7 +139,6 @@ class User(db.Model, UserMixin):
         return str(self.id)
 
 
-
 class Log(db.Model):
     __tablename__ = 'logs'
 
@@ -144,6 +156,7 @@ class Log(db.Model):
     def __init__(self, userid):
         self.userid = userid
         self.registration = datetime.now()
+
 
 class Post(db.Model):
     __tablename__ = 'posts'
@@ -165,6 +178,7 @@ class Post(db.Model):
         self.title = title
         self.body = body
 
+
 class Community(db.Model):
     __tablename__ = 'communities'
     # Declaring the fields for the communities table
@@ -178,6 +192,7 @@ class Community(db.Model):
     def __init__(self, name):
         self.name = name
         self.users = []
+
 
 class Workout(db.Model):
     __tablename__ = 'workouts'
@@ -193,7 +208,6 @@ class Workout(db.Model):
         self.name = name
         self.difficulties = difficulties
         self.description = description
-
 
 
 class Meal(db.Model):
@@ -230,6 +244,7 @@ class MealLog(db.Model):
         self.calories = calories
         self.date = date
 
+
 class WorkoutPlan(db.Model):
     __tablename__ = 'workoutPlans'
     # Declaring the fields for the workout plans table
@@ -262,6 +277,7 @@ class WorkoutPlan(db.Model):
         self.sat = sat
         self.sun = sun
 
+
 class MealPlan(db.Model):
     __tablename__ = 'mealPlans'
     # Declaring the fields for the meal plans table
@@ -285,8 +301,6 @@ class Habit(db.Model):
     name = db.Column(db.Text, nullable=False)
     image_filename = db.Column(db.Text, nullable=False)
     color = db.Column(db.Text, nullable=False)
-
-
 
 
 class UserHabits(db.Model):
@@ -313,7 +327,6 @@ class HabitLog(db.Model):
     habitid = db.Column(db.Integer, db.ForeignKey('habits.id'), nullable=False)
     date = db.Column(db.Date, nullable=False)
     completed = db.Column(db.Boolean, nullable=False, default=False)
-
 
 
 # IMPORT BLUEPRINTS
