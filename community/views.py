@@ -7,7 +7,9 @@ from flask import Blueprint, render_template
 
 community_bp = Blueprint('community', __name__, template_folder='templates')
 
+
 @community_bp.route('/explore')
+@login_required
 def explore():
     return render_template('communities/explore.html')
 
