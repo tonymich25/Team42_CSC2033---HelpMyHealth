@@ -16,7 +16,7 @@ def registration():
     if form.validate_on_submit():
         if User.query.filter_by(email=form.email.data).first():
             flash('Email already exists', category="danger")
-            return redirect(url_for('accounts.register'))
+            return redirect(url_for('accounts.registration'))
 
         password = form.password.data
 
@@ -31,7 +31,7 @@ def registration():
         db.session.add(new_user)
         db.session.commit()
 
-        new_user.generate_log()
+        #new_user.generate_log()
 
         flash('Account Created Successfully', category='success')
 
@@ -40,9 +40,10 @@ def registration():
     return render_template('accounts/register.html', form=form)
 
 
-@accounts_bp.route('/login', methods=['GET', 'POST'])
+@accounts_bp.route('/login', methods=['GET','POST'])
 def login():
     form = LoginForm()
+
 
     if 'attempts' not in session:
         session['attempts'] = 0
@@ -56,7 +57,6 @@ def login():
 
     if form.validate_on_submit():
         user = User.query.filter_by(email=form.email.data).first()
-
         if user and user.check_password(form.password.data):
             session['attempts'] = 0  # Reset attempts on successful login
             login_user(user)
