@@ -10,7 +10,7 @@ def bad_request_error(error):
 
 
 @security_bp.app_errorhandler(401)
-def unauthorized_error(error):
+def unauthorised_error(error):
     return render_template("errors/401.html"), 401
 
 
