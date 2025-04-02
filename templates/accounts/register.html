@@ -1,21 +1,14 @@
-<!DOCTYPE html>
-<html lang="en" class="register-page">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Create an Account</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style1.css') }}">
+{% extends "base1.html" %}
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Urbanist:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
-</head>
+{% block title %}Create an Account{% endblock %}
 
-<body>
+{% block body_class %}register-page{% endblock %}
+
+{% block content %}
 
     <div class="center-side">
         <div class="container light">
-            <img src="" alt="Logo" class="logo">
+            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo" class="logo" style="width: 100%; height: auto;">
             <h2>Create an Account</h2>
             <form action="{{ url_for('accounts.registration') }}" method="POST">
                 {{ form.hidden_tag() }}
@@ -55,3 +48,5 @@
     </div>
 </body>
 </html>
+
+{% endblock %}

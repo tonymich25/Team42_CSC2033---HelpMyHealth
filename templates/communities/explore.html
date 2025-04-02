@@ -1,6 +1,62 @@
-{% extends "base.html" %}
+{% extends "base2.html" %}
 
 {% block content %}
+<div class="container-fluid">
+
     <h1>Explore Communities</h1>
 
+        <div class="p-1" >
+
+            <a href="#communitycreator" class="btn btn-primary" style="text-align: center; margin-bottom: 20px;">
+                Create A New Community
+            </a>
+
+            {% include "partials/community_create_modal.html" %}
+        </div>
+
+
+        <div class="p-1">
+
+            <a href="#communityfilter" class="btn btn-primary" style="text-align: center; margin-bottom: 20px;">
+                Filter
+            </a>
+
+            {% include "partials/community_filter_modal.html" %}
+
+        </div>
+
+
+
+
+        <div id="community-list-container" class="d-flex flex-wrap" >
+            <!-- Show that filter is not active -->
+            <h5>Category: None
+                Difficulty: None
+            </h5>
+
+            {% for community in communities %}
+
+                <div class="card border border-dark mr-3 mb-3" style="width:350px;height:400px; padding: 10px">
+                    <div class="card-header bg-dark text-white">
+                        <h5>{{ community.name }}</h5>
+                    </div>
+                    <img src="{{ url_for('static', filename='images/community/' + community.image_filename) }}" class="card-img-top" >
+
+                    <a  href="{{ url_for('community.community', community_id=community.id) }}">
+                        <button>Open</button>
+
+                    </a>
+                </div>
+
+
+            {% endfor %}
+        </div>
+
+
+
+
+
+
+
+</div>
 {% endblock %}

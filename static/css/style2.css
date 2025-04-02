@@ -4,6 +4,7 @@
     --greenPrimary: #3FA64E;
     --greenSecondary: #358C4B;
     --greenDark: #1A7352;
+    --dark: #0B1717;
     --topperFontSize: clamp(0.8125rem, 1.6vw, 1rem);
     --headerFontSize: clamp(1.9375rem, 3.9vw, 3.0625rem);
     --sectionPadding: clamp(3.75rem, 7.82vw, 6.25rem) 1rem;
@@ -12,6 +13,20 @@
 /* Reset default padding */
 *, *:before, *:after {
     box-sizing: border-box; /* Prevents padding from affecting height and width */
+}
+
+@font-face {
+    font-family: 'Urbanist';
+    src: url('/static/fonts/Urbanist-VariableFont_wght.ttf') format('truetype');
+    font-weight: bold;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Urbanist';
+    src: url('/static/fonts/Urbanist-Italic-VariableFont_wght.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
 }
 
 /* Full page styling */
@@ -59,7 +74,7 @@ ul li {
     display: block;
     width: 150px;
     height: 100vh;
-    background: var(--greenDark);
+    background: var(--dark);
     padding: 10px;
     position: fixed;
     left: 0;
