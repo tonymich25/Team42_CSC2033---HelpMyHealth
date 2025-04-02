@@ -19,7 +19,8 @@ app = Flask(__name__)
 # SECRET KEY FOR FLASK FORMS
 app.config['SECRET_KEY'] = os.getenv('SECRET_KEY')
 
-
+app.config['RECAPTCHA_PRIVATE_KEY'] = os.getenv('RECAPTCHA_PRIVATE_KEY')
+app.config['RECAPTCHA_PUBLIC_KEY'] = os.getenv('RECAPTCHA_PUBLIC_KEY')
 
 # Initialising Login Manager
 login_manager = LoginManager()
@@ -44,6 +45,18 @@ metadata = MetaData(
 # Declaring the database
 db = SQLAlchemy(app, metadata=metadata)
 migrate = Migrate(app, db)
+
+from sqlalchemy import create_engine
+
+DATABASE_URL = "postgresql://postgres:password123!@db:5432/HelpMyHealth"
+engine = create_engine(DATABASE_URL)
+
+try:
+    with engine.connect() as connection:
+        print("Connected to the database successfully!")
+except Exception as e:
+    print(f"THIS IS IT BOYS Error: {e}")
+
 
 # Database tables
 
@@ -118,6 +131,11 @@ class User(db.Model, UserMixin):
     def get_id(self):
         return int(self.id)
 
+    def check_password(self, password):
+        if self.password == password:
+            return True
+        else:
+            return False
 
 
 class Log(db.Model):

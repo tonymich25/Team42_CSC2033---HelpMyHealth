@@ -1,5 +1,10 @@
 {% extends "base1.html" %}
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Urbanist:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+</head>
 {% block title %}Login{% endblock %}
 
 {% block body_class %}login-page{% endblock %}
@@ -10,11 +15,38 @@
         <div class="container light">
             <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo" class="logo" style="width: 100%; height: auto;">
             <h2>Login</h2>
-            <form action="#">
-                <input type="text" class="input-field" placeholder="Email" required>
-                <input type="password" class="input-field" placeholder="Password" required>
+
+
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} mt-3 alert-dismissible" role="alert">
+                    {{ message }}. Go to <a href="{{ url_for('accounts.login') }}">login page</a>.
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" onclick=delete_flash(this)>
+                        <span>&times;</span>
+                    </button>
+                </div>
+            {% endfor %}
+            {% endwith %}
+
+
+            <form action="{{ url_for('accounts.login') }}" method="POST">
+                {{ form.hidden_tag() }}
+                <div class="form-group">
+                    {{ form.email.label(class="form-label") }}
+                    {{ form.email(class="input-field", placeholder="Email") }}
+                </div>
+                <div class="form-group">
+                    {{ form.password.label(class="form-label") }}
+                    {{ form.password(class="input-field", placeholder="Password") }}
+                </div>
+                <div class="form-group">
+                    {{ form.recaptcha}}
+                </div>
+
                 <button type="submit" class="btn">Login</button>
             </form>
+
 
             <div class="or-sign-up">
                 <p>Or log in using:</p>
