@@ -1,19 +1,14 @@
-<!DOCTYPE html>
-<html lang="en" class="landing-page">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Landing Page</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style1.css') }}">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Urbanist:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
-</head>
+{% extends "base1.html" %}
 
-<body>
+{% block title %}HelpMyHealth{% endblock %}
+
+{% block body_class %}landing-page{% endblock %}
+
+{% block content %}
+
     <div class="center-side">
         <div class="container dark">
-            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo" class="logo">
+            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo" class="logo" style="width: 100%; height: auto;">
             <h2>Transform Your Health Journey with <span>HelpMyHealth.</span></h2>
             <p>Track your workouts, plan your meals, join a thriving community, and level up your fitness goals — all in one place.</p>
 
@@ -24,5 +19,5 @@
 
         </div>
     </div>
-</body>
-</html>
+
+{% endblock %}

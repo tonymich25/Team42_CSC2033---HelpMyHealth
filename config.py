@@ -1,3 +1,5 @@
+from email.policy import default
+
 from flask import Flask
 import base64
 import secrets
@@ -13,13 +15,16 @@ from dotenv import load_dotenv
 import pyotp
 import os
 
+from sqlalchemy.orm import foreign
+
 # Loading the env file
 load_dotenv()
 app = Flask(__name__)
 
 # SECRET KEY FOR FLASK FORMS
 app.config['SECRET_KEY'] = os.getenv('SECRET_KEY')
-
+app.config['RECAPTCHA_PRIVATE_KEY'] = os.getenv('RECAPTCHA_PRIVATE_KEY')
+app.config['RECAPTCHA_PUBLIC_KEY'] = os.getenv('RECAPTCHA_PUBLIC_KEY')
 
 # Initialising Login Manager
 login_manager = LoginManager()
@@ -37,7 +42,7 @@ limiter = Limiter(
 
 # DATABASE CONFIGURATION
 app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('SQLALCHEMY_DATABASE_URI')
-app.config['SQLALCHEMY_ECHO'] = bool(os.getenv('SQLALCHEMY_ECHO'))
+app.config['SQLALCHEMY_ECHO'] = True if os.getenv('SQLALCHEMY_ECHO') == 'True' else False
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = bool(os.getenv('SQLALCHEMY_TRACK_MODIFICATIONS'))
 
 metadata = MetaData(
@@ -56,16 +61,10 @@ migrate = Migrate(app, db)
 
 # Database tables
 
-
 class UserCommunity(db.Model):
     __tablename__ = 'user_community'
     userID = db.Column(db.Integer, db.ForeignKey('users.id'), primary_key=True)
     communityID = db.Column(db.Integer, db.ForeignKey('communities.id'), primary_key=True)
-
-    # Relationships
-    user = db.relationship('User', back_populates='user_communities')
-    community = db.relationship('Community', back_populates='user_communities')
-
 
 class User(db.Model, UserMixin):
     __tablename__ = 'users'
@@ -112,6 +111,7 @@ class User(db.Model, UserMixin):
     avatar = db.Column(db.Integer, nullable=True)
     calorie_goal = db.Column(db.Integer, nullable=True)
     meal_plans = db.relationship("MealPlan", back_populates="user", foreign_keys="MealPlan.user_id")
+    workout_plans = db.relationship("WorkoutPlan", back_populates="user")
 
     # User posts
     posts = db.relationship("Post", back_populates="user")
@@ -136,8 +136,13 @@ class User(db.Model, UserMixin):
         return User.query.get(int(id))
 
     def get_id(self):
-        return str(self.id)
+        return int(self.id)
 
+    def check_password(self, password):
+        if self.password == password:
+            return True
+        else:
+            return False
 
 class Log(db.Model):
     __tablename__ = 'logs'
@@ -184,14 +189,45 @@ class Community(db.Model):
     # Declaring the fields for the communities table
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.Text, nullable=False)
+    description = db.Column(db.Text, nullable=False)
     user_communities = db.relationship('UserCommunity', back_populates='community')
     posts = db.relationship("Post", order_by=Post.id, back_populates="community")
-    challenges = db.Column(db.Text, nullable=True)
+    daily_challenge = db.Column(db.Text, nullable=True)
+    image_filename = db.Column(db.Text, nullable=False, default="default_community_banner.png")
+    difficulty = db.Column(db.Text, nullable=False)
+    category = db.Column(db.Text, nullable=False)
+    creatorid = db.Column(db.Integer, nullable=False)
+
+    def user_is_joined(self, userid, communityid):
+        if UserCommunity.query.filter_by(userid=userid, communityid=communityid).first():
+            return True
+        else:
+            return False
+
 
     # Declaring the constructor
-    def __init__(self, name):
+    def __init__(self, name, description, daily_challenge, image_filename, difficulty, category, creatorid):
         self.name = name
-        self.users = []
+        self.description = description
+        self.daily_challenge = daily_challenge
+        self.image_filename = image_filename
+        self.difficulty = difficulty
+        self.category = category
+        self.creatorid = creatorid
+
+
+
+class UserCommunity(db.Model):
+    __tablename__ = 'userCommunity'
+    userid = db.Column(db.Integer, db.ForeignKey('users.id'), primary_key=True)
+    communityid = db.Column(db.Integer, db.ForeignKey('communities.id'), primary_key=True)
+
+    # Relationships
+    user = db.relationship('User', back_populates='user_communities')
+    community = db.relationship('Community', back_populates='user_communities')
+
+
+
 
 
 class Workout(db.Model):
@@ -201,13 +237,16 @@ class Workout(db.Model):
     name = db.Column(db.Text, nullable=False)
     difficulties = db.Column(db.Text, nullable=True)
     description = db.Column(db.String(100), nullable=True)
-    # video?
 
-    # Declaring the constructor
-    def __init__(self, name, difficulties, description):
-        self.name = name
-        self.difficulties = difficulties
-        self.description = description
+class WorkoutPlan(db.Model):
+    __tablename__ = 'workoutPlans'
+    # Declaring the fields for the workout plans table
+    id = db.Column(db.Integer, primary_key=True)
+    day = db.Column(db.String(8), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    workout_id = db.Column(db.Integer, db.ForeignKey('workouts.id'), nullable=False)
+    user = db.relationship("User", foreign_keys = user_id)
+    workout = db.relationship('Workout', foreign_keys = workout_id)
 
 
 class Meal(db.Model):
@@ -245,37 +284,6 @@ class MealLog(db.Model):
         self.date = date
 
 
-class WorkoutPlan(db.Model):
-    __tablename__ = 'workoutPlans'
-    # Declaring the fields for the workout plans table
-    id = db.Column(db.Integer, primary_key=True)
-    mon  = db.Column(db.Integer, db.ForeignKey('workouts.id'))
-    tue = db.Column(db.Integer, db.ForeignKey('workouts.id'))
-    wed = db.Column(db.Integer, db.ForeignKey('workouts.id'))
-    thur = db.Column(db.Integer, db.ForeignKey('workouts.id'))
-    fri = db.Column(db.Integer, db.ForeignKey('workouts.id'))
-    sat = db.Column(db.Integer, db.ForeignKey('workouts.id'))
-    sun = db.Column(db.Integer, db.ForeignKey('workouts.id'))
-    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
-
-    mon_workout = db.relationship("Workout", foreign_keys = mon)
-    tue_workout = db.relationship("Workout", foreign_keys = tue)
-    wed_workout = db.relationship("Workout", foreign_keys = wed)
-    thur_workout = db.relationship("Workout", foreign_keys = thur)
-    fri_workout = db.relationship("Workout", foreign_keys = fri)
-    sat_workout = db.relationship("Workout", foreign_keys = sat)
-    sun_workout = db.relationship("Workout", foreign_keys = sun)
-    user = db.relationship("User", foreign_keys = user_id)
-
-    # Declaring the constructor
-    def __init__(self, mon, tue, wed, thur, fri, sat, sun):
-        self.mon = mon
-        self.tue = tue
-        self.wed = wed
-        self.thur = thur
-        self.fri = fri
-        self.sat = sat
-        self.sun = sun
 
 
 class MealPlan(db.Model):
