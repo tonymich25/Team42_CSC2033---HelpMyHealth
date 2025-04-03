@@ -32,12 +32,12 @@ login_manager.init_app(app)
 
 
 # Rate Limiter
-default_limits = os.getenv("DEFAULT_LIMITS").split("; ")
-limiter = Limiter(
-    get_remote_address,
-    app=app,
-    default_limits=[default_limits]
-)
+#default_limits = os.getenv("DEFAULT_LIMITS").split("; ")
+#limiter = Limiter(
+#    get_remote_address,
+#    app=app,
+#    default_limits=[default_limits]
+#)
 
 
 # DATABASE CONFIGURATION
