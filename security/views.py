@@ -4,7 +4,7 @@ from flask_limiter import RateLimitExceeded
 security_bp = Blueprint('security', __name__)
 
 
-def add_security_headers(response):
+def security_headers(response):
     response.headers['Content-Security-Policy'] = """
         default-src 'self'; 
         script-src 'self' https://www.google.com/recaptcha/ https://www.gstatic.com https://cdn.jsdelivr.net; 
