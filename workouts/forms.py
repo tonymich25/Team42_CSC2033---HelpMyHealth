@@ -14,4 +14,5 @@ class WorkoutReplaceForm(FlaskForm):
                                       (7, "Sunday")],
                                         validators=[DataRequired()])
     workout = SelectField('Workout', choices=[],validators=[DataRequired()])
+    difficulty = SelectField('Difficulty', choices=[("Beginner", "Beginner"),("Intermediate", "Intermediate"),("Hard", "Hard")],validators=[DataRequired()])
     submit = SubmitField()
