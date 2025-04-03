@@ -201,6 +201,8 @@ def delete_habit():
     # Calculate the dates of the current week to then be printed on the log buttons
     week_dates = [monday + timedelta(days=i) for i in range(7)]
 
+    # Remove all logs for deleted Habit of the user
+    HabitLog.query.filter_by(habitid=habitid, userid=current_user.get_id()).delete()
 
     # Delete habit only if is assigned to one user
     # Maybe don't do this because some basic shouldn't be deleted
@@ -208,11 +210,8 @@ def delete_habit():
     if other_users == 0:
         Habit.query.filter_by(id=habitid).delete()
 
-    # Remove all logs for deleted Habit of the user
-    HabitLog.query.filter_by(habitid=habitid, userid=current_user.get_id()).delete()
 
     db.session.commit()
-
 
     form_create = HabitCreatorForm()
     form_edit = HabitEditorForm()

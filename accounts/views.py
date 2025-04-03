@@ -8,6 +8,7 @@ from config import User, db
 
 accounts_bp = Blueprint('accounts', __name__, template_folder='templates')
 
+
 @accounts_bp.route('/register', methods=['GET', 'POST'])
 def registration():
     form = RegistrationForm()
@@ -15,7 +16,7 @@ def registration():
     if form.validate_on_submit():
         if User.query.filter_by(email=form.email.data).first():
             flash('Email already exists', category="danger")
-            return redirect(url_for('accounts.register'))
+            return redirect(url_for('accounts.registration'))
 
         password = form.password.data
 
@@ -30,7 +31,7 @@ def registration():
         db.session.add(new_user)
         db.session.commit()
 
-        new_user.generate_log()
+        #new_user.generate_log()
 
         flash('Account Created Successfully', category='success')
 
@@ -38,27 +39,44 @@ def registration():
 
     return render_template('accounts/register.html', form=form)
 
-@accounts_bp.route('/login', methods=['GET', 'POST'])
+
+@accounts_bp.route('/login', methods=['GET','POST'])
 def login():
     form = LoginForm()
 
+
+    if 'attempts' not in session:
+        session['attempts'] = 0
+
+    max_attempts = 3
+
+    if session['attempts'] >= max_attempts:
+        flash('Your account has been locked due to too many failed login attempts. Click the link below to unlock.',
+              category='danger')
+        return render_template('accounts/locked.html')
+
     if form.validate_on_submit():
         user = User.query.filter_by(email=form.email.data).first()
-
         if user and user.check_password(form.password.data):
+            session['attempts'] = 0  # Reset attempts on successful login
             login_user(user)
 
             flash('Login successful!', category='success')
             return redirect(url_for('accounts.account'))
         else:
-            flash('Invalid email or password.', category='danger')
+            session['attempts'] += 1  # Increment attempts on failed login
+            flash(f'Invalid email or password. Attempt {session["attempts"]} of {max_attempts}.', category='danger')
+
+            if session['attempts'] >= max_attempts:
+                flash('Your account has been locked due to too many failed login attempts.', category='danger')
+                return render_template('accounts/locked.html')
 
     return render_template('accounts/login.html', form=form)
+
 
 @accounts_bp.route('/account', methods=['GET', 'POST'])
 def account():
     return render_template('accounts/account.html', user=flask_login.current_user)
-
 
 
 @accounts_bp.route('/logout')
@@ -72,6 +90,8 @@ def logout():
         return redirect(url_for('accounts.login'))
 
 
-
-
-#def unlock():
+@accounts_bp.route('/unlock', methods=['GET'])
+def unlock_account():
+    session['attempts'] = 0
+    flash('Your account has been unlocked.', category='info')
+    return redirect(url_for('accounts.login'))
