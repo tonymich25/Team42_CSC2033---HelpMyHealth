@@ -12,6 +12,8 @@ from dotenv import load_dotenv
 import pyotp
 import os
 
+from sqlalchemy.orm import foreign
+
 # Loading the env file
 load_dotenv()
 app = Flask(__name__)
@@ -105,6 +107,7 @@ class User(db.Model, UserMixin):
     avatar = db.Column(db.Integer, nullable=True)
     calorie_goal = db.Column(db.Integer, nullable=True)
     meal_plans = db.relationship("MealPlan", back_populates="user", foreign_keys="MealPlan.user_id")
+    workout_plans = db.relationship("WorkoutPlan", back_populates="user")
 
     # User posts
     posts = db.relationship("Post", back_populates="user")
@@ -228,13 +231,16 @@ class Workout(db.Model):
     name = db.Column(db.Text, nullable=False)
     difficulties = db.Column(db.Text, nullable=True)
     description = db.Column(db.String(100), nullable=True)
-    # video?
 
-    # Declaring the constructor
-    def __init__(self, name, difficulties, description):
-        self.name = name
-        self.difficulties = difficulties
-        self.description = description
+class WorkoutPlan(db.Model):
+    __tablename__ = 'workoutPlans'
+    # Declaring the fields for the workout plans table
+    id = db.Column(db.Integer, primary_key=True)
+    day = db.Column(db.String(8), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    workout_id = db.Column(db.Integer, db.ForeignKey('workouts.id'), nullable=False)
+    user = db.relationship("User", foreign_keys = user_id)
+    workout = db.relationship('Workout', foreign_keys = workout_id)
 
 
 
@@ -272,37 +278,7 @@ class MealLog(db.Model):
         self.calories = calories
         self.date = date
 
-class WorkoutPlan(db.Model):
-    __tablename__ = 'workoutPlans'
-    # Declaring the fields for the workout plans table
-    id = db.Column(db.Integer, primary_key=True)
-    mon  = db.Column(db.Integer, db.ForeignKey('workouts.id'))
-    tue = db.Column(db.Integer, db.ForeignKey('workouts.id'))
-    wed = db.Column(db.Integer, db.ForeignKey('workouts.id'))
-    thur = db.Column(db.Integer, db.ForeignKey('workouts.id'))
-    fri = db.Column(db.Integer, db.ForeignKey('workouts.id'))
-    sat = db.Column(db.Integer, db.ForeignKey('workouts.id'))
-    sun = db.Column(db.Integer, db.ForeignKey('workouts.id'))
-    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
 
-    mon_workout = db.relationship("Workout", foreign_keys = mon)
-    tue_workout = db.relationship("Workout", foreign_keys = tue)
-    wed_workout = db.relationship("Workout", foreign_keys = wed)
-    thur_workout = db.relationship("Workout", foreign_keys = thur)
-    fri_workout = db.relationship("Workout", foreign_keys = fri)
-    sat_workout = db.relationship("Workout", foreign_keys = sat)
-    sun_workout = db.relationship("Workout", foreign_keys = sun)
-    user = db.relationship("User", foreign_keys = user_id)
-
-    # Declaring the constructor
-    def __init__(self, mon, tue, wed, thur, fri, sat, sun):
-        self.mon = mon
-        self.tue = tue
-        self.wed = wed
-        self.thur = thur
-        self.fri = fri
-        self.sat = sat
-        self.sun = sun
 
 class MealPlan(db.Model):
     __tablename__ = 'mealPlans'
