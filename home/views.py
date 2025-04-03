@@ -11,7 +11,9 @@ from home.forms import HabitCreatorForm, HabitEditorForm
 
 home_bp = Blueprint('home', __name__, template_folder='home')
 
+
 @home_bp.route('/home', methods=['GET', 'POST'])
+@login_required
 def home():
     # Load forms
     form_create=HabitCreatorForm()
@@ -56,6 +58,7 @@ def home():
 
 
 @home_bp.route('/create_habit', methods=['POST', 'GET'])
+@login_required
 def create_habit():
 
     form_create = HabitCreatorForm()
@@ -132,10 +135,8 @@ def create_habit():
     return render_template('partials/habit_list.html', habits=all_habits, form_create=form_create, form_edit=form_edit, habits_num=habits_num, week_dates=week_dates)
 
 
-
-
-
 @home_bp.route('/edit_habit', methods=['POST', 'GET'])
+@login_required
 def edit_habit():
 
     form_create = HabitCreatorForm()
@@ -185,9 +186,8 @@ def edit_habit():
     return render_template('partials/habit_list.html', form_create=form_create, form_edit=form_edit, habit=user_habits, habits_num=habits_num, week_dates=week_dates)
 
 
-
-
 @home_bp.route('/delete_habit', methods=['POST'])
+@login_required
 def delete_habit():
 
     habitid = request.form.get('habits')
@@ -227,6 +227,7 @@ def delete_habit():
 
 
 @home_bp.route('/log_habit', methods=['POST'])
+@login_required
 def log_habit():
     print("DWKAONOIDWA")
 

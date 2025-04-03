@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}501 - Not Implemented{% endblock %}
+
+{% block content %}
+<div class="alert alert-warning">
+    <h1>501 - Not Implemented</h1>
+    <p>Sorry, but this feature is not yet supported.</p>
+    <a href="{{ url_for('home.home') }}" class="btn btn-primary">Return to Home</a>
+</div>
+{% endblock %}

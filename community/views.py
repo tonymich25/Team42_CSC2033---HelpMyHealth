@@ -11,7 +11,9 @@ from config import Community, db, UserCommunity, User
 
 community_bp = Blueprint('community', __name__, template_folder='templates')
 
+
 @community_bp.route('/explore')
+@login_required
 def explore():
     form_create = CommunityCreatorForm()
     form_filter = CommunityFilterForm()

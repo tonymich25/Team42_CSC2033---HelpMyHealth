@@ -3,6 +3,9 @@ from email.policy import default
 from flask import Flask
 import base64
 import secrets
+
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
 from sqlalchemy import MetaData
@@ -20,13 +23,21 @@ app = Flask(__name__)
 
 # SECRET KEY FOR FLASK FORMS
 app.config['SECRET_KEY'] = os.getenv('SECRET_KEY')
-
 app.config['RECAPTCHA_PRIVATE_KEY'] = os.getenv('RECAPTCHA_PRIVATE_KEY')
 app.config['RECAPTCHA_PUBLIC_KEY'] = os.getenv('RECAPTCHA_PUBLIC_KEY')
 
 # Initialising Login Manager
 login_manager = LoginManager()
 login_manager.init_app(app)
+
+
+# Rate Limiter
+default_limits = os.getenv("DEFAULT_LIMITS").split("; ")
+limiter = Limiter(
+    get_remote_address,
+    app=app,
+    default_limits=[default_limits]
+)
 
 
 # DATABASE CONFIGURATION
@@ -48,19 +59,12 @@ metadata = MetaData(
 db = SQLAlchemy(app, metadata=metadata)
 migrate = Migrate(app, db)
 
-from sqlalchemy import create_engine
-
-DATABASE_URL = "postgresql://postgres:password123!@db:5432/HelpMyHealth"
-engine = create_engine(DATABASE_URL)
-
-try:
-    with engine.connect() as connection:
-        print("Connected to the database successfully!")
-except Exception as e:
-    print(f"THIS IS IT BOYS Error: {e}")
-
-
 # Database tables
+
+class UserCommunity(db.Model):
+    __tablename__ = 'user_community'
+    userID = db.Column(db.Integer, db.ForeignKey('users.id'), primary_key=True)
+    communityID = db.Column(db.Integer, db.ForeignKey('communities.id'), primary_key=True)
 
 class User(db.Model, UserMixin):
     __tablename__ = 'users'
@@ -140,7 +144,6 @@ class User(db.Model, UserMixin):
         else:
             return False
 
-
 class Log(db.Model):
     __tablename__ = 'logs'
 
@@ -158,6 +161,7 @@ class Log(db.Model):
     def __init__(self, userid):
         self.userid = userid
         self.registration = datetime.now()
+
 
 class Post(db.Model):
     __tablename__ = 'posts'
@@ -178,6 +182,7 @@ class Post(db.Model):
         self.created = datetime.now()
         self.title = title
         self.body = body
+
 
 class Community(db.Model):
     __tablename__ = 'communities'
@@ -224,6 +229,7 @@ class UserCommunity(db.Model):
 
 
 
+
 class Workout(db.Model):
     __tablename__ = 'workouts'
     # Declaring the fields for the workouts table
@@ -241,7 +247,6 @@ class WorkoutPlan(db.Model):
     workout_id = db.Column(db.Integer, db.ForeignKey('workouts.id'), nullable=False)
     user = db.relationship("User", foreign_keys = user_id)
     workout = db.relationship('Workout', foreign_keys = workout_id)
-
 
 
 class Meal(db.Model):
@@ -280,6 +285,7 @@ class MealLog(db.Model):
 
 
 
+
 class MealPlan(db.Model):
     __tablename__ = 'mealPlans'
     # Declaring the fields for the meal plans table
@@ -303,8 +309,6 @@ class Habit(db.Model):
     name = db.Column(db.Text, nullable=False)
     image_filename = db.Column(db.Text, nullable=False)
     color = db.Column(db.Text, nullable=False)
-
-
 
 
 class UserHabits(db.Model):
@@ -331,7 +335,6 @@ class HabitLog(db.Model):
     habitid = db.Column(db.Integer, db.ForeignKey('habits.id'), nullable=False)
     date = db.Column(db.Date, nullable=False)
     completed = db.Column(db.Boolean, nullable=False, default=False)
-
 
 
 # IMPORT BLUEPRINTS
