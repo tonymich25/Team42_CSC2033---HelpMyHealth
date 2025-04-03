@@ -4,6 +4,26 @@ from flask_limiter import RateLimitExceeded
 security_bp = Blueprint('security', __name__)
 
 
+def add_security_headers(response):
+    response.headers['Content-Security-Policy'] = """
+        default-src 'self'; 
+        script-src 'self' https://www.google.com/recaptcha/ https://www.gstatic.com https://cdn.jsdelivr.net; 
+        style-src 'self' https://fonts.googleapis.com https://cdn.jsdelivr.net; 
+        font-src 'self' https://fonts.gstatic.com; 
+        img-src 'self'; 
+        connect-src 'self' # add external api's here
+        object-src 'none';  
+    """
+    response.headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains'
+    response.headers['X-Content-Type-Options'] = 'nosniff'
+    response.headers['X-Frame-Options'] = 'DENY'
+    response.headers['X-XSS-Protection'] = '1; mode=block'
+    response.headers['Referrer-Policy'] = 'strict-origin-when-cross-origin'
+    response.headers['Feature-Policy'] = "geolocation 'self'; microphone 'none'; camera 'none'"
+
+    return response
+
+
 @security_bp.app_errorhandler(400)
 def bad_request_error(error):
     return render_template("errors/400.html"), 400
