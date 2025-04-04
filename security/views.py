@@ -11,15 +11,21 @@ def security_headers(response):
         style-src 'self' https://fonts.googleapis.com https://cdn.jsdelivr.net; 
         font-src 'self' https://fonts.gstatic.com; 
         img-src 'self'; 
-        connect-src 'self' # add external api's here
+        connect-src 'self';
+        frame-ancestors 'none'; 
         object-src 'none';  
+        upgrade-insecure-requests;
+        base-uri 'none';
     """
-    response.headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains'
+    response.headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains; preload'
     response.headers['X-Content-Type-Options'] = 'nosniff'
     response.headers['X-Frame-Options'] = 'DENY'
     response.headers['X-XSS-Protection'] = '1; mode=block'
     response.headers['Referrer-Policy'] = 'strict-origin-when-cross-origin'
-    response.headers['Feature-Policy'] = "geolocation 'self'; microphone 'none'; camera 'none'"
+    response.headers['Permissions-Policy'] = "geolocation=(self), microphone=(), camera=()"
+    response.headers['Cross-Origin-Opener-Policy'] = 'same-origin'
+    response.headers['Cross-Origin-Embedder-Policy'] = 'require-corp'
+    response.headers['Cross-Origin-Resource-Policy'] = 'same-origin'
 
     return response
 
