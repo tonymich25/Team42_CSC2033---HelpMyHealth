@@ -3,6 +3,7 @@ Flask-Login
 Flask-Migrate
 Flask-Script
 Flask-SQLAlchemy
+Flask-Limiter
 Flask-WTF
 Flask-Admin
 WTForms
