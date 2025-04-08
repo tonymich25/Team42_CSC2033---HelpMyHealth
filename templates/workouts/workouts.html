@@ -10,16 +10,18 @@
                         {% for i in range(7) %}
                             <div class="card border border-dark">
                                 <h3>{{ days[i] }}</h3>
-                                {% if workouts[i] %}
-                                    <div class="card-header bg-dark text-white border border-dark">
-                                        <h4>Name: {{ workouts[i].name }}</h4>
-                                    </div>
-                                    <div class="card-body">Difficulty: {{workouts[i].difficulties }}</div>
-                                    <div class="card-body">Description: {{workouts[i].description }}</div>
-                                {% else %}
+                                {% if workouts[i]=="No Workout" %}
                                     <div class="card-header bg-dark text-white border border-dark">
                                         <h4>No workout for this day</h4>
                                     </div>
+                                {% else %}
+                                    <div class="card-header bg-dark text-white border border-dark">
+                                        <h4>Name: {{ workouts[i].name }}</h4>
+                                    </div>
+                                    <a class="navbar-item" href="{{ url_for('workouts.delete_workout', day=(days[i]), workout_id=workouts[i].id) }}">X</a>
+                                    <div class="card-body">Difficulty: {{workouts[i].difficulties }}</div>
+                                    <div class="card-body">Description: {{workouts[i].description }}</div>
+                                    <a class="navbar-item" href="{{ url_for('workouts.complete_workout', day=(days[i]), workout_id=workouts[i].id) }}">Completed?</a>
                                 {% endif %}
                             </div>
                         {% endfor %}

@@ -12,20 +12,19 @@ workouts_bp = Blueprint('workouts', __name__, template_folder='templates')
 @login_required
 @workouts_bp.route('/workouts', methods=('GET', 'POST'))
 def workouts():
-    # Retrieving workout plan
-    workout_plan = WorkoutPlan.query.filter_by(user_id=current_user.id).all()
+    # Declaring the days
+    days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+
     # Checking if the user has an existing workout plan
     user_workouts = []
     # Retrieving the workouts stored in the plan
-    for plan in workout_plan:
-        day_workout = Workout.query.filter_by(id=plan.workout_id).first()
-        if day_workout:
+    for day in range(7):
+        day_workout_plan = WorkoutPlan.query.filter_by(user_id=current_user.id, day=days[day]).first()
+        if day_workout_plan:
+            day_workout = Workout.query.filter_by(id=day_workout_plan.workout_id).first()
             user_workouts.append(day_workout)
         else:
-            user_workouts.append(None)
-
-    # Declaring the days
-    days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+            user_workouts.append("No Workout")
 
     # Declaring the form and retrieving the existing workouts
     form = WorkoutReplaceForm()
@@ -64,22 +63,37 @@ def workouts():
             print('Workout does not exist.')
             return redirect(url_for('workouts.workouts'))
         # Finding out if a workout plan for that day already exists
-        plan = WorkoutPlan.query.filter_by(day = day, user_id=current_user.id).first()
+        plan = WorkoutPlan.query.filter_by(day=days[int(day)-1], user_id=current_user.id).first()
         if plan:
             plan.workout_id = selected_workout.id
             db.session.commit()
         else:
-            new_plan = WorkoutPlan(user_id=current_user.id, day = day, workout_id = selected_workout.id)
+            new_plan = WorkoutPlan(user_id=current_user.id, day=days[int(day)-1], workout_id=selected_workout.id)
             db.session.add(new_plan)
             db.session.commit()
-
-        flash('Plan updated', category='success')
         return redirect(url_for('workouts.workouts'))
 
 
     # Rendering the workouts page
     return render_template('workouts/workouts.html', workouts=user_workouts, days=days, form=form)
 
+# Declaring a method for completing a workout
+@workouts_bp.route('/<string:day>/<int:workout_id>/complete_workout')
+def complete_workout(day, workout_id):
+    current_user.xp = current_user.xp + 50
+    db.session.commit()
+    # Deleting the workout from the plan
+    WorkoutPlan.query.filter_by(user_id=current_user.id, day=day, workout_id=workout_id).delete()
+    db.session.commit()
+    return redirect(url_for('workouts.workouts'))
+
+# Declaring a method for deleting a workout
+@workouts_bp.route('/<string:day>/<int:workout_id>/delete_workout')
+def delete_workout(day, workout_id):
+    # Deleting the workout from the plan
+    WorkoutPlan.query.filter_by(user_id=current_user.id, day=day, workout_id=workout_id).delete()
+    db.session.commit()
+    return redirect(url_for('workouts.workouts'))
 
 
 

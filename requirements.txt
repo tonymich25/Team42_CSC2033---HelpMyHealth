@@ -9,6 +9,7 @@ WTForms
 python-dotenv
 pyotp
 psycopg2-binary
+flask_limiter
 
 # Flask Framework Packages
 click
