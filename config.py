@@ -61,11 +61,6 @@ migrate = Migrate(app, db)
 
 # Database tables
 
-class UserCommunity(db.Model):
-    __tablename__ = 'user_community'
-    userID = db.Column(db.Integer, db.ForeignKey('users.id'), primary_key=True)
-    communityID = db.Column(db.Integer, db.ForeignKey('communities.id'), primary_key=True)
-
 class User(db.Model, UserMixin):
     __tablename__ = 'users'
 
@@ -242,7 +237,7 @@ class WorkoutPlan(db.Model):
     __tablename__ = 'workoutPlans'
     # Declaring the fields for the workout plans table
     id = db.Column(db.Integer, primary_key=True)
-    day = db.Column(db.String(8), nullable=False)
+    day = db.Column(db.String(10), nullable=False)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     workout_id = db.Column(db.Integer, db.ForeignKey('workouts.id'), nullable=False)
     user = db.relationship("User", foreign_keys = user_id)
