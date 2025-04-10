@@ -31,6 +31,7 @@ def home():
         )
         db.session.add(test_user)
         db.session.commit()
+        test_user.generate_log()
 
     # Login fake user
     login_user(test_user)
@@ -54,7 +55,7 @@ def home():
     week_dates = [monday + timedelta(days=i) for i in range(7)]
 
 
-    return render_template('home/home.html', form_create=form_create, form_edit=form_edit, habits=all_habits, habits_num=habits_num, week_dates=week_dates)
+    return render_template('home/home.html', form_create=form_create, form_edit=form_edit, habits=all_habits, habits_num=habits_num, week_dates=week_dates, streak=current_user.current_streak)
 
 
 @home_bp.route('/create_habit', methods=['POST', 'GET'])
