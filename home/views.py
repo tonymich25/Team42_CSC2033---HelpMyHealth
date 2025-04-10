@@ -30,6 +30,7 @@ def home():
             phone='9951234567'
         )
         db.session.add(test_user)
+        test_user.generate_log()
         db.session.commit()
 
     # Login fake user
