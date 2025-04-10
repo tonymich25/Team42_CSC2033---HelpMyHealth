@@ -139,6 +139,12 @@ class User(db.Model, UserMixin):
         else:
             return False
 
+    # Declaring a method for generating a log
+    def generate_log(self):
+        user_log = Log(self.id)
+        self.log = user_log
+        db.session.commit()
+
 class Log(db.Model):
     __tablename__ = 'logs'
 
