@@ -5,6 +5,7 @@ from templates import accounts
 from accounts.forms import RegistrationForm
 from accounts.forms import LoginForm
 from config import User, db
+from datetime import datetime
 
 accounts_bp = Blueprint('accounts', __name__, template_folder='templates')
 
@@ -31,7 +32,7 @@ def registration():
         db.session.add(new_user)
         db.session.commit()
 
-        #new_user.generate_log()
+        new_user.generate_log()
 
         flash('Account Created Successfully', category='success')
 
@@ -60,7 +61,10 @@ def login():
         if user and user.check_password(form.password.data):
             session['attempts'] = 0  # Reset attempts on successful login
             login_user(user)
-
+            user.log.previouslogin = user.log.latestlogin
+            user.log.previousIP = user.log.latestIP
+            user.log.latestlogin = datetime.now()
+            user.log.latestIP = request.remote_addr
             flash('Login successful!', category='success')
             return redirect(url_for('accounts.account'))
         else:
