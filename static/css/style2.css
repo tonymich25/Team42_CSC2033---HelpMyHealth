@@ -10,9 +10,9 @@
     --sectionPadding: clamp(3.75rem, 7.82vw, 6.25rem) 1rem;
 }
 
-/* Reset default padding */
+
 *, *:before, *:after {
-    box-sizing: border-box; /* Prevents padding from affecting height and width */
+    box-sizing: border-box;
 }
 
 @font-face {
@@ -34,6 +34,7 @@ body {
     font-family: "Urbanist", sans-serif;
     margin: 0;
     padding: 0;
+    overflow-x: hidden;
 }
 
 .container-fluid {
@@ -91,6 +92,8 @@ ul li {
     top:0px;
     left:150px;
     right:0;
+    box-sizing: border-box;
+    max-width: calc(100vw - 150px);
 }
 
 @media (max-width: 768px) {
@@ -128,19 +131,38 @@ ul li {
 
 .information .container {
     display: flex;
-    justify-content: center;
+    justify-content: flex-start;
     gap: 20px;
-    max-width: 1200px;
-    margin: auto;
+    max-width: 100%;
+    margin: 0;
+    overflow-x: hidden;
+    box-sizing: border-box;
+    width: 100%;
+}
+
+.information .left-section,
+.information .right-section {
+    box-sizing: border-box;
 }
 
 @media (max-width: 768px) {
-    .information .container {
-        flex-direction: column;
-        align-items: center;
+    body {
+        overflow-x: auto;
     }
 
-    .information .left-section, .right-section {
+    .main {
+        width: 100vw;
+    }
+
+    .information .container {
+        flex-direction: column;
+        align-items: flex-start;
+        width: auto;
+        overflow-x: auto;
+    }
+
+    .information .left-section,
+    .information .right-section {
         width: 100%;
     }
 }
