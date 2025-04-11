@@ -31,17 +31,18 @@ def workouts():
     all_workouts = Workout.query.all()
     # If no workouts exist then new ones should be added with 3 difficulties for each
     if not all_workouts:
-        db.session.add(Workout("Sit Ups", "Beginner", "Do 10 Sit Ups"))
-        db.session.add(Workout("Sit Ups", "Intermediate", "Do 20 Sit Ups"))
-        db.session.add(Workout("Sit Ups", "Hard", "Do 30 Sit Ups"))
+        db.session.add(Workout(name="Sit Ups", difficulties="Beginner", description="Do 10 Sit Ups"))
+        db.session.add(Workout(name="Sit Ups", difficulties="Intermediate", description="Do 20 Sit Ups"))
+        db.session.add(Workout(name="Sit Ups", difficulties="Hard", description="Do 30 Sit Ups"))
 
-        db.session.add(Workout("Plank", "Beginner", "Do a 30 second long plank"))
-        db.session.add(Workout("Plank", "Intermediate", "Do a minute long plank"))
-        db.session.add(Workout("Plank", "Hard", "Do a 2 minute long plank"))
+        db.session.add(Workout(name="Plank", difficulties="Beginner", description="Do a 30 second long plank"))
+        db.session.add(Workout(name="Plank", difficulties="Intermediate", description="Do a minute long plank"))
+        db.session.add(Workout(name="Plank", difficulties="Hard", description="Do a 2 minute long plank"))
 
-        db.session.add(Workout("Bench Press", "Beginner", "10 reps of 50kg bench press"))
-        db.session.add(Workout("Bench Press", "Intermediate", "10 reps of 80kg bench press"))
-        db.session.add(Workout("Bench Press", "Hard", "10 reps of 100kg bench press"))
+        db.session.add(Workout(name="Bench Press", difficulties="Beginner", description="10 reps of 50kg bench press"))
+        db.session.add(Workout(name="Bench Press", difficulties="Intermediate", description="10 reps of 80kg bench press"))
+        db.session.add(Workout(name="Bench Press", difficulties="Hard", description="10 reps of 100kg bench press"))
+
         db.session.commit()
         all_workouts = Workout.query.all()
     # Workouts with the same name should only be added to the dropdown menu once
