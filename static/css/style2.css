@@ -29,7 +29,6 @@
     font-style: normal;
 }
 
-/* Full page styling */
 body {
     font-family: "Urbanist", sans-serif;
     margin: 0;
@@ -39,11 +38,15 @@ body {
 
 .container-fluid {
     display: flex;
+    flex-direction: column;
     margin: 1% 4%;
  }
 
 h1 {
-    text-align: center;
+    text-align: left;
+    color: var(--greenDark);
+    margin-top: 0;
+    margin-bottom: 10px;
 }
 
 h2 {
@@ -70,7 +73,7 @@ ul li {
 }
 
 
-/* Navigation menu */
+/* Base layout */
 .vertical-nav {
     display: block;
     width: 150px;
@@ -85,13 +88,13 @@ ul li {
 }
 
 .main {
-    width: 70vw;
+    width: 100%;
     padding: 20px;
     flex-grow: 1;
     position:absolute;
-    top:0px;
-    left:150px;
-    right:0;
+    top: 0px;
+    left: 150px;
+    right: 0;
     box-sizing: border-box;
     max-width: calc(100vw - 150px);
 }
@@ -127,6 +130,11 @@ ul li {
     color: white;
 }
 
+/* Workouts page */
+.workouts .container {
+    /* */
+ }
+
 /* Information page */
 
 .information .container {
@@ -134,10 +142,11 @@ ul li {
     justify-content: flex-start;
     gap: 20px;
     max-width: 100%;
+    width: 100vw;
     margin: 0;
+    padding: 20px;
     overflow-x: hidden;
     box-sizing: border-box;
-    width: 100%;
 }
 
 .information .left-section,
