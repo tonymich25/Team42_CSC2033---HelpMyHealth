@@ -172,14 +172,14 @@ ul li {
 }
 
 .workouts .left-section {
-    width: 40%;
+    width: 50%;
     display: flex;
     flex-direction: column;
     gap: 20px;
 }
 
 .workouts .right-section {
-    width: 60%;
+    width: 50%;
     display: flex;
     flex-direction: column;
     gap: 20px;
