@@ -131,9 +131,59 @@ ul li {
 }
 
 /* Workouts page */
+
 .workouts .container {
-    /* */
- }
+    display: flex;
+    justify-content: flex-start;
+    gap: 20px;
+    max-width: 100%;
+    width: 100vw;
+    margin: 0;
+    padding: 20px;
+    overflow-x: hidden;
+    box-sizing: border-box;
+}
+
+.workouts .left-section,
+.workouts .right-section {
+    box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+    body {
+        overflow-x: auto;
+    }
+
+    .main {
+        width: 100vw;
+    }
+
+    .workouts .container {
+        flex-direction: column;
+        align-items: flex-start;
+        width: auto;
+        overflow-x: auto;
+    }
+
+    .workouts .left-section,
+    .workouts .right-section {
+        width: 100%;
+    }
+}
+
+.workouts .left-section {
+    width: 50%;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.workouts .right-section {
+    width: 50%;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
 
 /* Information page */
 
