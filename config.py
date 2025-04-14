@@ -32,12 +32,11 @@ login_manager.init_app(app)
 
 
 # Rate Limiter
-#default_limits = os.getenv("DEFAULT_LIMITS").split("; ")
-#limiter = Limiter(
-#    get_remote_address,
-#    app=app,
-#    default_limits=[default_limits]
-#)
+limiter = Limiter(
+    get_remote_address,
+    app=app,
+    default_limits=os.getenv("DEFAULT_LIMITS")
+)
 
 
 # DATABASE CONFIGURATION
@@ -252,20 +251,17 @@ class WorkoutPlan(db.Model):
 
 class Meal(db.Model):
     __tablename__ = 'meals'
-    # Declaring the fields for the meals table
-    name = db.Column(db.String(100), nullable=False)
     id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100), nullable=False)
     calories = db.Column(db.Integer, nullable=False)
     ingredients = db.Column(db.Text, nullable=False)
-    meal_plan_id = db.Column(db.Integer, db.ForeignKey('mealPlans.id'), nullable=True)  # ForeignKey to MealPlan
+    meal_plan_id = db.Column(db.Integer, db.ForeignKey('mealPlans.id'), nullable=True)
     meal_plan = db.relationship("MealPlan", back_populates="meals")
 
-    # Declaring the constructor
     def __init__(self, name, calories, ingredients):
         self.name = name
         self.calories = calories
         self.ingredients = ingredients
-
 
 class MealLog(db.Model):
     __tablename__ = 'meal_logs'
@@ -289,14 +285,12 @@ class MealLog(db.Model):
 
 class MealPlan(db.Model):
     __tablename__ = 'mealPlans'
-    # Declaring the fields for the meal plans table
     id = db.Column(db.Integer, primary_key=True)
     total_calories = db.Column(db.Integer, nullable=False)
-    meals = db.relationship("Meal", order_by=Meal.id, back_populates="meal_plan")
+    meals = db.relationship("Meal", back_populates="meal_plan")
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'))
     user = db.relationship("User", back_populates="meal_plans")
 
-    # Declaring the constructor
     def __init__(self, total_calories, meals, user):
         self.total_calories = total_calories
         self.meals = meals
