@@ -1,5 +1,6 @@
 :root {
     --white: #FFFFFF;
+    --grey: #EFEFEF;
     --greenHighlight: #AED914;
     --greenPrimary: #3FA64E;
     --greenSecondary: #358C4B;
@@ -18,15 +19,15 @@
 @font-face {
     font-family: 'Urbanist';
     src: url('/static/fonts/Urbanist-VariableFont_wght.ttf') format('truetype');
-    font-weight: bold;
+    font-weight: 100 900;
     font-style: normal;
 }
 
 @font-face {
     font-family: 'Urbanist';
     src: url('/static/fonts/Urbanist-Italic-VariableFont_wght.ttf') format('truetype');
-    font-weight: normal;
-    font-style: normal;
+    font-weight: 100 900;
+    font-style: italic;
 }
 
 body {
@@ -184,6 +185,108 @@ ul li {
     flex-direction: column;
     gap: 20px;
 }
+
+.workouts .left-section .card {
+    display: block;
+    width: 100%;
+    margin-bottom: 20px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: var(--grey);
+    padding: 15px;
+    color: var(--greenDark);
+}
+
+/* Card Header */
+.workouts .left-section .card-header {
+    padding: 15px;
+}
+
+/* Card Body */
+.workouts .left-section .card-body {
+    padding: 10px;
+    color: var(--dark);
+    text-align: left;
+}
+
+.workouts .left-section .navbar-item .delete {
+    color: var(--greenPrimary);
+    text-align: right;
+}
+
+.workouts .left-section .navbar-item .complete {
+    color: var(--greenSecondary);
+    text-align: right;
+}
+
+.workouts .set-container {
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    background-color: var(--greenSecondary);
+}
+
+.workouts .workout-form {
+  font-family: "Urbanist", sans-serif;
+  background-color: transparent;
+  color: white;
+  padding: 20px;
+  text-align: left;
+}
+
+.workouts .workout-form label {
+  color: white;
+}
+
+.workouts .workout-form select.form-control {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: white;
+  border: 1px solid white;
+}
+
+.workouts .workout-form select.form-control option {
+  color: var(--dark);
+  background-color: white;
+}
+
+.workouts .submit-btn {
+  width: 40%;
+  height: auto;
+  padding: 15px;
+  background-color: var(--greenHighlight);
+  border: none;
+  color: white;
+  font-size: 16px;
+  border-radius: 25px;
+  cursor: pointer;
+  display: block;
+  margin: 0 auto;
+  text-align: center;
+  text-decoration: none;
+}
+
+.workouts .submit-btn:hover {
+  background-color: var(--greenDark);
+}
+
+.workouts .map-container {
+  position: relative;
+  width: 100%;
+  height: 0;
+  padding-bottom: 75%;
+  overflow: hidden;
+  border-radius: 15px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.workouts .map-container iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
 
 /* Information page */
 
