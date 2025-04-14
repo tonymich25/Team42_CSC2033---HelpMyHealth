@@ -146,7 +146,7 @@ p {
 }
 
 .input-field::placeholder {
-    color: white; /* Placeholder text color */
+    color: white;
 }
 
 .input-field:focus {
