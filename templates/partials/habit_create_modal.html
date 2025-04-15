@@ -1,40 +1,29 @@
-{% if habits_num < 5 %}
-
-        <div id="habitcreator" class="habiteditor">
-
-            <div class="habitcreator-content">
-
-                <span class="close" onclick="window.location.href = '#'">x</span>
-                <h5>Create a weekly habit</h5>
-
-                <form hx-post="{{ url_for('home.create_habit') }}" hx-target="#habit-list-container" hx-swap="outerHTML" hx-on::after-request="window.location.href='#'">
-                    {{ form_create.csrf_token() }}
-                    <div class="form-group">
-
-                        {{ form_create.name.label }}<span class="text-danger">*</span>
-                        {{ form_create.name(class="form-control") }}
-                    </div>
-                    <div class="form-group">
-
-                        {{ form_create.image_filename.label }}<span class="text-danger">*</span>
-                        {{ form_create.image_filename(class="form-control") }}
-                    </div>
-                    <div class="form-group">
-
-                        {{ form_create.color.label }}<span class="text-danger">*</span>
-                        {{ form_create.color(class="form-control") }}
-                    </div>
-
-                    <button type="submit" class="btn btn-primary">Add Habit</button>
-                </form>
-            </div>
+<div id="habitcreator" class="habiteditor">
+    <div class="habitmodal-content">
+        <span class="close" onclick="window.location.href='#'">×</span>
+      <h5>Create a weekly habit</h5>
+      <form
+        hx-post="{{ url_for('home.create_habit') }}"
+        hx-target="#habit-list-container"
+        hx-swap="outerHTML"
+      >
+        {{ form_create.csrf_token() }}
+        <div class="form-group">
+          {{ form_create.name.label }}<span class="text-danger">*</span>
+          {{ form_create.name(class="form-control") }}
         </div>
-
-{% endif %}
-
-
-
-<style>
+        <div class="form-group">
+          {{ form_create.image_filename.label }}<span class="text-danger">*</span>
+          {{ form_create.image_filename(class="form-control") }}
+        </div>
+        <button type="submit" class="btn btn-success">Add Habit</button>
+      </form>
+    </div>
+  </div>
+ 
+ 
+ <style>
+ 
 
         .habiteditor {
             display: none;
@@ -47,12 +36,11 @@
             background-color: rgba(0, 0, 0, 0.4);
         }
 
-        .habitcreator-content {
-            background-color: white;
-            margin: 15% auto;
-            padding: 20px;
-            border: 1px solid #888;
-            width: 400px;
+        .habitcreator-content label {
+            color: #1A7352;
+            font-weight: 500;
+            display: block;
+            margin-bottom: 5px;
         }
 
         .close {
@@ -70,9 +58,8 @@
             cursor: pointer;
         }
 
-
         #habitcreator:target {
             display: block;
         }
 
-</style>
+ </style>
