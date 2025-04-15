@@ -21,6 +21,8 @@ from sqlalchemy.orm import foreign
 load_dotenv()
 app = Flask(__name__)
 
+app.url_map.strict_slashes = False
+
 # SECRET KEY FOR FLASK FORMS
 app.config['SECRET_KEY'] = os.getenv('SECRET_KEY')
 app.config['RECAPTCHA_PRIVATE_KEY'] = os.getenv('RECAPTCHA_PRIVATE_KEY')
@@ -35,8 +37,9 @@ login_manager.init_app(app)
 limiter = Limiter(
     get_remote_address,
     app=app,
-    default_limits=os.getenv("DEFAULT_LIMITS")
+    default_limits=[limit.strip() for limit in os.getenv("DEFAULT_LIMITS").split(";")]
 )
+
 
 
 # DATABASE CONFIGURATION

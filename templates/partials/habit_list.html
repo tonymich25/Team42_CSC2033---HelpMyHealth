@@ -1,32 +1,57 @@
-<div id="habit-list-container">
+<div id="habit-list-container" class="habit-list">
     {% for habit in habits %}
-
-        <div class="card border border-dark" style="width: 25%; margin: 5px; padding: 0;">
-            <div class="card-header bg-dark text-white border border-dark" style="padding: 6px;">
-                <h10>{{ habit.habit.name }}</h10>
-                <img src="{{ url_for('static', filename='images/habit/' + habit.habit.image_filename) }}" width="100">
-                <p>{{ habit.habit.color }}</p>
-            </div>
-        </div>
-
-        <div class="habit-logger">
-            {% for day_date in week_dates %}
-                <button
-                        hx-post="{{ url_for('home.log_habit') }}"
-                        hx-vals='{"habitid": "{{ habit.habit.id }}", "date": "{{ day_date.strftime('%Y-%m-%d') }}"}'
-                        hx-swap="outerHTML"
-                        class="btn btn-secondary
-                        {% if habit.is_completed_for_day(current_user.get_id(), day_date) %}
-                            btn-success
-                        {% endif %}">
-                        <!-- Maybe not safest way of passing user_id ^ -->
-                        {{ day_date.strftime('%A') }}  {{ day_date.strftime('%Y-%m-%d') }}
-                </button>
+      <div class="habit-card">
+        <div class="habit-row">
+          <div class="habit-info">
+            <span class="habit-emoji">{{ habit.habit.image_filename }}</span>
+            <span class="habit-name">{{ habit.habit.name }}</span>
+          </div>
+           <div class="habit-logger">
+            {% for d in week_dates %}
+              <button
+                hx-post="{{ url_for('home.log_habit') }}"
+                hx-vals='{"habitid":"{{ habit.habit.id }}","date":"{{ d.strftime("%Y-%m-%d") }}"}'
+                hx-swap="outerHTML"
+                class="date-btn{% if habit.is_completed_for_day(current_user.get_id(), d) %} active{% endif %}">
+                {{ d.strftime('%a') }}
+              </button>
             {% endfor %}
+          </div>
+           <div class="habit-actions">
+            <button class="habit-edit-btn" data-habit-id="{{ habit.habit.id }}" data-habit-name="{{ habit.habit.name }}" data-habit-emoji="{{ habit.habit.image_filename }}">
+              <i class="bi bi-pencil-fill"></i>
+            </button>
+            <button
+              class="habit-delete-btn"
+              hx-post="{{ url_for('home.delete_habit') }}"
+              hx-vals='{"habitid":"{{ habit.habit.id }}"}'
+              hx-target="#habit-list-container"
+              hx-swap="outerHTML">
+              <i class="bi bi-trash-fill"></i>
+            </button>
+          </div>
         </div>
-
+      </div>
     {% endfor %}
-</div>
-
-{% include "partials/habit_create_modal.html" %}
-{% include "partials/habit_edit_modal.html" %}
+  </div>
+   <script>
+    document.addEventListener("click", function (e) {
+      const editBtn = e.target.closest(".habit-edit-btn");
+      if (!editBtn) return;
+       const habitId = editBtn.dataset.habitId;
+      const habitName = editBtn.dataset.habitName;
+      const habitEmoji = editBtn.dataset.habitEmoji;
+       // Fill form inputs
+      const editor = document.querySelector("#habiteditor");
+      if (!editor) return;
+       // Set hidden habit ID input
+      const hiddenInput = editor.querySelector('input[name="habits"]');
+      const nameInput = editor.querySelector('input[name="name"]');
+      const emojiInput = editor.querySelector('input[name="image_filename"]');
+       if (hiddenInput) hiddenInput.value = habitId;
+      if (nameInput) nameInput.value = habitName;
+      if (emojiInput) emojiInput.value = habitEmoji;
+       // Navigate to #habiteditor to trigger the modal
+      window.location.href = "#habiteditor";
+    });
+  </script>

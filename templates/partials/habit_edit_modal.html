@@ -1,87 +1,72 @@
-
 {% if habits_num != 0 %}
 <div id="habiteditor" class="habiteditor">
-    <div class="habiteditor-content">
-
-        <span class="close" onclick="window.location.href = '#'">x</span>
-        <h5>Edit a weekly habit</h5>
-
-        <form>
-            {{ form_edit.csrf_token() }}
-
-            <div class="form-group">
-                {{ form_edit.habits.label }}<span class="text-danger">*</span>
-                {{ form_edit.habits(class="form-control") }}
-            </div>
-
-            <div class="form-group">
-                {{ form_edit.name.label }}<span class="text-danger">*</span>
-                {{ form_edit.name(class="form-control") }}
-            </div>
-            <div class="form-group">
-                {{ form_create.image_filename.label }}<span class="text-danger">*</span>
-                {{ form_edit.image_filename(class="form-control") }}
-            </div>
-            <div class="form-group">
-                {{ form_create.color.label }}<span class="text-danger">*</span>
-                {{ form_edit.color(class="form-control") }}
-            </div>
+<div class="habitmodal-content">
+   <span class="close" onclick="window.location.href='#'">×</span>
+   <h5>Edit a weekly habit</h5>
+   <form
+     hx-post="{{ url_for('home.edit_habit') }}"
+     hx-target="#habit-list-container"
+     hx-swap="outerHTML"
+     hx-on::after-request="window.location.href='#'"
+   >
+     {{ form_edit.csrf_token() }}
+     <!-- we no longer ask the user to pick the habit/color-->
+     <input type="hidden" name="habits" value="" />
 
 
-            <button type="submit" hx-post="{{ url_for('home.edit_habit') }}" hx-target="#habit-list-container" hx-swap="outerHTML" hx-on::after-request="window.location.href='#'" class="btn btn-primary">
-                Edit Habit
-            </button>
+     <div class="form-group">
+       {{ form_edit.name.label }}<span class="text-danger">*</span>
+       {{ form_edit.name(class="form-control") }}
+     </div>
+     <div class="form-group">
+       {{ form_edit.image_filename.label }}<span class="text-danger">*</span>
+       {{ form_edit.image_filename(class="form-control") }}
+     </div>
 
-
-            <button type="submit" hx-post="{{ url_for('home.delete_habit') }}" hx-target="#habit-list-container" hx-swap="outerHTML" hx-on::after-request="window.location.href='#'" class="btn btn-danger">
-                Delete Habit
-            </button>
-
-
-        </div>
-    </form>
+     <button type="submit" class="btn btn-primary">Edit Habit</button>
+   </form>
+ </div>
 </div>
 {% endif %}
 
 <style>
 
-    .habiteditor {
-        display: none;
-        position: fixed;
-        z-index: 1;
-        left: 0;
-        top: 0;
-        width: 100%;
-        height: 100%;
-        background-color: rgba(0, 0, 0, 0.4);
-    }
+   .habiteditor {
+       display: none;
+       position: fixed;
+       z-index: 1;
+       left: 0;
+       top: 0;
+       width: 100%;
+       height: 100%;
+       background-color: rgba(0, 0, 0, 0.4);
+   }
 
-    .habiteditor-content {
-        background-color: white;
-        margin: 15% auto;
-        padding: 20px;
-        border: 1px solid #888;
-        width: 400px;
-    }
+   .habiteditor-content label {
+    color: #1A7352;
+    font-weight: 500;
+    display: block;
+    margin-bottom: 5px;
+  }
 
-    .close {
-        color: #aaa;
-        float: right;
-        font-size: 28px;
-        font-weight: bold;
-        cursor: pointer;
-    }
+   .close {
+       color: #aaa;
+       float: right;
+       font-size: 28px;
+       font-weight: bold;
+       cursor: pointer;
+   }
 
-    .close:hover,
-    .close:focus {
-        color: black;
-        text-decoration: none;
-        cursor: pointer;
-    }
+   .close:hover,
+   .close:focus {
+       color: black;
+       text-decoration: none;
+       cursor: pointer;
+   }
 
 
-    #habiteditor:target {
-        display: block;
-        }
+   #habiteditor:target {
+       display: block;
+       }
 
 </style>
