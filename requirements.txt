@@ -3,12 +3,14 @@ Flask-Login
 Flask-Migrate
 Flask-Script
 Flask-SQLAlchemy
+Flask-Limiter
 Flask-WTF
 Flask-Admin
 WTForms
 python-dotenv
 pyotp
 psycopg2-binary
+flask_limiter
 
 # Flask Framework Packages
 click

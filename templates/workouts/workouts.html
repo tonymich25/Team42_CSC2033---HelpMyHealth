@@ -1,39 +1,77 @@
-{% extends "base.html" %}
+{% extends "base2.html" %}
+
+{% block title %}Workouts{% endblock %}
+
+{% block body_class %}workouts{% endblock %}
 
 {% block content %}
+    <h1>My Workouts</h1>
     <div class="container">
-        <h1>Workout Plan</h1>
-        <div class="p-2 row">
-            <div class="col-3"></div>
-                <div class="col-6">
-                    <div class="text-left p-2 bg-light border border-primary" style="text-align: left">
-                        {% for i in range(7) %}
-                            <div class="card border border-dark">
-                                <h3>{{ days[i] }}</h3>
-                                {% if workouts[i] %}
-                                    <div class="card-header bg-dark text-white border border-dark">
-                                        <h4>Name: {{ workouts[i].name }}</h4>
-                                    </div>
-                                    <div class="card-body">Calories: {{workouts[i].calories }}</div>
-                                    <div class="card-body">Calories: {{workouts[i].difficulties }}</div>
-                                    <div class="card-body">Calories: {{workouts[i].description }}</div>
-                                {% else %}
-                                    <div class="card-header bg-dark text-white border border-dark">
-                                        <h4>No workout for this day</h4>
-                                    </div>
-                                {% endif %}
+
+        <div class="left-section">
+            <h2>My Workout Plan</h2>
+            <div class="days">
+                {% for i in range(7) %}
+                    <div class="card">
+                        <h2><b>{{ days[i] }}</b></h2>
+                        {% if workouts[i]=="No Workout" %}
+                            <div class="card-content">
+                                <h2>No workout for this day</h2>
                             </div>
-                        {% endfor %}
+                        {% else %}
+                            <div class="card-content">
+                                <h2>Workout: {{ workouts[i].name }}</h2>
+                                <div class="card-body"><b>Difficulty</b>: {{workouts[i].difficulties }}</div>
+                                <div class="card-body"><b>Description</b>: {{workouts[i].description }}</div>
+                                <div class="card-actions">
+                                    <a class="complete" href="{{ url_for('workouts.complete_workout', day=(days[i]), workout_id=workouts[i].id) }}">Workout Completed!</a>
+                                    <a class="delete" href="{{ url_for('workouts.delete_workout', day=(days[i]), workout_id=workouts[i].id) }}">Delete This Workout</a>
+                                </div>
+                            </div>
+                        {% endif %}
                     </div>
+                {% endfor %}
+            </div>
         </div>
+
+        <div class="right-section">
+
+            <h2>Set Today's Workout</h2>
+                <div class="set-container">
+                    <form method="POST">
+                        <div class="workout-form">
+                            {{ form.csrf_token() }}
+                            <div class="form-group">
+                                {{ form.day.label(class="form-label") }}
+                                {{ form.day(class="form-control") }}
+                            </div>
+                            <div class="form-group">
+                                {{ form.workout.label(class="form-label") }}
+                                {{ form.workout(class="form-control") }}
+                            </div>
+                            <div class="form-group">
+                                {{ form.difficulty.label(class="form-label") }}
+                                {{ form.difficulty(class="form-control") }}
+                            </div>
+                            <div class="form-group">
+                                {{ form.submit(class="submit-btn") }}
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+            <h2>Find a Gym</h2>
+            <div class="map-container">
+                <iframe
+                  frameborder="0"
+                  style="border:0"
+                  frameborder="0" style="border:0"
+                  referrerpolicy="no-referrer-when-downgrade"
+                  src="https://www.google.com/maps/embed/v1/search?key=AIzaSyDx6RjTlcZ4MXL2O_Kbi4O2zvSbrqbi10c&q=gym+near+me"
+                  allowfullscreen>
+                </iframe>
+            </div>
+        </div>
+
     </div>
-    -
-    <iframe
-      width="800"
-      height="600"
-      frameborder="0" style="border:0"
-      referrerpolicy="no-referrer-when-downgrade"
-      src="https://www.google.com/maps/embed/v1/search?key=AIzaSyDx6RjTlcZ4MXL2O_Kbi4O2zvSbrqbi10c&q=gym+near+me"
-      allowfullscreen>
-    </iframe>
 {% endblock %}

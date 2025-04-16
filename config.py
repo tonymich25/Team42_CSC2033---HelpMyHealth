@@ -3,6 +3,9 @@ from email.policy import default
 from flask import Flask
 import base64
 import secrets
+
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
 from sqlalchemy import MetaData
@@ -12,18 +15,31 @@ from dotenv import load_dotenv
 import pyotp
 import os
 
+from sqlalchemy.orm import foreign
+
 # Loading the env file
 load_dotenv()
 app = Flask(__name__)
 
+app.url_map.strict_slashes = False
+
 # SECRET KEY FOR FLASK FORMS
 app.config['SECRET_KEY'] = os.getenv('SECRET_KEY')
-
-
+app.config['RECAPTCHA_PRIVATE_KEY'] = os.getenv('RECAPTCHA_PRIVATE_KEY')
+app.config['RECAPTCHA_PUBLIC_KEY'] = os.getenv('RECAPTCHA_PUBLIC_KEY')
 
 # Initialising Login Manager
 login_manager = LoginManager()
 login_manager.init_app(app)
+
+
+# Rate Limiter
+limiter = Limiter(
+    get_remote_address,
+    app=app,
+    default_limits=[limit.strip() for limit in os.getenv("DEFAULT_LIMITS").split(";")]
+)
+
 
 
 # DATABASE CONFIGURATION
@@ -92,6 +108,7 @@ class User(db.Model, UserMixin):
     avatar = db.Column(db.Integer, nullable=True)
     calorie_goal = db.Column(db.Integer, nullable=True)
     meal_plans = db.relationship("MealPlan", back_populates="user", foreign_keys="MealPlan.user_id")
+    workout_plans = db.relationship("WorkoutPlan", back_populates="user")
 
     # User posts
     posts = db.relationship("Post", back_populates="user")
@@ -118,7 +135,17 @@ class User(db.Model, UserMixin):
     def get_id(self):
         return int(self.id)
 
+    def check_password(self, password):
+        if self.password == password:
+            return True
+        else:
+            return False
 
+    # Declaring a method for generating a log
+    def generate_log(self):
+        user_log = Log(self.id)
+        self.log = user_log
+        db.session.commit()
 
 class Log(db.Model):
     __tablename__ = 'logs'
@@ -137,6 +164,7 @@ class Log(db.Model):
     def __init__(self, userid):
         self.userid = userid
         self.registration = datetime.now()
+
 
 class Post(db.Model):
     __tablename__ = 'posts'
@@ -157,6 +185,7 @@ class Post(db.Model):
         self.created = datetime.now()
         self.title = title
         self.body = body
+
 
 class Community(db.Model):
     __tablename__ = 'communities'
@@ -203,6 +232,7 @@ class UserCommunity(db.Model):
 
 
 
+
 class Workout(db.Model):
     __tablename__ = 'workouts'
     # Declaring the fields for the workouts table
@@ -210,32 +240,31 @@ class Workout(db.Model):
     name = db.Column(db.Text, nullable=False)
     difficulties = db.Column(db.Text, nullable=True)
     description = db.Column(db.String(100), nullable=True)
-    # video?
 
-    # Declaring the constructor
-    def __init__(self, name, difficulties, description):
-        self.name = name
-        self.difficulties = difficulties
-        self.description = description
-
+class WorkoutPlan(db.Model):
+    __tablename__ = 'workoutPlans'
+    # Declaring the fields for the workout plans table
+    id = db.Column(db.Integer, primary_key=True)
+    day = db.Column(db.String(10), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    workout_id = db.Column(db.Integer, db.ForeignKey('workouts.id'), nullable=False)
+    user = db.relationship("User", foreign_keys = user_id)
+    workout = db.relationship('Workout', foreign_keys = workout_id)
 
 
 class Meal(db.Model):
     __tablename__ = 'meals'
-    # Declaring the fields for the meals table
-    name = db.Column(db.String(100), nullable=False)
     id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100), nullable=False)
     calories = db.Column(db.Integer, nullable=False)
     ingredients = db.Column(db.Text, nullable=False)
-    meal_plan_id = db.Column(db.Integer, db.ForeignKey('mealPlans.id'), nullable=True)  # ForeignKey to MealPlan
+    meal_plan_id = db.Column(db.Integer, db.ForeignKey('mealPlans.id'), nullable=True)
     meal_plan = db.relationship("MealPlan", back_populates="meals")
 
-    # Declaring the constructor
     def __init__(self, name, calories, ingredients):
         self.name = name
         self.calories = calories
         self.ingredients = ingredients
-
 
 class MealLog(db.Model):
     __tablename__ = 'meal_logs'
@@ -254,48 +283,17 @@ class MealLog(db.Model):
         self.calories = calories
         self.date = date
 
-class WorkoutPlan(db.Model):
-    __tablename__ = 'workoutPlans'
-    # Declaring the fields for the workout plans table
-    id = db.Column(db.Integer, primary_key=True)
-    mon  = db.Column(db.Integer, db.ForeignKey('workouts.id'))
-    tue = db.Column(db.Integer, db.ForeignKey('workouts.id'))
-    wed = db.Column(db.Integer, db.ForeignKey('workouts.id'))
-    thur = db.Column(db.Integer, db.ForeignKey('workouts.id'))
-    fri = db.Column(db.Integer, db.ForeignKey('workouts.id'))
-    sat = db.Column(db.Integer, db.ForeignKey('workouts.id'))
-    sun = db.Column(db.Integer, db.ForeignKey('workouts.id'))
-    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
 
-    mon_workout = db.relationship("Workout", foreign_keys = mon)
-    tue_workout = db.relationship("Workout", foreign_keys = tue)
-    wed_workout = db.relationship("Workout", foreign_keys = wed)
-    thur_workout = db.relationship("Workout", foreign_keys = thur)
-    fri_workout = db.relationship("Workout", foreign_keys = fri)
-    sat_workout = db.relationship("Workout", foreign_keys = sat)
-    sun_workout = db.relationship("Workout", foreign_keys = sun)
-    user = db.relationship("User", foreign_keys = user_id)
 
-    # Declaring the constructor
-    def __init__(self, mon, tue, wed, thur, fri, sat, sun):
-        self.mon = mon
-        self.tue = tue
-        self.wed = wed
-        self.thur = thur
-        self.fri = fri
-        self.sat = sat
-        self.sun = sun
 
 class MealPlan(db.Model):
     __tablename__ = 'mealPlans'
-    # Declaring the fields for the meal plans table
     id = db.Column(db.Integer, primary_key=True)
     total_calories = db.Column(db.Integer, nullable=False)
-    meals = db.relationship("Meal", order_by=Meal.id, back_populates="meal_plan")
+    meals = db.relationship("Meal", back_populates="meal_plan")
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'))
     user = db.relationship("User", back_populates="meal_plans")
 
-    # Declaring the constructor
     def __init__(self, total_calories, meals, user):
         self.total_calories = total_calories
         self.meals = meals
@@ -309,8 +307,6 @@ class Habit(db.Model):
     name = db.Column(db.Text, nullable=False)
     image_filename = db.Column(db.Text, nullable=False)
     color = db.Column(db.Text, nullable=False)
-
-
 
 
 class UserHabits(db.Model):
@@ -337,7 +333,6 @@ class HabitLog(db.Model):
     habitid = db.Column(db.Integer, db.ForeignKey('habits.id'), nullable=False)
     date = db.Column(db.Date, nullable=False)
     completed = db.Column(db.Boolean, nullable=False, default=False)
-
 
 
 # IMPORT BLUEPRINTS

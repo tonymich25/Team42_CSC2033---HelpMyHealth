@@ -1,15 +1,18 @@
 from flask_wtf import FlaskForm
 from sqlalchemy import Integer
-from wtforms import StringField, IntegerField, SubmitField
+from wtforms import SelectField, SubmitField
 from wtforms.validators import DataRequired, EqualTo, Length, regexp, Email
 
-class WorkoutPlanForm(FlaskForm):
+class WorkoutReplaceForm(FlaskForm):
     # Declaring the form's attributes
-    mon = IntegerField()
-    tue = IntegerField()
-    wed = IntegerField()
-    thur = IntegerField()
-    fri = IntegerField()
-    sat = IntegerField()
-    sun = IntegerField()
+    day = SelectField('Day', choices=[(1, "Monday"),
+                                      (2, "Tuesday"),
+                                      (3, "Wednesday"),
+                                      (4, "Thursday"),
+                                      (5, "Friday"),
+                                      (6, "Saturday"),
+                                      (7, "Sunday")],
+                                        validators=[DataRequired()])
+    workout = SelectField('Workout', choices=[],validators=[DataRequired()])
+    difficulty = SelectField('Difficulty', choices=[("Beginner", "Beginner"),("Intermediate", "Intermediate"),("Hard", "Hard")],validators=[DataRequired()])
     submit = SubmitField()

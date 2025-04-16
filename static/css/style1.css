@@ -16,6 +16,21 @@
     box-sizing: border-box; /* Prevents padding from affecting height and width */
 }
 
+@font-face {
+    font-family: 'Urbanist';
+    src: url('/static/fonts/Urbanist-VariableFont_wght.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Urbanist';
+    src: url('/static/fonts/Urbanist-Italic-VariableFont_wght.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: italic;
+}
+
+
 /* Full page styling */
 body {
     font-family: "Urbanist", sans-serif;
@@ -23,6 +38,12 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
+}
+
+p {
+    font-family: 'Urbanist', sans-serif;
+    font-weight: 400;
+    font-style: normal;
 }
 
 html.landing-page {
@@ -35,25 +56,25 @@ html.landing-page {
     background: url("../images/landing_background.jpg") no-repeat center center/cover;
     background-blend-mode:darken;
     background-size: cover;
-    background-attachment: fixed; /* Remove if not working */
+    background-attachment: fixed;
 }
 
 .register-page, .login-page {
     background: url(../images/login_background.jpg) no-repeat center center/cover;
-    background-blend-mode:darken;
+    background-blend-mode: darken;
     background-size: cover;
-    background-attachment: fixed; /* Makes background fixed when scrolling */
+    background-attachment: fixed;
 }
 
 /* Center section with the form */
 .center-side {
     width: 100%;
-    max-width: 400px; /* Limit form box width */
+    max-width: 400px;
     padding: 20px;
     display: flex;
     justify-content: center;
     align-items: center;
-    flex-direction: column; /* Align items vertically */
+    flex-direction: column;
     height: 100vh;
 }
 
@@ -125,7 +146,7 @@ p {
 }
 
 .input-field::placeholder {
-    color: white; /* Placeholder text color */
+    color: white;
 }
 
 .input-field:focus {

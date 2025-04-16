@@ -1,72 +1,53 @@
-{% extends "base.html" %}
-
+{% extends "base2.html" %}
 {% block content %}
-
-    <div class="container" >
-        <div class="row">
-            <div class="col-9" style="padding: 0;">
-
-
-                <div class="p-2 bg-light border border-primary" style="text-align: left; width: 1000px; height: 1000px; position: relative;">
-
-                    <h4>Weekly Habits</h4>
-
-                    <div id="habit-list-container">
-                    {% for habit in habits %}
-                        <div class="card border border-dark" style="width: 25%; margin: 5px; padding: 0;">
-                            <div class="card-header bg-dark text-white border border-dark" style="padding: 6px;">
-
-                                <h10>{{ habit.habit.name }}</h10>
-                                <img src="{{ url_for('static', filename='images/habit/' + habit.habit.image_filename) }}" width="100">
-                                <p> {{  habit.habit.color }}</p>
-
-                            </div>
-                        </div>
-
-                        <div class="habit-logger">
-                            {% for day_date in week_dates %}
-                                <button
-                                    hx-post="{{ url_for('home.log_habit') }}"
-                                    hx-vals='{"habitid": "{{ habit.habit.id }}", "date": "{{ day_date.strftime('%Y-%m-%d') }}"}'
-                                    hx-swap="outerHTML"
-                                    class="btn btn-secondary
-                                    {% if habit.is_completed_for_day(current_user.get_id(), day_date) %}
-                                        btn-success
-                                    {% endif %}">
-                                    <!-- Maybe not safest way of passing user_id ^ -->
-
-                                    {{ day_date.strftime('%A') }}  {{ day_date.strftime('%Y-%m-%d') }}
-                                </button>
-                            {% endfor %}
-                        </div>
-
-                    {% endfor %}
-                    </div>
-
-
-
-                    <a href="#habitcreator" class="btn btn-primary" style="position: absolute; top: 10px; right: 10px;">
-                        Create A New Habit
-                    </a>
-
-                    {% if habits_num < 5 %}
-                        {% include "partials/habit_create_modal.html" %}
-                    {% endif %}
-
-
-
-                    <a href="#habiteditor" class="btn btn-primary" style="position: absolute; top: 10px; right: 200px;">
-                        Edit A Habit
-                    </a>
-
-                    {% if habits_num != 0 %}
-                        {% include "partials/habit_edit_modal.html" %}
-                    {% endif    %}
-
-                </div>
+ <div class="container">
+   <div class="row">
+     <!-- HABIT TRACKER -->
+     <div class="col-lg-9 px-0">
+       <div class="habit-wrapper">
+        <h4 style="color: #1A7352;" class="mb-4">Weekly Habits</h4>
+        <div id="habit-list-container" class="habit-list habit-frame-container">
+          {% for habit in habits %}
+           <div class="habit-card">
+            <div class="habit-header">
+              <span class="habit-emoji">{{ habit.habit.image_filename }}</span>
+              <span class="habit-name">{{ habit.habit.name }}</span>
             </div>
-        </div>
-    </div>
-
-
+      
+            <div class="habit-logger">
+              {% for d in week_dates %}
+                <button
+                  hx-post="{{ url_for('home.log_habit') }}"
+                  hx-vals='{"habitid":"{{ habit.habit.id }}","date":"{{ d.strftime("%Y-%m-%d") }}"}'
+                  hx-swap="outerHTML"
+                  class="date-btn{% if habit.is_completed_for_day(current_user.get_id(), d) %} active{% endif %}">
+                  {{ d.strftime('%a') }} {{ d.strftime('%-d/%-m') }}
+                </button>
+              {% endfor %}
+            </div>
+      
+            <div class="habit-actions">
+              <button class="habit-edit-btn" data-habit-id="{{ habit.habit.id }}" data-habit-name="{{ habit.habit.name }}" data-habit-emoji="{{ habit.habit.image_filename }}">
+                <i class="bi bi-pencil-fill"></i>
+              </button>
+              <button
+                class="habit-delete-btn"
+                hx-post="{{ url_for('home.delete_habit') }}"
+                hx-vals='{"habitid":"{{ habit.habit.id }}"}'
+                hx-target="#habit-list-container"
+                hx-swap="outerHTML">
+                <i class="bi bi-trash-fill"></i>
+              </button>
+            </div>
+          </div>           {% endfor %}
+         </div>
+         <a href="#habitcreator" class="habit-new btn btn-success mt-3">
+           Create A New Habit
+         </a>
+         {% include "partials/habit_create_modal.html" %}
+         {% include "partials/habit_edit_modal.html" %}
+       </div>
+     </div>
+   </div>
+ </div>
 {% endblock %}

@@ -1,33 +1,53 @@
 :root {
     --white: #FFFFFF;
+    --grey: #EFEFEF;
     --greenHighlight: #AED914;
     --greenPrimary: #3FA64E;
     --greenSecondary: #358C4B;
     --greenDark: #1A7352;
+    --dark: #0B1717;
     --topperFontSize: clamp(0.8125rem, 1.6vw, 1rem);
     --headerFontSize: clamp(1.9375rem, 3.9vw, 3.0625rem);
     --sectionPadding: clamp(3.75rem, 7.82vw, 6.25rem) 1rem;
 }
 
-/* Reset default padding */
+
 *, *:before, *:after {
-    box-sizing: border-box; /* Prevents padding from affecting height and width */
+    box-sizing: border-box;
 }
 
-/* Full page styling */
+@font-face {
+    font-family: 'Urbanist';
+    src: url('/static/fonts/Urbanist-VariableFont_wght.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Urbanist';
+    src: url('/static/fonts/Urbanist-Italic-VariableFont_wght.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: italic;
+}
+
 body {
     font-family: "Urbanist", sans-serif;
     margin: 0;
     padding: 0;
+    overflow-x: hidden;
 }
 
 .container-fluid {
     display: flex;
+    flex-direction: column;
     margin: 1% 4%;
  }
 
 h1 {
-    text-align: center;
+    text-align: left;
+    color: var(--greenDark);
+    margin-top: 0;
+    margin-bottom: 10px;
 }
 
 h2 {
@@ -54,42 +74,68 @@ ul li {
 }
 
 
-/* Navigation menu */
+/* Base layout */
+
+.layout-wrapper {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+}
+
 .vertical-nav {
     display: block;
     width: 150px;
     height: 100vh;
-    background: var(--greenDark);
+    background: var(--dark);
     padding: 10px;
     position: fixed;
     left: 0;
     top: 0;
     transition: transform 0.3s ease-in-out;
     z-index:1;
+    flex-shrink: 0;
 }
 
 .main {
-    width: 70vw;
+    width: 100%;
     padding: 20px;
     flex-grow: 1;
-    position:absolute;
-    top:0px;
-    left:150px;
-    right:0;
+    margin-left: 200px;
+    box-sizing: border-box;
+    width: calc(100% - 150px);
+    overflow-x: hidden;
+}
+
+.nav-toggle {
+  display: none;
+  background: var(--greenPrimary);
+  color: white;
+  border: none;
+  padding: 10px 15px;
+  font-size: 1.2rem;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-bottom: 20px;
 }
 
 @media (max-width: 768px) {
     .vertical-nav {
         transform: translateX(-100%);
+        position: absolute;
     }
 
-    .main-content {
-        margin-left: 0px;
+    .main {
+        width: 100%;
+        padding: 20px;
     }
 
     .vertical-nav.active {
         transform: translateX(0);
     }
+
+    .nav-toggle {
+    display: block;
+  }
 }
 
 .vertical-nav .nav-link {
@@ -109,23 +155,206 @@ ul li {
     color: white;
 }
 
+/* Workouts page */
+
+.workouts .container {
+    display: flex;
+    justify-content: flex-start;
+    gap: 20px;
+    max-width: 100%;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 20px;
+    overflow-x: hidden;
+    box-sizing: border-box;
+}
+
+.workouts .left-section,
+.workouts .right-section {
+    box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+    body {
+        overflow-x: auto;
+    }
+
+    .main {
+        width: 100%;
+    }
+
+    .workouts .container {
+        flex-direction: column;
+        align-items: flex-start;
+        width: auto;
+        overflow-x: auto;
+    }
+
+    .workouts .left-section,
+    .workouts .right-section {
+        width: 100%;
+    }
+}
+
+.workouts .left-section {
+    width: 50%;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.workouts .right-section {
+    width: 50%;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.workouts .left-section .card {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    margin-bottom: 20px;
+    border: 1px solid var(--grey);
+    border-radius: 8px;
+    background: var(--grey);
+    padding: 40px;
+    color: var(--greenDark);
+}
+
+.workouts .left-section .card-body {
+    padding: 10px;
+    color: var(--dark);
+    text-align: left;
+}
+
+.workouts .left-section .card-actions {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 15px;
+}
+
+.workouts .left-section .card-actions .delete {
+    color: var(--greenPrimary);
+    text-decoration: none;
+}
+
+.workouts .left-section .card-actions .complete {
+    color: var(--greenSecondary);
+    text-decoration: none;
+}
+
+.workouts .set-container {
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    background-color: var(--greenSecondary);
+}
+
+.workouts .workout-form {
+  font-family: "Urbanist", sans-serif;
+  background-color: transparent;
+  color: white;
+  padding: 20px;
+  text-align: left;
+}
+
+.workouts .workout-form .form-group {
+    margin-bottom: 20px;
+}
+
+.workouts .workout-form label {
+  color: white;
+}
+
+.workouts .workout-form select.form-control {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: white;
+  border: 1px solid white;
+}
+
+.workouts .workout-form select.form-control option {
+  color: var(--dark);
+  background-color: white;
+}
+
+.workouts .submit-btn {
+  width: 40%;
+  height: auto;
+  padding: 15px;
+  background-color: var(--greenHighlight);
+  border: none;
+  color: white;
+  font-size: 16px;
+  border-radius: 25px;
+  cursor: pointer;
+  display: block;
+  margin: 40px auto 0 auto;
+  text-align: center;
+  text-decoration: none;
+}
+
+.workouts .submit-btn:hover {
+  background-color: var(--greenDark);
+}
+
+.workouts .map-container {
+  position: relative;
+  width: 100%;
+  height: 0;
+  padding-bottom: 75%;
+  overflow: hidden;
+  border-radius: 15px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.workouts .map-container iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+
 /* Information page */
 
 .information .container {
     display: flex;
-    justify-content: center;
+    justify-content: flex-start;
     gap: 20px;
-    max-width: 1200px;
-    margin: auto;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 20px;
+    overflow-x: hidden;
+    box-sizing: border-box;
+}
+
+.information .left-section,
+.information .right-section {
+    box-sizing: border-box;
 }
 
 @media (max-width: 768px) {
-    .information .container {
-        flex-direction: column;
-        align-items: center;
+    body {
+        overflow-x: hidden;
     }
 
-    .information .left-section, .right-section {
+    .main {
+        width: 100%;
+    }
+
+    .information .container {
+        flex-direction: column;
+        align-items: flex-start;
+        width: auto;
+        overflow-x: auto;
+    }
+
+    .information .left-section,
+    .information .right-section {
         width: 100%;
     }
 }
@@ -160,3 +389,136 @@ ul li {
     color: white;
 }
 
+
+/* Home page habit trackers */
+
+.habit-frame-container {
+    border: 4px solid #1A7352;
+    border-radius: 20px;
+    padding: 30px;
+    background-color: white;
+    margin-bottom: 2rem;
+  }
+  
+  
+  /* Habit wrapper inside the frame */
+  .habit-wrapper {
+    border-radius: 16px;
+    margin-bottom: 20px;
+    padding: 15px;
+    color: white;
+  }
+  
+    
+.habit-card {
+    display: flex;
+    flex-direction: column;
+    padding: 1rem;
+    border-radius: 6px;
+    background: var(--greenSecondary);
+    margin-bottom: 1rem;
+    color: white;
+  }
+   .habit-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap; /* allows wrapping on small screens */
+    gap: 1rem;
+  }
+   .habit-info {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 150px;
+    font-weight: bold;
+    font-size: 1.2rem;
+  }
+    .habit-emoji {
+    font-size: 1.8rem;
+    margin-right: 0.5rem;
+  }
+  
+   .habit-logger {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    flex: 1;
+    justify-content: center;
+  }
+   .date-btn {
+    background-color: #fff;
+    color: #000;
+    border-radius: 20px;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid #ccc;
+    cursor: pointer;
+  }
+   .date-btn.active {
+    background-color: var(--greenHighlight);
+    color: #000;
+  }
+   .habit-actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+   .habit-actions button {
+    background: none;
+    border: none;
+    font-size: 1.3rem;
+    color: white;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+   .habit-actions button:hover {
+    opacity: 0.8;
+  } 
+  
+  .habiteditor,
+.habitcreator {
+  display: none;
+  position: fixed;
+  z-index: 1000;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.4);
+}
+
+.habitmodal-content {
+  background-color: white;
+  margin: 10% auto;
+  padding: 25px 30px;
+  border: 1px solid #888;
+  width: 400px;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+}
+
+.habitmodal-content label {
+  color: #1A7352;
+  font-weight: 500;
+  display: block;
+  margin-bottom: 5px;
+}
+
+.close {
+  color: #aaa;
+  float: right;
+  font-size: 28px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.close:hover,
+.close:focus {
+  color: black;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+#habitcreator:target,
+#habiteditor:target {
+  display: block;
+}

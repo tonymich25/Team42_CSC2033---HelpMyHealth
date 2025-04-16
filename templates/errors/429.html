@@ -1,0 +1,12 @@
+{% extends "base1.html" %}
+
+{% block title %}429 - Too Many Requests{% endblock %}
+
+{% block content %}
+<div class="alert alert-danger">
+    <h1>429 - Too Many Requests</h1>
+    <p>You have exceeded the allowed request limit.</p>
+    <p>Please wait and try again later.</p>
+    <a href="{{ url_for('home.home') }}" class="btn btn-primary">Return to Home</a>
+</div>
+{% endblock %}
