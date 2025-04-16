@@ -8,6 +8,7 @@ from flask_login import login_required, current_user, login_user
 from flask import Blueprint, render_template, url_for, request
 
 from config import Community, db, UserCommunity, User
+from security.views import log_security_event
 
 community_bp = Blueprint('community', __name__, template_folder='templates')
 
@@ -58,7 +59,7 @@ def create_community():
                                   category=form_create.category.data).first()
 
         if new_community:
-            #Some error here
+            #Some error message for the user here
             return render_template('partials/community_list.html', communities=communities, form_create=form_create, form_filter=form_filter)
 
 
@@ -70,8 +71,12 @@ def create_community():
                                   category=form_create.category.data,
                                   creatorid=current_user.get_id())
 
+
+
         db.session.add(new_community)
         db.session.commit()
+
+        log_security_event(current_user, "COMMUNITY", "Successfully created community with id: " + new_community.id, "INFO")
 
         user_community = UserCommunity(userid = current_user.get_id(), communityid = new_community.id)
 
@@ -154,6 +159,9 @@ def join_community():
         UserCommunity.query.filter_by(userid=current_user.get_id(), communityid=community.id).delete()
         db.session.commit()
         return render_template('partials/community_join.html', community=community, community_id=community_id)
+
+
+    log_security_event(current_user, "COMMUNITY", "User joined community with id: " + community_id, "INFO")
 
     user_community = UserCommunity(userid=current_user.get_id(), communityid=community.id)
     db.session.add(user_community)

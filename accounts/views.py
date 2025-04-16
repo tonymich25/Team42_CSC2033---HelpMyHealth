@@ -1,6 +1,8 @@
 import flask_login
 from flask import Blueprint, render_template, flash, redirect, url_for, session, request
 from flask_login import login_user, logout_user, login_required, current_user
+
+from security.views import log_security_event
 from templates import accounts
 from accounts.forms import RegistrationForm
 from accounts.forms import LoginForm
@@ -13,6 +15,14 @@ accounts_bp = Blueprint('accounts', __name__, template_folder='templates')
 @accounts_bp.route('/register', methods=['GET', 'POST'])
 def registration():
     form = RegistrationForm()
+
+    if current_user.is_authenticated:
+
+        log_security_event(current_user, "REGISTER", "Unauthorised Role Access Attempt", "WARNING")
+        # Flash error message
+        flash('You are already logged in.', 'info')
+        return redirect(url_for('home.home'))
+
 
     if form.validate_on_submit():
         if User.query.filter_by(email=form.email.data).first():
@@ -34,6 +44,7 @@ def registration():
 
         new_user.generate_log()
 
+        log_security_event(current_user, "REGISTER", "Successful Registration", "INFO")
 
         flash('Account Created Successfully', category='success')
 
@@ -46,6 +57,13 @@ def registration():
 def login():
     form = LoginForm()
 
+    if current_user.is_authenticated:
+
+        log_security_event(current_user, "LOGIN", "Unauthorised Role Access Attempt", "WARNING")
+
+        # Flash error message
+        flash('You are already logged in.', 'info')
+        return redirect(url_for('home.home'))
 
     if 'attempts' not in session:
         session['attempts'] = 0
@@ -81,13 +99,17 @@ def login():
             # Saving the streak changes.
             db.session.commit()
 
+            log_security_event(current_user, "LOGIN", "Successful Login", "INFO")
+
             flash('Login successful!', category='success')
             return redirect(url_for('accounts.account'))
         else:
             session['attempts'] += 1  # Increment attempts on failed login
+            log_security_event(current_user, "LOGIN", "Invalid Login Attempt", "WARNING")
             flash(f'Invalid email or password. Attempt {session["attempts"]} of {max_attempts}.', category='danger')
 
             if session['attempts'] >= max_attempts:
+                log_security_event(current_user, "LOGIN", "Maximum invalid login attempts reached", "WARNING")
                 flash('Your account has been locked due to too many failed login attempts.', category='danger')
                 return render_template('accounts/locked.html')
 
@@ -102,6 +124,7 @@ def account():
 @accounts_bp.route('/logout')
 def logout():
     if current_user.is_authenticated:
+        log_security_event(current_user, "LOGOUT", "Successful Logout", "INFO")
         logout_user()
         flash('You have been logged out.', 'success')
         return redirect(url_for('accounts.login'))
