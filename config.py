@@ -1,3 +1,4 @@
+import logging
 from email.policy import default
 
 from flask import Flask
@@ -164,6 +165,20 @@ class Log(db.Model):
     def __init__(self, userid):
         self.userid = userid
         self.registration = datetime.now()
+
+
+class SecurityLog(db.Model):
+    __tablename__ = 'security_logs'
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    role = db.Column(db.String(15), nullable=False)
+    event_type = db.Column(db.String(50), nullable=False)
+    description = db.Column(db.String(100), nullable=False)
+    ip_address = db.Column(db.String(100), nullable=False)
+    timestamp = db.Column(db.DateTime, default=datetime.now, nullable=False)
+    type =  db.Column(db.String(20), nullable=False, default='INFO')
+    user = db.relationship("User", backref="security_logs")
 
 
 class Post(db.Model):
@@ -342,7 +357,7 @@ from workouts.views import workouts_bp
 from community.views import community_bp
 from meals.views import meals_bp
 from information.views import information_bp
-
+from security.views import security_bp
 
 # REGISTER BLUEPRINTS
 app.register_blueprint(home_bp)
@@ -351,3 +366,4 @@ app.register_blueprint(workouts_bp)
 app.register_blueprint(community_bp)
 app.register_blueprint(meals_bp)
 app.register_blueprint(information_bp)
+app.register_blueprint(security_bp)
