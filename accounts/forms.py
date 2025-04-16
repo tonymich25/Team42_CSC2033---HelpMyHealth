@@ -1,4 +1,6 @@
 import re
+
+from flask import Flask
 from flask_wtf import FlaskForm, RecaptchaField
 from wtforms import StringField, PasswordField, SubmitField, EmailField
 from wtforms.validators import DataRequired, EqualTo, ValidationError
@@ -39,4 +41,19 @@ class LoginForm(FlaskForm):
     email = EmailField(validators=[DataRequired()])
     password = PasswordField(validators=[DataRequired()])
     recaptcha = RecaptchaField()
+    submit = SubmitField()
+
+class UpdatePasswordForm(FlaskForm):
+    new_password = PasswordField(validators=[DataRequired()])
+    confirm_new_password = PasswordField(validators=[DataRequired(),
+                                                 EqualTo('new_password', message='Both new passwords must be equal!')])
+    password = PasswordField(validators=[DataRequired()])
+    confirm_password = PasswordField(validators=[DataRequired(),
+                                                 EqualTo('password', message='Both password fields must be equal!')])
+    submit = SubmitField()
+
+class DeleteAccountForm(FlaskForm):
+    password = PasswordField(validators=[DataRequired()])
+    confirm_password = PasswordField(validators=[DataRequired(),
+                                                 EqualTo('password', message='Both password fields must be equal!')])
     submit = SubmitField()

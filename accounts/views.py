@@ -2,9 +2,9 @@ import flask_login
 from flask import Blueprint, render_template, flash, redirect, url_for, session, request
 from flask_login import login_user, logout_user, login_required, current_user
 from templates import accounts
-from accounts.forms import RegistrationForm
+from accounts.forms import RegistrationForm, UpdatePasswordForm
 from accounts.forms import LoginForm
-from config import User, db
+from config import User, db, login_manager
 from datetime import datetime, timedelta
 
 accounts_bp = Blueprint('accounts', __name__, template_folder='templates')
@@ -115,3 +115,19 @@ def unlock_account():
     session['attempts'] = 0
     flash('Your account has been unlocked.', category='info')
     return redirect(url_for('accounts.login'))
+
+@login_required
+@accounts_bp.route('/update_password', methods=['GET', 'POST'])
+def update_password():
+    user = User.query.filter_by(id=current_user.id).first()
+    form = UpdatePasswordForm()
+    if form.validate_on_submit():
+        if user.password == form.password.data:
+            user.password = form.new_password.data
+            db.session.commit()
+            flash("Password updated.", category='success')
+            return redirect(url_for('accounts.account'))
+        else:
+            flash("Password incorrect.")
+            return redirect(url_for('accounts.update_password'))
+    return render_template('accounts/edit.html', form=form, action="Update")
