@@ -212,36 +212,37 @@ ul li {
 }
 
 .workouts .left-section .card {
-    display: block;
+    display: flex;
+    flex-direction: column;
     width: 100%;
     margin-bottom: 20px;
-    border: 1px solid #ddd;
+    border: 1px solid var(--grey);
     border-radius: 8px;
     background: var(--grey);
-    padding: 15px;
+    padding: 40px;
     color: var(--greenDark);
 }
 
-/* Card Header */
-.workouts .left-section .card-header {
-    padding: 15px;
-}
-
-/* Card Body */
 .workouts .left-section .card-body {
     padding: 10px;
     color: var(--dark);
     text-align: left;
 }
 
-.workouts .left-section .navbar-item .delete {
-    color: var(--greenPrimary);
-    text-align: right;
+.workouts .left-section .card-actions {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 15px;
 }
 
-.workouts .left-section .navbar-item .complete {
+.workouts .left-section .card-actions .delete {
+    color: var(--greenPrimary);
+    text-decoration: none;
+}
+
+.workouts .left-section .card-actions .complete {
     color: var(--greenSecondary);
-    text-align: right;
+    text-decoration: none;
 }
 
 .workouts .set-container {
@@ -257,6 +258,10 @@ ul li {
   color: white;
   padding: 20px;
   text-align: left;
+}
+
+.workouts .workout-form .form-group {
+    margin-bottom: 20px;
 }
 
 .workouts .workout-form label {
@@ -285,7 +290,7 @@ ul li {
   border-radius: 25px;
   cursor: pointer;
   display: block;
-  margin: 0 auto;
+  margin: 40px auto 0 auto;
   text-align: center;
   text-decoration: none;
 }
