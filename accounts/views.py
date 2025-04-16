@@ -1,10 +1,12 @@
 import flask_login
 from flask import Blueprint, render_template, flash, redirect, url_for, session, request
 from flask_login import login_user, logout_user, login_required, current_user
+from sqlalchemy import Delete
+
 from templates import accounts
-from accounts.forms import RegistrationForm, UpdatePasswordForm
+from accounts.forms import RegistrationForm, UpdatePasswordForm, DeleteAccountForm
 from accounts.forms import LoginForm
-from config import User, db, login_manager
+from config import User, db, login_manager, Log, Post, UserCommunity, MealPlan, MealLog, WorkoutPlan, UserHabits, HabitLog
 from datetime import datetime, timedelta
 
 accounts_bp = Blueprint('accounts', __name__, template_folder='templates')
@@ -131,3 +133,31 @@ def update_password():
             flash("Password incorrect.")
             return redirect(url_for('accounts.update_password'))
     return render_template('accounts/edit.html', form=form, action="Update")
+
+@login_required
+@accounts_bp.route('/delete_account', methods=['GET', 'POST'])
+def delete_account():
+    user = User.query.filter_by(id=current_user.id).first()
+    form = DeleteAccountForm()
+    if form.validate_on_submit():
+        if user.password == form.password.data:
+            Log.query.filter_by(userid=current_user.id).delete()
+            Post.query.filter_by(userid=current_user.id).delete()
+            UserCommunity.query.filter_by(userid=current_user.id).delete()
+            MealPlan.query.filter_by(user_id=current_user.id).delete()
+            MealLog.query.filter_by(userid=current_user.id).delete()
+            UserHabits.query.filter_by(userid=current_user.id).delete()
+            HabitLog.query.filter_by(userid=current_user.id).delete()
+            WorkoutPlan.query.filter_by(user_id=current_user.id).delete()
+            User.query.filter_by(id=current_user.id).delete()
+
+            db.session.commit()
+            logout_user()
+            return redirect(url_for('accounts.login'))
+        else:
+            flash("Password incorrect.")
+            return redirect(url_for('accounts.delete_account'))
+    else:
+        print("form invalid!!!!!!!")
+        print(form.errors)
+    return render_template('accounts/edit.html', form=form, action="Delete")

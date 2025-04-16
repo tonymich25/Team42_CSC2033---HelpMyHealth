@@ -4,16 +4,16 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Urbanist:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
 </head>
-{% block title %}Update User{% endblock %}
+{% block title %}{{ action }} Account{% endblock %}
 
-{% block body_class %}update-user-page{% endblock %}
+{% block body_class %}login-page{% endblock %}
 
 {% block content %}
 
     <div class="center-side">
         <div class="container light">
             <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo" class="logo" style="width: 100%; height: auto;">
-            <h2>Update User</h2>
+            <h2>{{ action }} User</h2>
 
             {% with messages = get_flashed_messages(with_categories=true) %}
             {% for category, message in messages %}
@@ -26,7 +26,11 @@
             {% endfor %}
             {% endwith %}
 
+            {% if action=="Update" %}
             <form action="{{ url_for('accounts.update_password') }}" method="POST">
+            {% else %}
+            <form action="{{ url_for('accounts.delete_account') }}" method="POST">
+            {% endif %}
                 {{ form.hidden_tag() }}
                 <div class="form-group">
                     {% if action == "Update" %}
