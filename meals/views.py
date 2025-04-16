@@ -18,7 +18,7 @@ def meals():
     meal_logs = MealLog.query.filter_by(userid=current_user.get_id()).order_by(asc('date')).all()
     total_calories = sum(log.calories for log in meal_logs if log.date.strftime('%Y-%m-%d') in week_dates)
 
-    return render_template('templates/meals.html', form=form, meal_logs=meal_logs, week_dates=week_dates,
+    return render_template('meals/meals.html', form=form, meal_logs=meal_logs, week_dates=week_dates,
                            total_calories=total_calories)
 
 
