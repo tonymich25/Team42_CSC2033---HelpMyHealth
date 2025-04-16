@@ -30,6 +30,10 @@
         <a class="nav-item nav-link" href="{{ url_for('meals.meals') }}">Meals</a>
         <a class="nav-item nav-link" href="{{ url_for('information.information') }}">Learn More</a>
         <a class="nav-item nav-link" href="{{ url_for('accounts.login') }}">Sign Out</a>
+        {% if current_user.role == 'sec_admin' %}
+            <a class="nav-item nav-link" href="{{ url_for('security.security') }}">Security</a>
+        {% endif %}
+
     </nav>
 
     <div class="main container-fluid p-3 my-5 text-center">
