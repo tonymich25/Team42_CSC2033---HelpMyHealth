@@ -10,7 +10,7 @@ meals_bp = Blueprint('meals', __name__, template_folder='meals')
 
 
 @meals_bp.route('/meals', methods=['GET', 'POST'])
-@login_required
+#@login_required
 def meals():
     form = MealLogForm()
     week_dates = [(datetime.today().date() - timedelta(days=i)).strftime('%Y-%m-%d') for i in range(7)]
@@ -18,12 +18,12 @@ def meals():
     meal_logs = MealLog.query.filter_by(userid=current_user.get_id()).order_by(asc('date')).all()
     total_calories = sum(log.calories for log in meal_logs if log.date.strftime('%Y-%m-%d') in week_dates)
 
-    return render_template('templates/meals.html', form=form, meal_logs=meal_logs, week_dates=week_dates,
+    return render_template('meals/meals.html', form=form, meal_logs=meal_logs, week_dates=week_dates,
                            total_calories=total_calories)
 
 
 @meals_bp.route('/log_meal', methods=['POST'])
-@login_required
+#@login_required
 def log_meal():
     form = MealLogForm()
     if form.validate_on_submit():
@@ -35,7 +35,7 @@ def log_meal():
 
 
 @meals_bp.route('/delete_meal', methods=['POST'])
-@login_required
+#@login_required
 def delete_meal():
     meal_id = request.form.get('meal_id')
     meal_to_delete = MealLog.query.get(meal_id)

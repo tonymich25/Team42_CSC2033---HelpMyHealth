@@ -75,6 +75,13 @@ ul li {
 
 
 /* Base layout */
+
+.layout-wrapper {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+}
+
 .vertical-nav {
     display: block;
     width: 150px;
@@ -86,32 +93,49 @@ ul li {
     top: 0;
     transition: transform 0.3s ease-in-out;
     z-index:1;
+    flex-shrink: 0;
 }
 
 .main {
     width: 100%;
     padding: 20px;
     flex-grow: 1;
-    position:absolute;
-    top: 0px;
-    left: 150px;
-    right: 0;
+    margin-left: 200px;
     box-sizing: border-box;
-    max-width: calc(100vw - 150px);
+    width: calc(100% - 150px);
+    overflow-x: hidden;
+}
+
+.nav-toggle {
+  display: none;
+  background: var(--greenPrimary);
+  color: white;
+  border: none;
+  padding: 10px 15px;
+  font-size: 1.2rem;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-bottom: 20px;
 }
 
 @media (max-width: 768px) {
     .vertical-nav {
         transform: translateX(-100%);
+        position: absolute;
     }
 
-    .main-content {
-        margin-left: 0px;
+    .main {
+        width: 100%;
+        padding: 20px;
     }
 
     .vertical-nav.active {
         transform: translateX(0);
     }
+
+    .nav-toggle {
+    display: block;
+  }
 }
 
 .vertical-nav .nav-link {
@@ -138,7 +162,8 @@ ul li {
     justify-content: flex-start;
     gap: 20px;
     max-width: 100%;
-    width: 100vw;
+    width: 100%;
+    max-width: 100%;
     margin: 0;
     padding: 20px;
     overflow-x: hidden;
@@ -156,7 +181,7 @@ ul li {
     }
 
     .main {
-        width: 100vw;
+        width: 100%;
     }
 
     .workouts .container {
@@ -187,36 +212,37 @@ ul li {
 }
 
 .workouts .left-section .card {
-    display: block;
+    display: flex;
+    flex-direction: column;
     width: 100%;
     margin-bottom: 20px;
-    border: 1px solid #ddd;
+    border: 1px solid var(--grey);
     border-radius: 8px;
     background: var(--grey);
-    padding: 15px;
+    padding: 40px;
     color: var(--greenDark);
 }
 
-/* Card Header */
-.workouts .left-section .card-header {
-    padding: 15px;
-}
-
-/* Card Body */
 .workouts .left-section .card-body {
     padding: 10px;
     color: var(--dark);
     text-align: left;
 }
 
-.workouts .left-section .navbar-item .delete {
-    color: var(--greenPrimary);
-    text-align: right;
+.workouts .left-section .card-actions {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 15px;
 }
 
-.workouts .left-section .navbar-item .complete {
+.workouts .left-section .card-actions .delete {
+    color: var(--greenPrimary);
+    text-decoration: none;
+}
+
+.workouts .left-section .card-actions .complete {
     color: var(--greenSecondary);
-    text-align: right;
+    text-decoration: none;
 }
 
 .workouts .set-container {
@@ -232,6 +258,10 @@ ul li {
   color: white;
   padding: 20px;
   text-align: left;
+}
+
+.workouts .workout-form .form-group {
+    margin-bottom: 20px;
 }
 
 .workouts .workout-form label {
@@ -260,7 +290,7 @@ ul li {
   border-radius: 25px;
   cursor: pointer;
   display: block;
-  margin: 0 auto;
+  margin: 40px auto 0 auto;
   text-align: center;
   text-decoration: none;
 }
@@ -294,8 +324,8 @@ ul li {
     display: flex;
     justify-content: flex-start;
     gap: 20px;
+    width: 100%;
     max-width: 100%;
-    width: 100vw;
     margin: 0;
     padding: 20px;
     overflow-x: hidden;
@@ -309,11 +339,11 @@ ul li {
 
 @media (max-width: 768px) {
     body {
-        overflow-x: auto;
+        overflow-x: hidden;
     }
 
     .main {
-        width: 100vw;
+        width: 100%;
     }
 
     .information .container {
@@ -359,3 +389,136 @@ ul li {
     color: white;
 }
 
+
+/* Home page habit trackers */
+
+.habit-frame-container {
+    border: 4px solid #1A7352;
+    border-radius: 20px;
+    padding: 30px;
+    background-color: white;
+    margin-bottom: 2rem;
+  }
+  
+  
+  /* Habit wrapper inside the frame */
+  .habit-wrapper {
+    border-radius: 16px;
+    margin-bottom: 20px;
+    padding: 15px;
+    color: white;
+  }
+  
+    
+.habit-card {
+    display: flex;
+    flex-direction: column;
+    padding: 1rem;
+    border-radius: 6px;
+    background: var(--greenSecondary);
+    margin-bottom: 1rem;
+    color: white;
+  }
+   .habit-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap; /* allows wrapping on small screens */
+    gap: 1rem;
+  }
+   .habit-info {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 150px;
+    font-weight: bold;
+    font-size: 1.2rem;
+  }
+    .habit-emoji {
+    font-size: 1.8rem;
+    margin-right: 0.5rem;
+  }
+  
+   .habit-logger {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    flex: 1;
+    justify-content: center;
+  }
+   .date-btn {
+    background-color: #fff;
+    color: #000;
+    border-radius: 20px;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid #ccc;
+    cursor: pointer;
+  }
+   .date-btn.active {
+    background-color: var(--greenHighlight);
+    color: #000;
+  }
+   .habit-actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+   .habit-actions button {
+    background: none;
+    border: none;
+    font-size: 1.3rem;
+    color: white;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+   .habit-actions button:hover {
+    opacity: 0.8;
+  } 
+  
+  .habiteditor,
+.habitcreator {
+  display: none;
+  position: fixed;
+  z-index: 1000;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.4);
+}
+
+.habitmodal-content {
+  background-color: white;
+  margin: 10% auto;
+  padding: 25px 30px;
+  border: 1px solid #888;
+  width: 400px;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+}
+
+.habitmodal-content label {
+  color: #1A7352;
+  font-weight: 500;
+  display: block;
+  margin-bottom: 5px;
+}
+
+.close {
+  color: #aaa;
+  float: right;
+  font-size: 28px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.close:hover,
+.close:focus {
+  color: black;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+#habitcreator:target,
+#habiteditor:target {
+  display: block;
+}

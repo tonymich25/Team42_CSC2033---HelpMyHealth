@@ -1,6 +1,394 @@
 {% extends "base2.html" %}
 
 {% block content %}
-    <h1>Meals</h1>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+ <title>Fitness Tracker</title>
+ <link href="https://fonts.googleapis.com/css?family=Roboto:400,500&display=swap" rel="stylesheet">
+ <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+ <style>
+   :root {
+     --green: #00703C;
+     --green-light: #0B6E4F;
+     --gray-light: #F5F5F5;
+     --gray-border: #E0E0E0;
+     --blue: #2196F3;
+     --gray-icon: #CCCCCC;
+     --font: 'Roboto', sans-serif;
+   }
+   * { box-sizing: border-box; margin:0; padding:0; }
+   body { font-family: var(--font); background: #F7F7F7; color: #333; padding: 20px; }
+   .header {
+     background: var(--green);
+     color: white;
+     border-radius: 12px;
+     padding: 24px;
+     display: flex;
+     justify-content: space-around;
+     margin-bottom: 32px;
+   }
+   .header .stat { text-align: center; }
+   .header .stat .value { font-size: 24px; font-weight: 500; }
+   .header .stat .label { font-size: 12px; text-transform: uppercase; opacity: .8; }
+   .main { display: flex; gap: 32px; }
+   .meals { flex: 2; }
+   .meals h1 { font-size: 20px; margin-bottom: 4px; }
+   .meals .date { font-size: 14px; color: #666; margin-bottom: 16px; }
+   .meal-card {
+     background: white;
+     border-radius: 8px;
+     box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+     padding: 16px;
+     margin-bottom: 24px;
+   }
+   .meal-card header {
+     display: flex;
+     justify-content: space-between;
+     align-items: center;
+     margin-bottom: 12px;
+   }
+   .meal-card h2 { color: var(--green); font-size: 18px; }
+   .meal-card .meal-cal { color: var(--green); font-weight: 500; }
+   .meal-card .icons .material-icons { cursor: pointer; margin-left: 8px; vertical-align: middle; }
+   .meal-items {
+     list-style: none;
+     margin-bottom: 8px;
+   }
+   .meal-items li {
+     display: flex;
+     justify-content: space-between;
+     padding: 6px 0;
+     border-bottom: 1px solid var(--gray-border);
+   }
+   .meal-items li:last-child { border-bottom: none; }
+   .add-form {
+     display: none;
+     margin-top: 8px;
+     gap: 8px;
+     align-items: center;
+   }
+   .add-form input {
+     padding: 6px 8px;
+     border: 1px solid var(--gray-border);
+     border-radius: 4px;
+     flex: 1;
+   }
+   .add-form button {
+     padding: 6px 12px;
+     border: none;
+     background: var(--green);
+     color: white;
+     border-radius: 4px;
+     cursor: pointer;
+   }
+   .add-form .cancel-btn { background: #aaa; }
+   /* water card */
+   .water-card {
+     flex: 1;
+     background: white;
+     border-radius: 8px;
+     box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+     padding: 16px;
+   }
+   .water-card header {
+     border-left: 4px solid var(--green);
+     padding-left: 8px;
+     margin-bottom: 16px;
+   }
+   .water-card header h2 { font-size: 18px; text-transform: lowercase; }
+   .water-card header .sub { font-size: 12px; color: #666; }
+   .water-grid {
+     display: grid;
+     grid-template-columns: repeat(2, 1fr);
+     gap: 16px;
+     justify-items: center;
+     margin-bottom: 16px;
+   }
+   .glass {
+     font-size: 40px;
+     cursor: pointer;
+     user-select: none;
+   }
+   .glass.empty { color: var(--gray-icon); }
+   .glass.full  { color: var(--blue); }
+   .water-stats { text-align: center; font-size: 14px; margin-bottom: 8px; }
+   .legend {
+     display: flex;
+     align-items: center;
+     font-size: 12px;
+     color: #666;
+     justify-content: center;
+   }
+   .legend .material-icons { margin-right: 4px; font-size: 16px; color: var(--gray-icon); }
+ </style>
+</head>
+<body>
+
+
+ <!-- top stats -->
+ <div class="header">
+   <div class="stat">
+     <div class="material-icons">track_changes</div>
+     <div class="value" id="goal">1 500 kcal</div>
+     <div class="label">Goal</div>
+   </div>
+   <div class="stat">
+     <div class="material-icons">restaurant</div>
+     <div class="value" id="eaten">0 kcal</div>
+     <div class="label">Eaten</div>
+   </div>
+   <div class="stat">
+     <div class="material-icons">fastfood</div>
+     <div class="value" id="left">1 500 kcal</div>
+     <div class="label">Left</div>
+   </div>
+ </div>
+
+
+ <div class="main">
+   <!-- meals -->
+   <div class="meals">
+     <h1>Today's Meals</h1>
+     <div class="date" id="today"></div>
+
+
+     <!-- Breakfast -->
+     <div class="meal-card" data-meal="breakfast">
+       <header>
+         <h2>Breakfast</h2>
+         <div>
+           <span class="meal-cal">0 kcal</span>
+           <span class="material-icons add-icon" title="Add item">add_circle</span>
+         </div>
+       </header>
+       <ul class="meal-items"></ul>
+       <div class="add-form">
+         <input type="text" class="item-name" placeholder="Item name">
+         <input type="number" class="item-cal" placeholder="Calories">
+         <button class="add-btn">Add</button>
+         <button class="cancel-btn">Cancel</button>
+       </div>
+     </div>
+
+
+     <!-- Lunch -->
+     <div class="meal-card" data-meal="lunch">
+       <header>
+         <h2>Lunch</h2>
+         <div>
+           <span class="meal-cal">0 kcal</span>
+           <span class="material-icons add-icon" title="Add item">add_circle</span>
+         </div>
+       </header>
+       <ul class="meal-items"></ul>
+       <div class="add-form">
+         <input type="text" class="item-name" placeholder="Item name">
+         <input type="number" class="item-cal" placeholder="Calories">
+         <button class="add-btn">Add</button>
+         <button class="cancel-btn">Cancel</button>
+       </div>
+     </div>
+
+
+     <!-- Dinner -->
+     <div class="meal-card" data-meal="dinner">
+       <header>
+         <h2>Dinner</h2>
+         <div>
+           <span class="meal-cal">0 kcal</span>
+           <span class="material-icons add-icon" title="Add item">add_circle</span>
+         </div>
+       </header>
+       <ul class="meal-items"></ul>
+       <div class="add-form">
+         <input type="text" class="item-name" placeholder="Item name">
+         <input type="number" class="item-cal" placeholder="Calories">
+         <button class="add-btn">Add</button>
+         <button class="cancel-btn">Cancel</button>
+       </div>
+     </div>
+   </div>
+
+
+   <!-- water intake -->
+   <div class="water-card">
+     <header>
+       <h2>water intake</h2>
+       <div class="sub">
+        Goal
+        <input id="water-goal-input" 
+               type="number" 
+               min="0.5" 
+               step="0.1" 
+               value="3"
+               style="width:60px; text-align:right;">
+        L
+        <button id="set-goal-btn">Set</button>
+      </div>
+           </header>
+     <div class="water-grid" id="water-grid">
+       <!-- JS will inject glasses here -->
+     </div>
+     <div class="water-stats" id="water-stats">0 ml / 3 000 ml</div>
+     <div class="legend">
+       <span class="material-icons">local_drink</span>
+       = 500 ml
+     </div>
+   </div>
+ </div>
+
+
+ <script>
+   // --- date ---
+   const todayEl = document.getElementById('today');
+   const today = new Date();
+   todayEl.textContent = today.toLocaleDateString('en-US', {
+     weekday: 'short', day: 'numeric', month: 'long'
+   });
+
+
+   // --- calorie tracker ---
+   const goalCalories = 1500;
+   const meals = {
+     breakfast: { items: [] },
+     lunch:     { items: [] },
+     dinner:    { items: [] }
+   };
+
+
+   function updateHeader() {
+     const eaten = Object.values(meals)
+       .flatMap(m => m.items)
+       .reduce((sum,i) => sum + i.cal, 0);
+     const left = goalCalories - eaten;
+     document.getElementById('eaten').textContent = eaten + ' kcal';
+     document.getElementById('left').textContent = left + ' kcal';
+   }
+
+
+   function renderMeal(mealType) {
+     const card = document.querySelector(`.meal-card[data-meal="${mealType}"]`);
+     const list = card.querySelector('.meal-items');
+     list.innerHTML = '';
+     const data = meals[mealType].items;
+     let total = 0;
+     data.forEach((it, idx) => {
+       total += it.cal;
+       const li = document.createElement('li');
+       li.innerHTML = `
+         <span>${it.name}</span>
+         <span>${it.cal} kcal <span class="material-icons" title="Remove" style="font-size:16px;cursor:pointer">delete</span></span>
+       `;
+       // remove handler
+       li.querySelector('.material-icons').onclick = () => {
+         meals[mealType].items.splice(idx,1);
+         renderMeal(mealType);
+         updateHeader();
+       };
+       list.appendChild(li);
+     });
+     card.querySelector('.meal-cal').textContent = total + ' kcal';
+   }
+
+
+   document.querySelectorAll('.meal-card').forEach(card => {
+     const mealType = card.dataset.meal;
+     const addIcon = card.querySelector('.add-icon');
+     const form = card.querySelector('.add-form');
+     const nameIn = form.querySelector('.item-name');
+     const calIn  = form.querySelector('.item-cal');
+     const addBtn = form.querySelector('.add-btn');
+     const cancel = form.querySelector('.cancel-btn');
+
+
+     addIcon.onclick = () => {
+       form.style.display = 'flex';
+       nameIn.focus();
+     };
+     cancel.onclick = () => {
+       form.style.display = 'none';
+       nameIn.value = '';
+       calIn.value = '';
+     };
+     addBtn.onclick = () => {
+       const name = nameIn.value.trim();
+       const cal  = parseInt(calIn.value,10);
+       if (name && !isNaN(cal)) {
+         meals[mealType].items.push({ name, cal });
+         renderMeal(mealType);
+         updateHeader();
+         nameIn.value = '';
+         calIn.value = '';
+         form.style.display = 'none';
+       }
+     };
+     // initial render
+     renderMeal(mealType);
+   });
+
+
+   // set goal display
+   document.getElementById('goal').textContent = goalCalories + ' kcal';
+   updateHeader();
+
+
+   // --- water intake ---
+   let waterGoal = 3000;      // ml
+   const waterPerGlass = 500; // ml
+   let numGlasses = waterGoal / waterPerGlass;
+   let waterCount = 0;
+   const grid = document.getElementById('water-grid');
+   const stats = document.getElementById('water-stats');
+   const goalInput = document.getElementById('water-goal-input');
+    const setBtn    = document.getElementById('set-goal-btn');
+
+    setBtn.onclick = () => {
+    const liters = parseFloat(goalInput.value);
+    if (!isNaN(liters) && liters > 0) {
+        waterGoal   = Math.round(liters * 1000);
+        numGlasses  = Math.ceil(waterGoal / waterPerGlass);
+        renderGlasses();
+    }
+    };
+
+
+   function updateWaterDisplay() {
+     stats.textContent = `${waterCount * waterPerGlass} ml / ${waterGoal} ml`;
+   }
+
+
+   function renderGlasses() {
+     grid.innerHTML = '';
+     for (let i = 0; i < numGlasses; i++) {
+       const span = document.createElement('span');
+       span.className = 'material-icons glass ' + (i < waterCount ? 'full' : 'empty');
+       span.textContent = 'local_drink';
+       span.onclick = () => {
+         // if clicking an empty glass, fill up to it; if clicking a full one, unfill from it
+         if (i >= waterCount) {
+           waterCount = i + 1;
+         } else {
+           waterCount = i;
+         }
+         renderGlasses();
+         updateWaterDisplay();
+       };
+       grid.appendChild(span);
+     }
+     updateWaterDisplay();
+   }
+
+
+   renderGlasses();
+ </script>
+
+
+</body>
+</html>
+
+
+
 
 {% endblock %}
