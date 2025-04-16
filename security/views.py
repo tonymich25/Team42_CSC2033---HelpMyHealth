@@ -1,7 +1,35 @@
-from flask import Blueprint, render_template
+from flask import Blueprint, render_template, request
 from flask_limiter import RateLimitExceeded
+from flask_login import current_user
+from sqlalchemy import asc
+
+from config import db, SecurityLog, Log
 
 security_bp = Blueprint('security', __name__)
+
+
+@security_bp.route('/')
+#@roles_required('sec_admin')
+def security():
+    # Load all logs and pass onto sec page
+    registration_logs = Log.query.filter_by(asc('id')).all()
+    sec_logs = SecurityLog.query.filter_by(asc('id')).all()
+
+    return render_template('security/security.html', registration_logs=registration_logs, sec_logs=sec_logs)
+
+
+# Method is called everytime a security log needs to be generated
+def log_security_event(user, event_type, description, type):
+    log = SecurityLog(
+        user_id=user.id,
+        event_type=event_type, # Successful Login, Failed Login,
+        description=description,
+        type=type,
+        ip_address=request.remote_addr,
+        role=current_user.role
+    )
+    db.session.add(log)
+    db.session.commit()
 
 
 def security_headers(response):
