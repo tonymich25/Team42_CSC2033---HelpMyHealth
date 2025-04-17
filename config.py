@@ -334,6 +334,19 @@ class HabitLog(db.Model):
     date = db.Column(db.Date, nullable=False)
     completed = db.Column(db.Boolean, nullable=False, default=False)
 
+class WaterLog(db.Model):
+    __tablename__ = 'water_logs'
+
+    id = db.Column(db.Integer, primary_key=True)
+    userid = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    amount = db.Column(db.Float, nullable=False)  # using Float to allow decimal cups
+    date = db.Column(db.Date, nullable=False)
+
+    def __init__(self, userid, amount, date):
+        self.userid = userid
+        self.amount = amount
+        self.date = date
+
 
 # IMPORT BLUEPRINTS
 from home.views import home_bp
