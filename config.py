@@ -339,7 +339,7 @@ class WaterLog(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     userid = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
-    amount = db.Column(db.Float, nullable=False)  # using Float to allow decimal cups
+    amount = db.Column(db.Float, nullable=False)
     date = db.Column(db.Date, nullable=False)
 
     def __init__(self, userid, amount, date):
