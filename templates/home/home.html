@@ -1,5 +1,11 @@
 {% extends "base2.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block body_class %}home{% endblock %}
+
 {% block content %}
+<h1>Home</h1>
  <div class="container">
    <div class="row">
      <!-- HABIT TRACKER -->
@@ -13,7 +19,7 @@
               <span class="habit-emoji">{{ habit.habit.image_filename }}</span>
               <span class="habit-name">{{ habit.habit.name }}</span>
             </div>
-      
+
             <div class="habit-logger">
               {% for d in week_dates %}
                 <button
@@ -25,7 +31,7 @@
                 </button>
               {% endfor %}
             </div>
-      
+
             <div class="habit-actions">
               <button class="habit-edit-btn" data-habit-id="{{ habit.habit.id }}" data-habit-name="{{ habit.habit.name }}" data-habit-emoji="{{ habit.habit.image_filename }}">
                 <i class="bi bi-pencil-fill"></i>
