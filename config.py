@@ -127,6 +127,7 @@ class User(db.Model, UserMixin):
         self.xp = 0
         self.current_water = 0
         self.current_streak = 0
+        self.active = False
 
     @login_manager.user_loader
     def load_user(id):

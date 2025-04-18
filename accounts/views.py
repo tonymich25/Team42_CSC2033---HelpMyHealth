@@ -69,6 +69,8 @@ def login():
             user.log.previousIP = user.log.latestIP
             user.log.latestlogin = datetime.now()
             user.log.latestIP = request.remote_addr
+            # Making the user's active field equal to true as they have now logged in
+            user.active = True
             # Saving the log changes.
             db.session.commit()
             # If the user has only logged in once then they won't have a previous login to compare with.
