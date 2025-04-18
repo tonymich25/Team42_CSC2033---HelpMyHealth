@@ -163,7 +163,6 @@ ul li {
     gap: 20px;
     max-width: 100%;
     width: 100%;
-    max-width: 100%;
     margin: 0;
     padding: 20px;
     overflow-x: hidden;
@@ -317,6 +316,147 @@ ul li {
   height: 100%;
 }
 
+/* Explore communities page */
+.communities .container {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 40px;
+    max-width: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 20px;
+    overflow-x: hidden;
+    box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+    body {
+        overflow-x: auto;
+    }
+
+    .main {
+        width: 100%;
+    }
+
+    .communities .container {
+        flex-direction: column;
+        align-items: flex-start;
+        width: auto;
+        overflow-x: auto;
+    }
+}
+
+.communities .header {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    text-align: center;
+    background-color: var(--grey);
+    padding: 20px;
+}
+
+.communities .btn-create {
+    background-color: var(--greenSecondary);
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    text-decoration: none;
+}
+
+.communities .btn-create:hover {
+    background-color: var(--greenHighlight);
+}
+
+.communities .community-section {
+    margin-bottom: 30px;
+}
+
+.communities .community-filter {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.communities .filter-labels {
+    display: flex;
+    gap: 15px;
+    font-size: 16px;
+}
+
+.communities .btn-filter {
+    background-color: var(--greenHighlight);
+    color: var(--dark);
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    text-decoration: none;
+}
+
+.communities .btn-filter:hover {
+    background-color: var(--greenSecondary);
+}
+
+.communities .community-cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: flex-start;
+}
+
+.communities .card {
+    border: 1px solid #000;
+    width: 350px;
+    height: auto;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 0;
+    box-sizing: border-box;
+}
+
+.communities .card-header {
+    background-color: white;
+    color: var(--dark);
+    padding: 0;
+    margin: 0;
+}
+
+.communities .card-header h3 {
+    margin: 8px 0;
+    padding: 0;
+}
+
+.communities .card-img-top {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    margin: 0;
+    padding: 0;
+    display: block;
+}
+
+.communities .btn-open {
+    background-color: var(--greenSecondary);
+    color: white;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+    margin-top: auto
+}
+
+.communities .btn-open:hover {
+    background-color: var(--greenHighlight);
+}
+
 
 /* Information page */
 
@@ -392,7 +532,7 @@ ul li {
 
 /* Home page habit trackers */
 
-.habit-frame-container {
+.home .habit-frame-container {
     border: 4px solid #1A7352;
     border-radius: 20px;
     padding: 30px;
@@ -402,7 +542,7 @@ ul li {
   
   
   /* Habit wrapper inside the frame */
-  .habit-wrapper {
+.home .habit-wrapper {
     border-radius: 16px;
     margin-bottom: 20px;
     padding: 15px;
@@ -410,7 +550,7 @@ ul li {
   }
   
     
-.habit-card {
+.home .habit-card {
     display: flex;
     flex-direction: column;
     padding: 1rem;
@@ -419,14 +559,16 @@ ul li {
     margin-bottom: 1rem;
     color: white;
   }
-   .habit-row {
+
+.home .habit-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap; /* allows wrapping on small screens */
     gap: 1rem;
   }
-   .habit-info {
+
+ .home .habit-info {
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -434,19 +576,21 @@ ul li {
     font-weight: bold;
     font-size: 1.2rem;
   }
-    .habit-emoji {
+
+ .home .habit-emoji {
     font-size: 1.8rem;
     margin-right: 0.5rem;
   }
   
-   .habit-logger {
+.home .habit-logger {
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
     flex: 1;
     justify-content: center;
   }
-   .date-btn {
+
+.home .date-btn {
     background-color: #fff;
     color: #000;
     border-radius: 20px;
@@ -454,15 +598,18 @@ ul li {
     border: 1px solid #ccc;
     cursor: pointer;
   }
-   .date-btn.active {
+
+.home .date-btn.active {
     background-color: var(--greenHighlight);
     color: #000;
   }
-   .habit-actions {
+
+.home .habit-actions {
     display: flex;
     gap: 0.5rem;
   }
-   .habit-actions button {
+
+.home .habit-actions button {
     background: none;
     border: none;
     font-size: 1.3rem;
@@ -470,11 +617,12 @@ ul li {
     cursor: pointer;
     transition: opacity 0.2s;
   }
-   .habit-actions button:hover {
+
+.home .habit-actions button:hover {
     opacity: 0.8;
   } 
   
-  .habiteditor,
+.home .habiteditor,
 .habitcreator {
   display: none;
   position: fixed;
@@ -486,7 +634,7 @@ ul li {
   background-color: rgba(0, 0, 0, 0.4);
 }
 
-.habitmodal-content {
+.home .habitmodal-content {
   background-color: white;
   margin: 10% auto;
   padding: 25px 30px;
@@ -496,14 +644,14 @@ ul li {
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
 }
 
-.habitmodal-content label {
+.home .habitmodal-content label {
   color: #1A7352;
   font-weight: 500;
   display: block;
   margin-bottom: 5px;
 }
 
-.close {
+.home .close {
   color: #aaa;
   float: right;
   font-size: 28px;
@@ -511,14 +659,14 @@ ul li {
   cursor: pointer;
 }
 
-.close:hover,
+.home .close:hover,
 .close:focus {
   color: black;
   text-decoration: none;
   cursor: pointer;
 }
 
-#habitcreator:target,
+.home #habitcreator:target,
 #habiteditor:target {
   display: block;
 }
