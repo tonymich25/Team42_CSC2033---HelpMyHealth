@@ -1,60 +1,80 @@
 {% extends "base2.html" %}
 
+{% block content %}
     <div class="container">
 
         <div class="p-2 bg-light border border-primary" style="text-align: left">
 
 
             <table class="table">
-                        <thead class="thead-dark">
-                            <tr>
-                                <th scope="col">Account#</th>
-                                <th scope="col">Username</th>
-                                <th scope="col">Role</th>
-                                <th scope="col">Registered</th>
-                                <th scope="col">Latest Login</th>
-                                <th scope="col">Previous Login</th>
-                                <th scope="col">Latest IP</th>
-                                <th scope="col">Previous IP</th>
-                            </tr>
-                        </thead>
-                        {% for log in logs %}
-                        <tbody>
-                            <tr>
-                                <td>{{ log.userid }}</td>
-                                <td>{{ log.user.email }}</td>
-                                <td>{{ log.user.role }}</td>
-                                {% if log.registration == None %}
-                                    <td>{{ log.registration }}</td>
-                                {% else %}
-                                    <td>{{ log.registration.strftime('%Y-%m-%d %H:%M:%S') }}</td>
-                                {% endif %}
-                                {% if log.latest_login == None %}
-                                    <td>{{ log.latest_login }}</td>
-                                {% else %}
-                                    <td>{{ log.latest_login.strftime('%Y-%m-%d %H:%M:%S') }}</td>
-                                {% endif %}
-                                {% if log.previous_login == None %}
-                                    <td>{{ log.previous_login }}</td>
-                                {% else %}
-                                    <td>{{ log.previous_login.strftime('%Y-%m-%d %H:%M:%S') }}</td>
-                                {% endif %}
-                                <td>{{ log.latest_ip }}</td>
-                                <td>{{ log.previous_ip }}</td>
-                            </tr>
-                        </tbody>
-                        {% endfor %}
-                    </table>
+                <thead class="thead-dark">
+                <tr>
+                    <th scope="col">Account#</th>
+                    <th scope="col">Username</th>
+                    <th scope="col">Role</th>
+                    <th scope="col">Registered</th>
+                    <th scope="col">Latest Login</th>
+                    <th scope="col">Previous Login</th>
+                    <th scope="col">Latest IP</th>
+                    <th scope="col">Previous IP</th>
+                </tr>
+                </thead>
+                {% for log in registration_logs %}
+                    <tbody>
+                    <tr>
+                        <td>{{ log.userid }}</td>
+                        <td>{{ log.user.email }}</td>
+                        <td>{{ log.user.role }}</td>
+                        {% if log.registration == None %}
+                            <td>{{ log.registration }}</td>
+                        {% else %}
+                            <td>{{ log.registration.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                        {% endif %}
+                        {% if log.latestlogin == None %}
+                            <td>{{ log.latestlogin }}</td>
+                        {% else %}
+                            <td>{{ log.latestlogin.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                        {% endif %}
+                        {% if log.previouslogin == None %}
+                            <td>{{ log.previouslogin }}</td>
+                        {% else %}
+                            <td>{{ log.previouslogin.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                        {% endif %}
+                        <td>{{ log.latestIP }}</td>
+                        <td>{{ log.previousIP }}</td>
+                    </tr>
+                    </tbody>
+                {% endfor %}
+            </table>
 
 
-
-
-
-
+            <table class="table">
+                <thead class="thead-dark">
+                <tr>
+                    <th scope="col">Account#</th>
+                    <th scope="col">Role</th>
+                    <th scope="col">Event Type</th>
+                    <th scope="col">Description</th>
+                    <th scope="col">Incident IP</th>
+                    <th scope="col">Date & Time</th>
+                    <th scope="col">Log Type</th>
+                </tr>
+                </thead>
+                {% for log in sec_logs %}
+                    <tbody>
+                    <tr>
+                        <td>{{ log.user_id }}</td>
+                        <td>{{ log.user.role }}</td>
+                        <td>{{ log.event_type }}</td>
+                        <td>{{ log.description }}</td>
+                        <td>{{ log.ip_address }}</td>
+                        <td>{{ log.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                        <td>{{ log.type }}</td>
+                    </tr>
+                    </tbody>
+                {% endfor %}
+            </table>
         </div>
-
-
-
     </div>
 
 {% endblock %}
