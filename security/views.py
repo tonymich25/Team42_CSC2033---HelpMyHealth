@@ -8,12 +8,12 @@ from config import db, SecurityLog, Log
 security_bp = Blueprint('security', __name__)
 
 
-@security_bp.route('/')
+@security_bp.route('/security')
 #@roles_required('sec_admin')
 def security():
     # Load all logs and pass onto sec page
-    registration_logs = Log.query.filter_by(asc('id')).all()
-    sec_logs = SecurityLog.query.filter_by(asc('id')).all()
+    registration_logs = Log.query.order_by(asc('id')).all()
+    sec_logs = SecurityLog.query.order_by(asc('id')).all()
 
     return render_template('security/security.html', registration_logs=registration_logs, sec_logs=sec_logs)
 
@@ -22,11 +22,10 @@ def security():
 def log_security_event(user, event_type, description, type):
     log = SecurityLog(
         user_id=user.id,
-        event_type=event_type, # Successful Login, Failed Login,
+        event_type=event_type, # Successful Login, Failed Login
         description=description,
-        type=type,
-        ip_address=request.remote_addr,
-        role=current_user.role
+        type=type, # INFO, WARNING
+        ip_address=request.remote_addr
     )
     db.session.add(log)
     db.session.commit()
