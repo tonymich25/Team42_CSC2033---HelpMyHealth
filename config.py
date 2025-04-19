@@ -247,7 +247,6 @@ class UserCommunity(db.Model):
 
 
 
-
 class Workout(db.Model):
     __tablename__ = 'workouts'
     # Declaring the fields for the workouts table
@@ -276,10 +275,12 @@ class Meal(db.Model):
     meal_plan_id = db.Column(db.Integer, db.ForeignKey('mealPlans.id'), nullable=True)
     meal_plan = db.relationship("MealPlan", back_populates="meals")
 
+    # Declaring the constructor
     def __init__(self, name, calories, ingredients):
         self.name = name
         self.calories = calories
         self.ingredients = ingredients
+
 
 class MealLog(db.Model):
     __tablename__ = 'meal_logs'
