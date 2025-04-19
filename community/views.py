@@ -76,7 +76,7 @@ def create_community():
         db.session.add(new_community)
         db.session.commit()
 
-        log_security_event(current_user, "COMMUNITY", "Successfully created community with id: " + new_community.id, "INFO")
+        log_security_event(current_user, "COMMUNITY", "Successfully created community with ID: " + new_community.id, "INFO")
 
         user_community = UserCommunity(userid = current_user.get_id(), communityid = new_community.id)
 
@@ -161,7 +161,7 @@ def join_community():
         return render_template('partials/community_join.html', community=community, community_id=community_id)
 
 
-    log_security_event(current_user, "COMMUNITY", "User joined community with id: " + community_id, "INFO")
+    log_security_event(current_user, "COMMUNITY", "User joined community with ID: " + community_id, "INFO")
 
     user_community = UserCommunity(userid=current_user.get_id(), communityid=community.id)
     db.session.add(user_community)
