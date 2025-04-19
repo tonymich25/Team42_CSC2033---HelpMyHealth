@@ -1,4 +1,3 @@
-import logging
 from email.policy import default
 
 from flask import Flask
@@ -128,6 +127,7 @@ class User(db.Model, UserMixin):
         self.xp = 0
         self.current_water = 0
         self.current_streak = 0
+        self.active = False
 
     @login_manager.user_loader
     def load_user(id):
@@ -348,6 +348,19 @@ class HabitLog(db.Model):
     habitid = db.Column(db.Integer, db.ForeignKey('habits.id'), nullable=False)
     date = db.Column(db.Date, nullable=False)
     completed = db.Column(db.Boolean, nullable=False, default=False)
+
+class WaterLog(db.Model):
+    __tablename__ = 'water_logs'
+
+    id = db.Column(db.Integer, primary_key=True)
+    userid = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    amount = db.Column(db.Float, nullable=False)
+    date = db.Column(db.Date, nullable=False)
+
+    def __init__(self, userid, amount, date):
+        self.userid = userid
+        self.amount = amount
+        self.date = date
 
 
 # IMPORT BLUEPRINTS
