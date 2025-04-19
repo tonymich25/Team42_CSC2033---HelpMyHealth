@@ -18,13 +18,6 @@ accounts_bp = Blueprint('accounts', __name__, template_folder='templates')
 def registration():
     form = RegistrationForm()
 
-    if current_user.is_authenticated:
-
-        log_security_event(current_user, "REGISTER", "Unauthorised Role Access Attempt", "WARNING")
-        # Flash error message
-        flash('You are already logged in.', 'info')
-        return redirect(url_for('home.home'))
-
 
     if form.validate_on_submit():
         if User.query.filter_by(email=form.email.data).first():
@@ -59,13 +52,7 @@ def registration():
 def login():
     form = LoginForm()
 
-    if current_user.is_authenticated:
 
-        log_security_event(current_user, "LOGIN", "Unauthorised Role Access Attempt", "WARNING")
-
-        # Flash error message
-        flash('You are already logged in.', 'info')
-        return redirect(url_for('home.home'))
 
     if 'attempts' not in session:
         session['attempts'] = 0
