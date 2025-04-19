@@ -59,8 +59,10 @@
  </div>
 
     <script>
+    // listens for a button to be toggled
   document.body.addEventListener('htmx:afterOnLoad', function (event) {
     try {
+        //turns the data passed in into an object that can be handled by javascript
       const data = JSON.parse(event.detail.xhr.responseText);
 
       // Update the XP count
@@ -71,6 +73,7 @@
       // Update the button color based on completion status
       if (data.completed !== undefined) {
         const button = event.target.closest('button');  // Find the clicked button
+          // uses the completed variable from home\views.py in order to determine the colour the button should be
         if (data.completed) {
           button.classList.add('active');
         } else {
@@ -79,7 +82,6 @@
       }
 
     } catch (e) {
-      // ignore non-JSON responses
     }
   });
 </script>
