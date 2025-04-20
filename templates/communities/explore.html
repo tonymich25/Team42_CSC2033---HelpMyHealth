@@ -17,7 +17,7 @@
         </div>
 
         <h2>My Communities</h2>
-        <div id="my-community-list-container" class="community-cards">
+        <div id="community-created-list-container" class="community-cards">
             {% for community in user_created_communities %}
                 <div class="card">
                     <img src="{{ url_for('static', filename='images/community/' + community.image_filename) }}" class="card-img-top">

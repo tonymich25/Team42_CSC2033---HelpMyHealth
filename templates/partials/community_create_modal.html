@@ -5,7 +5,7 @@
         <span class="close" onclick="window.location.href = '#'">x</span>
         <h5>Create a Community</h5>
 
-        <form hx-post="{{ url_for('community.create_community') }}"  hx-target="#community-list-container" hx-swap="outerHTML" hx-on::after-request="window.location.href='#'">
+        <form hx-post="{{ url_for('community.create_community') }}"  hx-target="#community-created-list-container" hx-swap="outerHTML" hx-on::after-request="window.location.href='#'">
             {{ form_create.csrf_token() }}
 
              <div class="form-group">

@@ -18,6 +18,7 @@ community_bp = Blueprint('community', __name__, template_folder='templates')
 def explore():
     form_create = CommunityCreatorForm()
     form_filter = CommunityFilterForm()
+    # All the communities except those that are joined or created by the user
     communities = Community.query.filter(Community.creatorid != current_user.get_id()).filter(Community.id.notin_(db.session.query(UserCommunity.communityid).filter(UserCommunity.userid == current_user.get_id()))).all()
     joined_communities = Community.query.join(UserCommunity, Community.id == UserCommunity.communityid).filter(UserCommunity.userid == current_user.get_id()).filter(Community.creatorid != current_user.get_id()).all()
     user_created_communities = Community.query.filter_by(creatorid=current_user.get_id()).all()
@@ -52,7 +53,7 @@ def explore():
 def create_community():
     form_create = CommunityCreatorForm()
     form_filter = CommunityFilterForm()
-    communities = Community.query.all()
+    communities  = Community.query.filter_by(creatorid=current_user.get_id()).all()
 
     if form_create.validate_on_submit():
 
@@ -62,7 +63,7 @@ def create_community():
 
         if new_community:
             #Some error message for the user here
-            return render_template('partials/community_list.html', communities=communities, form_create=form_create, form_filter=form_filter)
+            return render_template('partials/community_created_list.html', communities=communities, form_create=form_create, form_filter=form_filter)
 
 
 
@@ -78,21 +79,21 @@ def create_community():
         db.session.add(new_community)
         db.session.commit()
 
-        log_security_event(current_user, "COMMUNITY", "Successfully created community with ID: " + new_community.id, "INFO")
+        log_security_event(current_user, "COMMUNITY", "Successfully created community with ID: " + str(new_community.id), "INFO")
 
         user_community = UserCommunity(userid = current_user.get_id(), communityid = new_community.id)
 
         db.session.add(user_community)
         db.session.commit()
 
-        communities = Community.query.all()
+        communities  = Community.query.filter_by(creatorid=current_user.get_id()).all()
 
-        return render_template('partials/community_list.html', communities=communities, form_create=form_create, form_filter=form_filter)
-
-
+        return render_template('partials/community_created_list.html', communities=communities, form_create=form_create, form_filter=form_filter)
 
 
-    return render_template('partials/community_list.html', communities=communities, form_create=form_create, form_filter=form_filter)
+
+
+    return render_template('partials/community_created_list.html', communities=communities, form_create=form_create, form_filter=form_filter)
 
 
 @community_bp.route('/filter', methods=['GET', 'POST'])
@@ -101,7 +102,7 @@ def filter_communities():
     form_filter = CommunityFilterForm()
     form_create = CommunityCreatorForm()
 
-    communities = Community.query
+    communities = Community.query.filter(Community.creatorid != current_user.get_id()).filter(Community.id.notin_(db.session.query(UserCommunity.communityid).filter(UserCommunity.userid == current_user.get_id())))
 
     # These are used just to display the current filters active
     category=form_filter.category.data
@@ -163,7 +164,7 @@ def join_community():
         return render_template('partials/community_join.html', community=community, community_id=community_id)
 
 
-    log_security_event(current_user, "COMMUNITY", "User joined community with ID: " + community_id, "INFO")
+    log_security_event(current_user, "COMMUNITY", "User joined community with ID: " + str(community_id), "INFO")
 
     user_community = UserCommunity(userid=current_user.get_id(), communityid=community.id)
     db.session.add(user_community)
