@@ -18,7 +18,9 @@ community_bp = Blueprint('community', __name__, template_folder='templates')
 def explore():
     form_create = CommunityCreatorForm()
     form_filter = CommunityFilterForm()
-    communities = Community.query.all()
+    communities = Community.query.filter(Community.creatorid != current_user.get_id()).filter(Community.id.notin_(db.session.query(UserCommunity.communityid).filter(UserCommunity.userid == current_user.get_id()))).all()
+    joined_communities = Community.query.join(UserCommunity, Community.id == UserCommunity.communityid).filter(UserCommunity.userid == current_user.get_id()).filter(Community.creatorid != current_user.get_id()).all()
+    user_created_communities = Community.query.filter_by(creatorid=current_user.get_id()).all()
 
     test_user = User.query.filter_by(firstname='Test').first()
     # Create fake user
@@ -42,7 +44,7 @@ def explore():
 
     print(f"User ID: {current_user.get_id()}")
 
-    return render_template('communities/explore.html', communities=communities, form_create=form_create, form_filter=form_filter)
+    return render_template('communities/explore.html', communities=communities, joined_communities=joined_communities, user_created_communities=user_created_communities, form_create=form_create, form_filter=form_filter)
 
 
 

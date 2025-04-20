@@ -106,7 +106,6 @@ def login():
 
     return render_template('accounts/login.html', form=form)
 
-
 @accounts_bp.route('/account', methods=['GET', 'POST'])
 def account():
     return render_template('accounts/account.html', user=flask_login.current_user)

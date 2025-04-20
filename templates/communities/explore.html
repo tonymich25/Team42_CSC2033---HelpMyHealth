@@ -16,8 +16,34 @@
             {% include "partials/community_create_modal.html" %}
         </div>
 
+        <h2>My Communities</h2>
+        <div id="my-community-list-container" class="community-cards">
+            {% for community in user_created_communities %}
+                <div class="card">
+                    <img src="{{ url_for('static', filename='images/community/' + community.image_filename) }}" class="card-img-top">
+                    <div class="card-header">
+                        <h3>{{ community.name }}</h3>
+                    </div>
+                    <a href="{{ url_for('community.community', community_id=community.id) }}" class="btn-open">Open</a>
+                </div>
+            {% endfor %}
+        </div>
+
+        <h2>Joined Communities</h2>
+        <div id="joined-community-list-container" class="community-cards">
+            {% for community in joined_communities %}
+                <div class="card">
+                    <img src="{{ url_for('static', filename='images/community/' + community.image_filename) }}" class="card-img-top">
+                    <div class="card-header">
+                        <h3>{{ community.name }}</h3>
+                    </div>
+                    <a href="{{ url_for('community.community', community_id=community.id) }}" class="btn-open">Open</a>
+                </div>
+            {% endfor %}
+        </div>
+
         <div class="community-section">
-            <h2>Your Communities</h2>
+            <h2>Explore Communities</h2>
             <div class="community-filter">
                 <div class="filter-labels">
                     <span>Category: None</span>

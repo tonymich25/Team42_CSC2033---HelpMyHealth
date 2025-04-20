@@ -200,7 +200,6 @@ class Post(db.Model):
         self.title = title
         self.body = body
 
-
 class Community(db.Model):
     __tablename__ = 'communities'
     # Declaring the fields for the communities table
