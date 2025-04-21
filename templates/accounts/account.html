@@ -1,7 +1,132 @@
 {% extends "base2.html" %}
-
 {% block content %}
-    <h1>Account</h1>
-        <a class="navbar-item complete" href="{{ url_for('accounts.update_password') }}">Update Password</a>
-        <a class="navbar-item complete" href="{{ url_for('accounts.delete_account') }}">Delete Account</a>
+  <h1 class="page-title">Account</h1>
+
+  <div class="account-info">
+    <div class="user-details">
+      <div class="username">
+        <p><strong>Username:</strong></p>
+        <p>{{ current_user.firstname }} {{ current_user.lastname }}</p>
+      </div>
+      <div class="exp">
+        <p><strong>XP:</strong></p>
+        <p>{{ current_user.xp }}</p>
+      </div>
+      <div class="level">
+        <p><strong>Level:</strong></p>
+        <p>{{ current_user.xp // 100 }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="calculator-page">
+    <!-- form panel -->
+    <section class="calc-panel">
+      <h2 class="section-title">Calories &amp; BMI Calculator</h2>
+      <form method="POST" class="calculator-form">
+        {{ form.hidden_tag() }}
+
+        <div class="input-group unit-input">
+          {{ form.age(class="pill-input", placeholder="Age") }}
+        </div>
+
+        <div class="input-group unit-input">
+          {{ form.height(class="pill-input", placeholder="Height") }}
+          <span class="unit">cm</span>
+        </div>
+
+        <div class="input-group unit-input">
+          {{ form.weight(class="pill-input", placeholder="Weight") }}
+          <span class="unit">kg</span>
+        </div>
+
+        <div class="input-group">
+          {{ form.gender(class="pill-select") }}
+        </div>
+
+ <!-- Activity slider -->
+ <div class="slider-group">
+    <label for="activity">Activity Level</label>
+    <input
+      type="range"
+      id="activity"
+      name="activity"
+      class="activity-slider"
+      min="1" max="4" step="1"
+      value="{{ form.activity.data or 1 }}"
+    >
+    <div class="slider-labels">
+      <span>low</span>
+      <span>mid</span>
+      <span>high</span>
+      <span>extreme</span>
+    </div>
+  </div>
+
+  <!-- Goal segmented control -->
+  <div class="segmented-control">
+    <input type="radio" id="goal-lose"   name="goal" value="lose"   {% if goal=='lose' %}checked{% endif %}>
+    <label for="goal-lose">lose</label>
+
+    <input type="radio" id="goal-maintain"name="goal" value="maintain"{% if goal=='maintain' %}checked{% endif %}>
+    <label for="goal-maintain">maintain</label>
+
+    <input type="radio" id="goal-gain"   name="goal" value="gain"   {% if goal=='gain' %}checked{% endif %}>
+    <label for="goal-gain">gain</label>
+  </div>
+
+  <button type="submit" class="calculate-btn">Calculate</button>
+</form>
+    </section>
+
+    <!-- results panel: always rendered, just empty if no data -->
+    <section class="results-panel">
+      <div class="cards-row">
+        <div class="card">Age<br>{{ form.age.data or "—" }}{% if form.age.data %} yrs{% endif %}</div>
+        <div class="card">Weight<br>{{ form.weight.data or "—" }}{% if form.weight.data %} kg{% endif %}</div>
+        <div class="card">Height<br>{{ form.height.data or "—" }}{% if form.height.data %} cm{% endif %}</div>
+      </div>
+
+      <div class="cards-row">
+        <div class="card bmi-card">
+          BMI<br><strong>{{ bmi|round(1) if bmi is not none else "—" }}</strong><br>
+          <em>{{ status or "" }}</em>
+        </div>
+        <div class="card range-card">
+          Healthy range<br>18.5–24.9<br>
+          {% if form.height.data %}
+            ({{ (18.5*(form.height.data/100)**2)|round(0) }}–{{ (24.9*(form.height.data/100)**2)|round(0) }} kg)
+          {% else %}
+            —
+          {% endif %}
+        </div>
+        <div class="card tip-card">
+            {% if bmi is not none %}
+              {% if bmi > 24.9 %}
+                Lose {{ (form.weight.data - (24.9*(form.height.data/100)**2))|round(1) }} kg to reach BMI 24.9
+              {% elif bmi < 18.5 %}
+                Gain {{ (((18.5*(form.height.data/100)**2)) - form.weight.data)|round(1) }} kg to reach BMI 18.5
+              {% else %}
+                You’re in the healthy range!
+              {% endif %}
+            {% else %}
+              —
+            {% endif %}
+          </div>
+        </div> 
+
+      <div class="full-card">
+        {% if calories is not none %}
+          Consume <strong>{{ calories|round }} kcal</strong> per day to {{ goal }} weight
+        {% else %}
+          —
+        {% endif %}
+      </div>
+    </section>
+  </div>
+
+  <div class="account-settings">
+    <a class="navbar-item complete" href="{{ url_for('accounts.update_password') }}">Update Password</a>
+    <a class="navbar-item complete" href="{{ url_for('accounts.delete_account') }}">Delete Account</a>
+  </div>
 {% endblock %}
