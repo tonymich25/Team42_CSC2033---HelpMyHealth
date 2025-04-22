@@ -222,7 +222,7 @@
                type="number" 
                min="0.5" 
                step="0.1" 
-               value="3"
+               value="{{ current_user.current_water / 1000 }}"
                style="width:60px; text-align:right;">
         L
         <button id="set-goal-btn">Set</button>
@@ -236,6 +236,7 @@
        <span class="material-icons">local_drink</span>
        = 500 ml
      </div>
+     <button id="set-water-btn">Update</button>
    </div>
  </div>
 
@@ -335,13 +336,13 @@
 
 
    // --- water intake ---
-   let waterGoal = 3000;      // ml
+   const goalInput = document.getElementById('water-goal-input');
+   let waterGoal = parseFloat(goalInput.value) * 1000;    // ml
    const waterPerGlass = 500; // ml
    let numGlasses = waterGoal / waterPerGlass;
-   let waterCount = 0;
+   let waterCount = {{ water_amount }} / waterPerGlass;
    const grid = document.getElementById('water-grid');
    const stats = document.getElementById('water-stats');
-   const goalInput = document.getElementById('water-goal-input');
     const setBtn    = document.getElementById('set-goal-btn');
 
     setBtn.onclick = () => {
@@ -349,7 +350,30 @@
     if (!isNaN(liters) && liters > 0) {
         waterGoal   = Math.round(liters * 1000);
         numGlasses  = Math.ceil(waterGoal / waterPerGlass);
+        fetch('/set-water-goal', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ goal: waterGoal })
+        })
         renderGlasses();
+    }
+    };
+
+    // updating the water logs
+    const setWaterBtn    = document.getElementById('set-water-btn');
+    setWaterBtn.onclick = () => {
+    const liters = parseFloat(goalInput.value);
+    if (!isNaN(liters) && liters > 0) {
+        water_level   = waterCount * waterPerGlass
+        fetch('/add-water-log', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ water_level: water_level })
+        })
     }
     };
 
