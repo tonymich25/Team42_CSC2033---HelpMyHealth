@@ -10,7 +10,7 @@ meals_bp = Blueprint('meals', __name__, template_folder='meals')
 
 
 @meals_bp.route('/meals', methods=['GET', 'POST'])
-#@login_required
+@login_required
 def meals():
     form = MealLogForm()
     week_dates = [(datetime.today().date() - timedelta(days=i)).strftime('%Y-%m-%d') for i in range(7)]
@@ -20,7 +20,7 @@ def meals():
 
     # Water tracking
     today = date.today()
-    water = WaterLog.query.filter_by(user_id=current_user.get_id(), date=today).first()
+    water = WaterLog.query.filter_by(userid=current_user.get_id(), date=today).first()
     water_amount = water.amount if water else 0
 
     return render_template('meals/meals.html', form=form, meal_logs=meal_logs,
@@ -29,7 +29,7 @@ def meals():
 
 
 @meals_bp.route('/log_meal', methods=['POST'])
-#@login_required
+@login_required
 def log_meal():
     form = MealLogForm()
     if form.validate_on_submit():
@@ -41,7 +41,7 @@ def log_meal():
 
 
 @meals_bp.route('/delete_meal', methods=['POST'])
-#@login_required
+@login_required
 def delete_meal():
     meal_id = request.form.get('meal_id')
     meal_to_delete = MealLog.query.get(meal_id)
