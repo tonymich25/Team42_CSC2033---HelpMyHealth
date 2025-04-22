@@ -128,6 +128,7 @@ class User(db.Model, UserMixin):
         self.current_water = 0
         self.current_streak = 0
         self.active = False
+        self.current_water = 3000
 
     @login_manager.user_loader
     def load_user(id):
