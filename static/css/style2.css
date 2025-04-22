@@ -83,39 +83,48 @@ ul li {
 }
 
 .vertical-nav {
-    display: block;
-    width: 150px;
-    height: 100vh;
-    background: var(--dark);
-    padding: 10px;
-    position: fixed;
-    left: 0;
-    top: 0;
-    transition: transform 0.3s ease-in-out;
-    z-index:1;
-    flex-shrink: 0;
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  width: 72px;
+  background-color: #0b1e1a;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 24px;
+  gap: 16px;
+  z-index: 1000;
+}
+
+.vertical-nav .nav-link {
+  color: #fff;
+  font-size: 1.5rem;
+  padding: 12px;
+  border-radius: 8px;
+  transition: background-color .2s, color .2s;
+}
+
+.vertical-nav .nav-link:hover {
+  background-color: rgba(255,255,255,0.1);
+}
+
+.vertical-nav .nav-link.active {
+  background-color: #7bd446;
+  color: #0b1e1a;
+}
+
+.nav-toggle {
+  display: none;
 }
 
 .main {
     width: 100%;
     padding: 20px;
     flex-grow: 1;
-    margin-left: 200px;
     box-sizing: border-box;
-    width: calc(100% - 150px);
+    width: calc(100% - 72px);
     overflow-x: hidden;
-}
-
-.nav-toggle {
-  display: none;
-  background: var(--greenPrimary);
-  color: white;
-  border: none;
-  padding: 10px 15px;
-  font-size: 1.2rem;
-  border-radius: 8px;
-  cursor: pointer;
-  margin-bottom: 20px;
 }
 
 @media (max-width: 768px) {
@@ -136,23 +145,6 @@ ul li {
     .nav-toggle {
     display: block;
   }
-}
-
-.vertical-nav .nav-link {
-    color: white;
-    font-size: 18px;
-    padding: 10px;
-    margin-bottom: 5px;
-}
-
-.vertical-nav .nav-link:hover {
-    background: var(--greenHighlight);
-    color: white;
-}
-
-.vertical-nav .nav-link:active {
-    background: var(--greenHighlight);
-    color: white;
 }
 
 /* Workouts page */
@@ -347,15 +339,8 @@ ul li {
     }
 }
 
-.communities .header {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 20px;
-    flex-wrap: wrap;
-    text-align: center;
-    background-color: var(--grey);
-    padding: 20px;
+.communities .created-section {
+    margin-bottom: 30px;
 }
 
 .communities .btn-create {
@@ -365,21 +350,28 @@ ul li {
     border: none;
     border-radius: 6px;
     text-decoration: none;
+    align-items: center;
+    margin-top: 40px;
 }
 
 .communities .btn-create:hover {
     background-color: var(--greenHighlight);
 }
 
-.communities .community-section {
+.communities .joined-section {
     margin-bottom: 30px;
 }
 
-.communities .community-filter {
+.communities .explore-section {
+    margin-bottom: 30px;
+}
+
+.communities .filter {
     display: flex;
     align-items: center;
     gap: 15px;
     flex-wrap: wrap;
+    margin-bottom: 30px;
 }
 
 .communities .filter-labels {
@@ -442,7 +434,7 @@ ul li {
 }
 
 .communities .btn-open {
-    background-color: var(--greenSecondary);
+    background-color: var(--dark);
     color: white;
     padding: 8px 16px;
     border: none;

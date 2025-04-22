@@ -4,66 +4,70 @@
 
 {% block body_class %}communities{% endblock %}
 
+{% block extra_styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/partials.css') }}">
+{% endblock %}
+
 {% block content %}
-    <h1>Explore Communities</h1>
+    <h1>Communities</h1>
     <div class="container">
 
-        <div class="header">
-            <h3>Create your own community today!</h3>
+        <div class="created-section">
+            <h2>My Created Communities</h2>
+            <div id="community-created-list-container" class="community-cards">
+                {% for community in user_created_communities %}
+                    <div class="card">
+                        <img src="{{ url_for('static', filename='images/community/' + community.image_filename) }}" class="card-img-top">
+                        <div class="card-header">
+                            <h3>{{ community.name }}</h3>
+                        </div>
+                        <a href="{{ url_for('community.community', community_id=community.id) }}" class="btn-open">Open</a>
+                    </div>
+                {% endfor %}
+            </div>
             <a href="#communitycreator" class="btn btn-create">
                 Create New Community
             </a>
             {% include "partials/community_create_modal.html" %}
         </div>
 
-        <h2>My Communities</h2>
-        <div id="community-created-list-container" class="community-cards">
-            {% for community in user_created_communities %}
-                <div class="card">
-                    <img src="{{ url_for('static', filename='images/community/' + community.image_filename) }}" class="card-img-top">
-                    <div class="card-header">
-                        <h3>{{ community.name }}</h3>
+        <div class="joined-section">
+            <h2>My Joined Communities</h2>
+            <div id="joined-community-list-container" class="community-cards">
+                {% for community in joined_communities %}
+                    <div class="card">
+                        <img src="{{ url_for('static', filename='images/community/' + community.image_filename) }}" class="card-img-top">
+                        <div class="card-header">
+                            <h3>{{ community.name }}</h3>
+                        </div>
+                        <a href="{{ url_for('community.community', community_id=community.id) }}" class="btn-open">Open</a>
                     </div>
-                    <a href="{{ url_for('community.community', community_id=community.id) }}" class="btn-open">Open</a>
-                </div>
-            {% endfor %}
-        </div>
-
-        <h2>Joined Communities</h2>
-        <div id="joined-community-list-container" class="community-cards">
-            {% for community in joined_communities %}
-                <div class="card">
-                    <img src="{{ url_for('static', filename='images/community/' + community.image_filename) }}" class="card-img-top">
-                    <div class="card-header">
-                        <h3>{{ community.name }}</h3>
-                    </div>
-                    <a href="{{ url_for('community.community', community_id=community.id) }}" class="btn-open">Open</a>
-                </div>
-            {% endfor %}
-        </div>
-
-        <div class="community-section">
-            <h2>Explore Communities</h2>
-            <div class="community-filter">
-                <div class="filter-labels">
-                    <span>Category: None</span>
-                    <span>Difficulty: None</span>
-                </div>
-                <a href="#communityfilter" class="btn btn-filter">Filter</a>
-                {% include "partials/community_filter_modal.html" %}
+                {% endfor %}
             </div>
         </div>
 
-        <div id="community-list-container" class="community-cards">
-            {% for community in communities %}
-                <div class="card">
-                    <img src="{{ url_for('static', filename='images/community/' + community.image_filename) }}" class="card-img-top">
-                    <div class="card-header">
-                        <h3>{{ community.name }}</h3>
+        <div class="explore-section">
+            <h2>Find Communities to Join!</h2>
+            <div id="community-list-container" class="community-cards">
+                <div class="filter">
+                    <div class="filter-labels">
+                        <span>Category: None</span>
+                        <span>Difficulty: None</span>
                     </div>
-                    <a href="{{ url_for('community.community', community_id=community.id) }}" class="btn-open">Open</a>
+                    <a href="#communityfilter" class="btn btn-filter">Filter</a>
+                    {% include "partials/community_filter_modal.html" %}
                 </div>
-            {% endfor %}
+
+                {% for community in communities %}
+                    <div class="card">
+                        <img src="{{ url_for('static', filename='images/community/' + community.image_filename) }}" class="card-img-top">
+                        <div class="card-header">
+                            <h3>{{ community.name }}</h3>
+                        </div>
+                        <a href="{{ url_for('community.community', community_id=community.id) }}" class="btn-open">Open</a>
+                    </div>
+                {% endfor %}
+            </div>
         </div>
 
     </div>

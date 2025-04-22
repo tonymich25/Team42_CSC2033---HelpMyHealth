@@ -4,6 +4,10 @@
 
 {% block body_class %}home{% endblock %}
 
+{% block extra_styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/partials.css') }}">
+{% endblock %}
+
 {% block content %}
 <h1>Home</h1>
  <div class="container">

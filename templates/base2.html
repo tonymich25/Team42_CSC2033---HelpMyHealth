@@ -19,55 +19,11 @@
     rel="stylesheet"
   />
 
-  <!-- Your app CSS -->
-  <link
-    rel="stylesheet"
-    href="{{ url_for('static', filename='css/style2.css') }}"
-  >
+  <!-- HelpMyHealth CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style2.css') }}">
+  {% block extra_styles %}{% endblock %}
 
   {% block head %}{% endblock %}
-
-  <style>
-    /* --- Sidebar CSS --- */
-    .vertical-nav {
-      position: fixed;
-      top: 0; left: 0;
-      height: 100vh;
-      width: 72px;
-      background-color: #0b1e1a;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding-top: 24px;
-      gap: 16px;
-      z-index: 1000;
-    }
-    .vertical-nav .nav-link {
-      color: #fff;
-      font-size: 1.5rem;
-      padding: 12px;
-      border-radius: 8px;
-      transition: background-color .2s, color .2s;
-    }
-    .vertical-nav .nav-link:hover {
-      background-color: rgba(255,255,255,0.1);
-    }
-    .vertical-nav .nav-link.active {
-      background-color: #7bd446;
-      color: #0b1e1a;
-    }
-
-    /* Push main content over */
-    .layout-wrapper .main {
-      margin-left: 72px;
-      transition: margin-left .2s;
-    }
-
-    /* Hide toggle button by default */
-    .nav-toggle {
-      display: none;
-    }
-  </style>
 </head>
 
 <body class="{% block body_class %}default{% endblock %}">
