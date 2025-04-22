@@ -349,6 +349,13 @@
     if (!isNaN(liters) && liters > 0) {
         waterGoal   = Math.round(liters * 1000);
         numGlasses  = Math.ceil(waterGoal / waterPerGlass);
+        fetch('/set-water-goal', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ goal: waterGoal })
+        })
         renderGlasses();
     }
     };

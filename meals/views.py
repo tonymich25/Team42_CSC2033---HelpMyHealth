@@ -64,3 +64,12 @@ def add_meal():
     db.session.add(new_meal)
     db.session.commit()
     return jsonify(success=True)
+
+@meals_bp.route('/set-water-goal', methods=['POST'])
+@login_required
+def set_water_goal():
+    data = request.get_json()
+    goal = data.get('goal')
+    current_user.current_water = goal
+    db.session.commit()
+    return jsonify(success=True)
