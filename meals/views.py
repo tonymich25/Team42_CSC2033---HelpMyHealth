@@ -73,3 +73,17 @@ def set_water_goal():
     current_user.current_water = goal
     db.session.commit()
     return jsonify(success=True)
+
+@meals_bp.route('/add-water-log', methods=['POST'])
+@login_required
+def add_water_log():
+    data = request.get_json()
+    water_today = data.get('water_level')
+    db_water = WaterLog.query.filter_by(userid=current_user.get_id(), date=date.today()).first()
+    if db_water:
+        db_water.amount = water_today
+    else:
+        new_water = WaterLog(userid=current_user.id, amount=water_today, date=date.today())
+        db.session.add(new_water)
+    db.session.commit()
+    return jsonify(success=True)
