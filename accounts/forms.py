@@ -2,7 +2,7 @@ import re
 
 from flask import Flask
 from flask_wtf import FlaskForm, RecaptchaField
-from wtforms import StringField, PasswordField, SubmitField, EmailField
+from wtforms import StringField, PasswordField, SubmitField, EmailField, IntegerField, SelectField
 from wtforms.validators import DataRequired, EqualTo, ValidationError
 
 def StrongPassword(form, field):
@@ -57,3 +57,14 @@ class DeleteAccountForm(FlaskForm):
     confirm_password = PasswordField(validators=[DataRequired(),
                                                  EqualTo('password', message='Both password fields must be equal!')])
     submit = SubmitField()
+
+
+
+class CalculatorForm(FlaskForm):
+    age = IntegerField('Age', validators=[DataRequired()])
+    height = IntegerField('Height (cm)', validators=[DataRequired()])
+    weight = IntegerField('Weight (kg)', validators=[DataRequired()])
+    gender = SelectField('Gender', choices=[('male', 'Male'), ('female', 'Female')], validators=[DataRequired()])
+    activity = SelectField('Activity Level', choices=[(1, 'Sedentary'), (2, 'Light'), (3, 'Moderate'), (4, 'Active'), (5, 'Very Active')], coerce=int, validators=[DataRequired()])
+    goal = SelectField('Goal', choices=[('lose', 'Lose Weight'), ('maintain', 'Maintain Weight'), ('gain', 'Gain Weight')], validators=[DataRequired()])
+    

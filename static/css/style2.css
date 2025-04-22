@@ -317,6 +317,7 @@ ul li {
 }
 
 /* Explore communities page */
+
 .communities .container {
     display: flex;
     flex-direction: column;
@@ -529,8 +530,7 @@ ul li {
     color: white;
 }
 
-
-/* Home page habit trackers */
+/* --------- Home page (habit trackers) ---------- */
 
 .home .habit-frame-container {
     border: 4px solid #1A7352;
@@ -541,7 +541,8 @@ ul li {
   }
 
 
-  /* Habit wrapper inside the frame */
+/* Habit wrapper inside the frame */
+
 .home .habit-wrapper {
     border-radius: 16px;
     margin-bottom: 20px;
@@ -669,4 +670,299 @@ ul li {
 .home #habitcreator:target,
 #habiteditor:target {
   display: block;
+}
+
+/* --------- Account page ---------- */
+
+/* ACCOUNT INFO CARDS */
+.account-info {
+  margin: 20px;
+  padding: 30px;
+  background: #f4f4f9;
+  border-radius: 15px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+.user-details {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  font-size: 1.2rem;
+}
+.user-details div {
+  flex: 1;
+  margin: 0 10px;
+  padding: 10px;
+  background: #fff;
+  border-radius: 8px;
+  text-align: center;
+}
+.user-details p {
+  color: #333;
+  font-size: 1.1rem;
+}
+
+/*TWO‑COLUMN LAYOUT*/
+.calculator-page {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+  margin: 20px;
+}
+@media (max-width: 768px) {
+  .calculator-page {
+    grid-template-columns: 1fr;
+  }
+}
+
+/*CALCULATOR PANEL*/
+.calc-panel {
+  background: var(--greenPrimary);
+  padding: 30px;
+  border-radius: 12px;
+  color: #fff;
+}
+.calc-panel .section-title {
+  color: #fff;
+}
+.section-title {
+  font-size: 1.5rem;
+  font-weight: bold;
+  margin-top: 30px;
+}
+
+/*PILLS FOR INPUTS & SELECTS*/
+.calculator-form {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 20px;
+  margin-top: 20px;
+}
+.pill-input,
+.pill-select {
+  width: 100%;
+  padding: 0.75rem 1.5rem;
+  font-size: 1.1rem;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 9999px;                /* full pill */
+  box-sizing: border-box;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  -moz-appearance: textfield;           
+}
+.pill-input::-webkit-outer-spin-button,
+.pill-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;             
+  margin: 0;
+}
+.pill-input::placeholder {
+  color: #A5A5A5;
+  opacity: 1;
+}
+.pill-input:focus,
+.pill-select:focus {
+  border-color: var(--greenPrimary);
+  box-shadow: 0 0 0 3px rgba(63,166,78,0.2);
+}
+.unit-input {
+  position: relative;
+}
+.unit-input .unit {
+  position: absolute;
+  top: 50%;
+  right: 1.5rem;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: #333;
+  font-size: 1.1rem;
+}
+
+.unit-input {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.unit-input .height-input,
+.unit-input .weight-input {
+  flex: 1;
+  padding: 0.75rem 1.5rem;
+  border: none;
+  background: transparent;
+  font-size: 1.1rem;
+  outline: none;
+}
+.unit-input .height-input:focus,
+.unit-input .weight-input:focus {
+  outline: none;
+}
+
+.unit-input .unit {
+  padding: 0.75rem 1.5rem;
+  color: #333;
+  font-size: 1.1rem;
+  pointer-events: none;
+}
+
+
+/*CALCULATE BUTTON*/
+.calculate-btn {
+  grid-column: span 2;
+  background: #ADDD22;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+.calculate-btn:hover {
+  background: #94c11d;
+}
+
+/*RESULTS PANEL*/
+.results-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.cards-row {
+  display: flex;
+  gap: 20px;
+}
+.card {
+  background: #fff;
+  border-radius: 8px;
+  padding: 20px;
+  flex: 1;
+  text-align: center;
+}
+.full-card {
+  background: var(--dark);
+  color: #fff;
+  border-radius: 8px;
+  padding: 30px;
+  text-align: center;
+  font-size: 1.5rem;
+}
+.bmi-card {
+  border: 2px solid #0E6EF3;
+}
+.range-card {
+  background: var(--greenSecondary);
+  color: #fff;
+}
+.tip-card {
+  background: var(--greenDark);
+  color: #fff;
+}
+
+/*“UPDATE / DELETE” BUTTONS*/
+.account-settings {
+  margin-top: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.account-settings .navbar-item {
+  background: #ccc;
+  color: #333;
+  text-decoration: none;
+  padding: 12px;
+  text-align: center;
+  border-radius: 8px;
+  font-size: 1.1rem;
+  font-weight: bold;
+  transition: background 0.2s;
+}
+.account-settings .navbar-item:hover {
+  background: #bbb;
+}
+
+/* ACTIVITY SLIDER*/
+.activity-slider {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background:  rgba(255,255,255,0.3);
+  margin: .5rem 0;
+  transition: background 0.2s;
+}
+.activity-slider:focus {
+  outline: none;
+  background: rgba(255,255,255,0.4);
+}
+.activity-slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255,255,255,0.3);
+}
+
+.activity-slider::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255,255,255,0.3);
+}
+
+
+.activity-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  background: rgba(255,255,255,0.3);
+  margin-top: -6px;
+  transition: transform 0.1s ease;
+}
+.activity-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  background: rgba(255,255,255,0.3);
+    transition: transform 0.1s ease;
+}
+.activity-slider:hover::-webkit-slider-thumb,
+.activity-slider:hover::-moz-range-thumb {
+  transform: scale(1.1);
+}
+.slider-labels {
+  display: flex;
+  justify-content: space-between;
+  color: #A5E66A;
+  font-size: 0.9rem;
+  margin-top: 0.25rem;
+}
+
+/* GOAL */
+.segmented-control {
+  display: flex;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: rgba(255,255,255,0.2);
+  margin: 1rem 0;
+}
+.segmented-control input {
+  display: none;
+}
+.segmented-control label {
+  flex: 1;
+  padding: 0.75rem 0;
+  text-align: center;
+  font-size: 1rem;
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.segmented-control label:hover {
+  background: rgba(255,255,255,0.3);
+}
+.segmented-control input:checked + label {
+  background: var(--greenSecondary);
 }

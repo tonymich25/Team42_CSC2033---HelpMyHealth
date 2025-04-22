@@ -6,10 +6,11 @@ from sqlalchemy import Delete
 
 from security.views import log_security_event
 from templates import accounts
-from accounts.forms import RegistrationForm, UpdatePasswordForm, DeleteAccountForm
+from accounts.forms import RegistrationForm, UpdatePasswordForm, DeleteAccountForm,  CalculatorForm
 from accounts.forms import LoginForm
 from config import User, db, login_manager, Log, Post, UserCommunity, MealPlan, MealLog, WorkoutPlan, UserHabits, HabitLog
 from datetime import datetime, timedelta
+
 
 accounts_bp = Blueprint('accounts', __name__, template_folder='templates')
 
@@ -106,9 +107,9 @@ def login():
 
     return render_template('accounts/login.html', form=form)
 
-@accounts_bp.route('/account', methods=['GET', 'POST'])
-def account():
-    return render_template('accounts/account.html', user=flask_login.current_user)
+# @accounts_bp.route('/account', methods=['GET', 'POST'])
+# def account():
+#     return render_template('accounts/account.html', user=flask_login.current_user)
 
 
 @accounts_bp.route('/logout')
@@ -172,3 +173,85 @@ def delete_account():
         print("form invalid!!!!!!!")
         print(form.errors)
     return render_template('accounts/edit.html', form=form, action="Delete")
+
+
+# Account Route w BMI and Calorie calculation form
+@accounts_bp.route('/account', methods=['GET', 'POST'])
+@login_required
+def account():
+    
+    form = CalculatorForm()
+
+    # initialize
+    bmi = None
+    status = None
+    calories = None
+    goal = None
+
+    if form.validate_on_submit():
+        age = form.age.data
+        height_cm = form.height.data
+        weight = form.weight.data
+        gender = form.gender.data
+        activity_level = form.activity.data
+        goal = form.goal.data
+
+        # BMI
+        height_m = height_cm / 100
+        bmi = weight / (height_m ** 2)
+        if bmi < 18.5:
+            status = "Underweight"
+        elif bmi < 24.9:
+            status = "Normal"
+        else:
+            status = "Overweight"
+
+        # BMR
+        if gender == 'male':
+            bmr = 10 * weight + 6.25 * height_cm - 5 * age + 5
+        else:
+            bmr = 10 * weight + 6.25 * height_cm - 5 * age - 161
+
+        # TDEE
+        activity_factors = {1:1.2, 2:1.375, 3:1.55, 4:1.725, 5:1.9}
+        tdee = bmr * activity_factors.get(activity_level, 1.2)
+        if goal == 'lose':
+            tdee -= 500
+        elif goal == 'gain':
+            tdee += 500
+        calories = tdee
+
+        # store in session so it sticks when user navigate away
+        session['calc'] = {
+            'age': age,
+            'height_cm': height_cm,
+            'weight': weight,
+            'gender': gender,
+            'activity': activity_level,
+            'goal': goal,
+            'bmi': bmi,
+            'status': status,
+            'calories': calories
+        }
+
+    elif session.get('calc'):
+        data = session['calc']
+        form.age.data         = data['age']
+        form.height.data      = data['height_cm']
+        form.weight.data      = data['weight']
+        form.gender.data      = data['gender']
+        form.activity.data    = data['activity']
+        form.goal.data        = data['goal']
+        bmi       = data['bmi']
+        status    = data['status']
+        calories  = data['calories']
+        goal      = data['goal']
+
+    return render_template(
+        'accounts/account.html',
+        form=form,
+        bmi=bmi,
+        status=status,
+        calories=calories,
+        goal=goal
+    )
