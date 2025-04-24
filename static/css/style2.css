@@ -47,6 +47,7 @@ h1 {
     text-align: left;
     color: var(--greenDark);
     margin-top: 0;
+    margin-left: 20px;
     margin-bottom: 10px;
 }
 
@@ -391,7 +392,6 @@ ul li {
 .communities .card {
     border: 1px solid #000;
     width: 100%;
-    max-width: 320px;
     margin: 0 auto;
     height: auto;
     padding: 10px;
