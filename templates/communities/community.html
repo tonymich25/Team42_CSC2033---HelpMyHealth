@@ -3,6 +3,7 @@
 {% block content %}
     Community ID:
     {{ community_id }}
+    {% if not in_community(community_id) %}
     <div class="community-join">
 
         <button   hx-post="{{ url_for('community.join_community') }}"
@@ -16,5 +17,9 @@
         </button>
 
     </div>
-
+    {% else %}
+    <div class="community-message-board">
+        <h2>Message Board</h2>
+    </div>
+    {% endif %}
 {% endblock %}

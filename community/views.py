@@ -2,6 +2,8 @@ import flask
 import flask_login
 from unicodedata import category
 
+from sqlalchemy.engine import TupleResult
+
 from community.forms import CommunityForm, CommunityCreatorForm, CommunityFilterForm
 from sqlalchemy import desc
 from flask_login import login_required, current_user, login_user
@@ -134,7 +136,7 @@ def community(community_id):
 
     community = Community.query.filter_by(id=community_id).first()
 
-    return render_template('communities/community.html', community_id=community_id, community=community)
+    return render_template('communities/community.html', community_id=community_id, community=community, in_community=in_community)
 
 
 
@@ -172,6 +174,11 @@ def join_community():
 
     return render_template('partials/community_join.html', community=community, community_id=community_id)
 
+def in_community(community_id):
+    userCommunity = UserCommunity.query.filter_by(userid=current_user.get_id(), communityid=community_id).first()
+    if userCommunity:
+        return True
+    return False
 
 
 #def posts():
