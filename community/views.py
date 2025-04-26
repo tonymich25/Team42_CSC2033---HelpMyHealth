@@ -2,14 +2,15 @@ import flask
 import flask_login
 from unicodedata import category
 
+from rich.markup import render
 from sqlalchemy.engine import TupleResult
 
-from community.forms import CommunityForm, CommunityCreatorForm, CommunityFilterForm
+from community.forms import CommunityForm, CommunityCreatorForm, CommunityFilterForm, PostsForm
 from sqlalchemy import desc
 from flask_login import login_required, current_user, login_user
-from flask import Blueprint, render_template, url_for, request
+from flask import Blueprint, render_template, url_for, request, redirect, flash
 
-from config import Community, db, UserCommunity, User
+from config import Community, db, UserCommunity, User, Post
 from security.views import log_security_event
 
 community_bp = Blueprint('community', __name__, template_folder='templates')
@@ -134,9 +135,14 @@ def filter_communities():
 @community_bp.route('/community/<int:community_id>', methods=['POST', 'GET'])
 def community(community_id):
 
+    # Retrieving the community from the database
     community = Community.query.filter_by(id=community_id).first()
 
-    return render_template('communities/community.html', community_id=community_id, community=community, in_community=in_community)
+    # Retrieving all posts from the database
+    posts = Post.query.filter_by(communityid=community_id).all()
+
+    # Rendering the community template and passing the required variables
+    return render_template('communities/community.html', community_id=community_id, community=community, in_community=in_community, user=current_user, posts=posts)
 
 
 
@@ -175,7 +181,9 @@ def join_community():
     return render_template('partials/community_join.html', community=community, community_id=community_id)
 
 def in_community(community_id):
+    # Retrieving the required record from the linking table
     userCommunity = UserCommunity.query.filter_by(userid=current_user.get_id(), communityid=community_id).first()
+    # Returning true if the user is in the community and false if not
     if userCommunity:
         return True
     return False
@@ -183,8 +191,47 @@ def in_community(community_id):
 
 #def posts():
 
+@community_bp.route('/create-post/<int:community_id>', methods=['POST', 'GET'])
+def create_post(community_id):
+    # Creating the posts form and validating it
+    post_form = PostsForm()
+    if post_form.validate_on_submit():
+        # Creating the new post with the given details and adding it to the database
+        new_post = Post(userid=current_user.id,
+                        communityid=community_id,
+                        title=post_form.title.data,
+                        body=post_form.body.data)
+        db.session.add(new_post)
+        db.session.commit()
+        return redirect(url_for('community.community', community_id=community_id))
+    # Rendering the posts html with state 1 to show a post is being added
+    return render_template('communities/posts.html', post_form=post_form, state = 1)
+
+
+@community_bp.route('/update-post/<int:post_id>', methods=['POST', 'GET'])
+def update_post(post_id):
+    # Retrieving the post to be updated
+    post = Post.query.filter_by(userid=current_user.get_id(), id=post_id).first()
+    # Creating the posts form and validating it
+    post_form = PostsForm()
+    if post_form.validate_on_submit():
+        post.title = post_form.title.data
+        post.body = post_form.body.data
+        db.session.commit()
+        # Redirecting back to the community page to show the updated post
+        return redirect(url_for('community.community', community_id=post.communityid))
+    # Rendering the posts html with state 2 to show a post is being updated
+    return render_template('communities/posts.html', post_form=post_form, state=2)
+
+@community_bp.route('/delete-post/<int:post_id>', methods=['POST', 'GET'])
+def delete_post(post_id):
+    # Storing the post's communityid and then deleting the post
+    community_id = Post.query.filter_by(userid=current_user.get_id(), id=post_id).first().communityid
+    Post.query.filter_by(userid=current_user.get_id(), id=post_id).delete()
+    db.session.commit()
+    # Redirecting to the community page so that it can be updated
+    return redirect(url_for('community.community', community_id=community_id))
 
 #def update():
-
 
 #def delete():

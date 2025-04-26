@@ -20,6 +20,19 @@
     {% else %}
     <div class="community-message-board">
         <h2>Message Board</h2>
+        <a class="create" href="{{ url_for('community.create_post', community_id=community_id) }}">Create a Post</a>
+        <div class="messages">
+            {% for post in posts %}
+            <div class="card">
+                <h2><b>User: {{ user.firstname }} {{ user.surname }}</b></h2>
+                <h2>Title: {{ post.title }}</h2>
+                <h2>Body: {{ post.body }}</h2>
+                <h2>Created: {{ post.created }}</h2>
+                <a class="update" href="{{ url_for('community.update_post', post_id=post.id) }}">Update Post</a>
+                <a class="delete" href="{{ url_for('community.delete_post', post_id=post.id) }}">Delete This Post</a>
+            </div>
+            {% endfor %}
+        </div>
     </div>
     {% endif %}
 {% endblock %}

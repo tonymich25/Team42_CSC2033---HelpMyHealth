@@ -1,0 +1,25 @@
+{% extends "base2.html" %}
+
+{% block content %}
+    <div class="edit-post">
+        {% if state == 1 %}
+            <h3>Create a Message</h3>
+        {% else %}
+            <h3>Edit a Message</h3>
+        {% endif %}
+        <form method="POST">
+                        {{ post_form.csrf_token() }}
+                        <div class="form-group">
+                            {{ post_form.title.label}}<span class="text-danger">*</span>
+                            {{ post_form.title(class="form-control") }}
+                        </div>
+                        <div class="form-group">
+                            {{ post_form.body.label}}<span class="text-danger">*</span>
+                            {{ post_form.body(class="form-control", rows='10') }}
+                        </div>
+                        <div>
+                            {{ post_form.submit(class="btn btn-success") }}
+                        </div>
+                </form>
+    </div>
+{% endblock %}
