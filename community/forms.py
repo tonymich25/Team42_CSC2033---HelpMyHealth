@@ -1,3 +1,4 @@
+from flask import Flask
 from flask_wtf import FlaskForm
 from wtforms import StringField, TextAreaField, SubmitField, SelectField
 from wtforms.validators import DataRequired
@@ -48,3 +49,10 @@ class CommunityFilterForm(FlaskForm):
         ("intermediate", "Intermediate"),
         ("advanced", "Advanced")
     ])
+
+# Creating a form for the community posts
+class PostsForm(FlaskForm):
+    # Declaring the required fields for the form
+    title = StringField(validators=[DataRequired()])
+    body = TextAreaField(validators=[DataRequired()])
+    submit = SubmitField()
