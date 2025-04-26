@@ -16,6 +16,7 @@
      <div class="col-lg-9 px-0">
        <div class="habit-wrapper">
         <h4 style="color: #1A7352;" class="mb-4">Weekly Habits</h4>
+            <p style="color: #1A7352">Your XP: <span id="xp-count">{{ xp }}</span></p>
         <div id="habit-list-container" class="habit-list habit-frame-container">
           {% for habit in habits %}
            <div class="habit-card">
@@ -29,7 +30,7 @@
                 <button
                   hx-post="{{ url_for('home.log_habit') }}"
                   hx-vals='{"habitid":"{{ habit.habit.id }}","date":"{{ d.strftime("%Y-%m-%d") }}"}'
-                  hx-swap="outerHTML"
+                  hx-swap="none"
                   class="date-btn{% if habit.is_completed_for_day(current_user.get_id(), d) %} active{% endif %}">
                   {{ d.strftime('%a') }} {{ d.strftime('%-d/%-m') }}
                 </button>
@@ -60,4 +61,33 @@
      </div>
    </div>
  </div>
+
+    <script>
+    // listens for a button to be toggled
+  document.body.addEventListener('htmx:afterOnLoad', function (event) {
+    try {
+        //turns the data passed in into an object that can be handled by javascript
+      const data = JSON.parse(event.detail.xhr.responseText);
+
+      // Update the XP count
+      if (data.xp !== undefined) {
+        document.querySelector('#xp-count').textContent = data.xp;
+      }
+
+      // Update the button color based on completion status
+      if (data.completed !== undefined) {
+        const button = event.target.closest('button');  // Find the clicked button
+          // uses the completed variable from home\views.py in order to determine the colour the button should be
+        if (data.completed) {
+          button.classList.add('active');
+        } else {
+          button.classList.remove('active');
+        }
+      }
+
+    } catch (e) {
+    }
+  });
+</script>
+
 {% endblock %}

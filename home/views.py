@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta
 
-from flask import Blueprint, render_template, flash, redirect, url_for, session, request
+from flask import Blueprint, render_template, flash, redirect, url_for, session, request, jsonify
 from flask_login import login_user, logout_user, login_required, current_user, login_manager
 from flask import Blueprint, render_template
 from flask_login import login_required, login_user, logout_user, current_user
@@ -16,304 +16,290 @@ home_bp = Blueprint('home', __name__, template_folder='home')
 @home_bp.route('/home', methods=['GET', 'POST'])
 # @login_required
 def home():
-   # Load forms
-   form_create=HabitCreatorForm()
-   form_edit=HabitEditorForm()
+    # Load forms
+    form_create = HabitCreatorForm()
+    form_edit = HabitEditorForm()
 
-   test_user = User.query.filter_by(firstname='Test').first()
-   # Create fake user
-   if not test_user:
-       test_user = User(
-           email='testuser@example.com',
-           firstname='Test',
-           lastname='User',
-           password='password123',
-           phone='9951234567'
-       )
-       db.session.add(test_user)
-       db.session.commit()
-       test_user.generate_log()
+    test_user = User.query.filter_by(firstname='Test').first()
+    # Create fake user
+    if not test_user:
+        test_user = User(
+            email='testuser@example.com',
+            firstname='Test',
+            lastname='User',
+            password='password123',
+            phone='9951234567'
+        )
+        db.session.add(test_user)
+        db.session.commit()
+        test_user.generate_log()
 
-   # Login fake user
-   login_user(test_user)
+    # Login fake user
+    login_user(test_user)
 
-   print(f"User ID: {current_user.get_id()}")
+    print(f"User ID: {current_user.get_id()}")
 
-   # Get all user habits and render them
-   all_habits = UserHabits.query.order_by(asc('id')).filter_by(userid=current_user.get_id()).all()
-   # This is to pass all the users habits to the edit list for them to be able to be edited
-   form_edit.habits.choices = [(habits.habit.id, habits.habit.name) for habits in all_habits]
+    # Get all user habits and render them
+    all_habits = UserHabits.query.order_by(asc('id')).filter_by(userid=current_user.get_id()).all()
+    # This is to pass all the users habits to the edit list for them to be able to be edited
+    form_edit.habits.choices = [(habits.habit.id, habits.habit.name) for habits in all_habits]
 
-   print(f"All Habits: {len(all_habits)}")
+    print(f"All Habits: {len(all_habits)}")
 
-   habits_num = len(all_habits)
+    habits_num = len(all_habits)
 
-   # Gets today's date
-   today = datetime.today().date()
-   # Calculates the monday of "today's" week
-   monday = today - timedelta(days=today.weekday())
-   # Calculate the dates of the current week to then be printed on the log buttons
-   week_dates = [monday + timedelta(days=i) for i in range(7)]
+    # Gets today's date
+    today = datetime.today().date()
+    # Calculates the monday of "today's" week
+    monday = today - timedelta(days=today.weekday())
+    # Calculate the dates of the current week to then be printed on the log buttons
+    week_dates = [monday + timedelta(days=i) for i in range(7)]
+
+    return render_template('home/home.html', form_create=form_create, form_edit=form_edit, habits=all_habits,
+                           habits_num=habits_num, week_dates=week_dates, streak=current_user.current_streak, xp=current_user.xp)
 
 
-   return render_template('home/home.html', form_create=form_create, form_edit=form_edit, habits=all_habits, habits_num=habits_num, week_dates=week_dates, streak=current_user.current_streak)
-
-
-@home_bp.route('/create_habit', methods=['POST','GET'], strict_slashes=False)
-@home_bp.route('/create_habit/', methods=['POST','GET'])
+@home_bp.route('/create_habit', methods=['POST', 'GET'], strict_slashes=False)
+@home_bp.route('/create_habit/', methods=['POST', 'GET'])
 @home_bp.route('/create_habit', methods=['POST', 'GET'])
 # @login_required
 def create_habit():
-   form_create = HabitCreatorForm()
-   form_edit = HabitEditorForm()
+    form_create = HabitCreatorForm()
+    form_edit = HabitEditorForm()
 
+    # Compute current week dates
+    today = datetime.today().date()
+    monday = today - timedelta(days=today.weekday())
+    week_dates = [monday + timedelta(days=i) for i in range(7)]
 
-   # Compute current week dates
-   today = datetime.today().date()
-   monday = today - timedelta(days=today.weekday())
-   week_dates = [monday + timedelta(days=i) for i in range(7)]
+    # Fetch current user habits for display & edit dropdown
+    all_habits = (
+        UserHabits.query
+        .order_by(asc('id'))
+        .filter_by(userid=current_user.get_id())
+        .all()
+    )
+    habits_num = len(all_habits)
 
+    if form_create.validate_on_submit():
+        # See if a Habit with this name already exists
+        habit = Habit.query.filter_by(name=form_create.name.data).first()
 
-   # Fetch current user habits for display & edit dropdown
-   all_habits = (
-       UserHabits.query
-       .order_by(asc('id'))
-       .filter_by(userid=current_user.get_id())
-       .all()
-   )
-   habits_num = len(all_habits)
+        if habit:
+            # Link existing habit if not already linked
+            link = UserHabits.query.filter_by(
+                habitid=habit.id,
+                userid=current_user.get_id()
+            ).first()
+            if not link:
+                db.session.add(UserHabits(userid=current_user.get_id(), habitid=habit.id))
+                db.session.commit()
+        else:
+            # Assign next color from the palette
+            next_color = PALETTE[habits_num % len(PALETTE)]
 
-   if form_create.validate_on_submit():
-       # See if a Habit with this name already exists
-       habit = Habit.query.filter_by(name=form_create.name.data).first()
+            # Create the new Habit
+            habit = Habit(
+                name=form_create.name.data,
+                color=next_color,
+                image_filename=form_create.image_filename.data
+            )
+            db.session.add(habit)
+            db.session.commit()
 
-       if habit:
-           # Link existing habit if not already linked
-           link = UserHabits.query.filter_by(
-               habitid=habit.id,
-               userid=current_user.get_id()
-           ).first()
-           if not link:
-               db.session.add(UserHabits(userid=current_user.get_id(), habitid=habit.id))
-               db.session.commit()
-       else:
-           # Assign next color from the palette
-           next_color = PALETTE[habits_num % len(PALETTE)]
+            # Link it to the user
+            db.session.add(UserHabits(userid=current_user.get_id(), habitid=habit.id))
+            db.session.commit()
 
+        # Re-fetch updated list
+        all_habits = (
+            UserHabits.query
+            .order_by(asc('id'))
+            .filter_by(userid=current_user.get_id())
+            .all()
+        )
+        habits_num = len(all_habits)
 
-           # Create the new Habit
-           habit = Habit(
-               name=form_create.name.data,
-               color=next_color,
-               image_filename=form_create.image_filename.data
-           )
-           db.session.add(habit)
-           db.session.commit()
+        return render_template(
+            'partials/habit_list.html',
+            form_create=form_create,
+            form_edit=form_edit,
+            habits=all_habits,
+            habits_num=habits_num,
+            week_dates=week_dates,
+            xp=current_user.xp
+        )
 
-
-           # Link it to the user
-           db.session.add(UserHabits(userid=current_user.get_id(), habitid=habit.id))
-           db.session.commit()
-
-
-       # Re-fetch updated list
-       all_habits = (
-           UserHabits.query
-           .order_by(asc('id'))
-           .filter_by(userid=current_user.get_id())
-           .all()
-       )
-       habits_num = len(all_habits)
-
-
-       return render_template(
-           'partials/habit_list.html',
-           form_create=form_create,
-           form_edit=form_edit,
-           habits=all_habits,
-           habits_num=habits_num,
-           week_dates=week_dates
-       )
-
-
-   # On initial GET or validation failure, just render the list
-   return render_template(
-       'partials/habit_list.html',
-       form_create=form_create,
-       form_edit=form_edit,
-       habits=all_habits,
-       habits_num=habits_num,
-       week_dates=week_dates
-   )
+    # On initial GET or validation failure, just render the list
+    return render_template(
+        'partials/habit_list.html',
+        form_create=form_create,
+        form_edit=form_edit,
+        habits=all_habits,
+        habits_num=habits_num,
+        week_dates=week_dates,
+        xp=current_user.xp
+    )
 
 
 @home_bp.route('/edit_habit', methods=['POST', 'GET'])
 # @login_required
 def edit_habit():
+    form_create = HabitCreatorForm()
+    form_edit = HabitEditorForm()
+
+    if not form_edit.validate_on_submit():
+        return ("", 400)
+
+    habit_id = int(form_edit.habits.data)
+    habit = Habit.query.get_or_404(habit_id)
+
+    habit.name = form_edit.name.data
+    habit.image_filename = form_edit.image_filename.data
+
+    HabitLog.query \
+        .filter_by(habitid=habit.id, userid=current_user.id) \
+        .delete()
+
+    db.session.commit()
+
+    # re‑build everything needed by HTMX partial
+    # Gets today's date
+    today = datetime.today().date()
+    # Calculates the monday of "today's" week
+    monday = today - timedelta(days=today.weekday())
+    # Calculate the dates of the current week to then be printed on the log buttons
+    week_dates = [monday + timedelta(days=i) for i in range(7)]
+
+    user_habits = (
+        UserHabits.query
+        .filter_by(userid=current_user.id)
+        .order_by(asc('id'))
+        .all()
+    )
+    habits_num = len(user_habits)
+
+    return render_template(
+        'partials/habit_list.html',
+        form_create=form_create,
+        form_edit=form_edit,
+        habits=user_habits,
+        habits_num=habits_num,
+        week_dates=week_dates,
+        xp = current_user.xp
+    )
+    # form_edit.habits.choices = [(habits.habit.id, habits.habit.name) for habits in user_habits]
+
+    # habits_num = len(user_habits)
+
+    # if form_edit.validate_on_submit():
+    #     habit = Habit.query.filter_by(name=form_edit.name.data,color=form_edit.color.data,image_filename=form_edit.image_filename.data).first()
+
+    #     if habit :
+
+    #         return render_template('partials/habit_list.html', form_create=form_create, form_edit=form_edit, habits=user_habits, habits_num=habits_num, week_dates=week_dates)
+
+    #     habit_to_update = Habit.query.get(form_edit.habits.data)
+    #     habit_to_update.name = form_edit.name.data
+    #     # habit_to_update.color = form_edit.color.data
+    #     habit_to_update.image_filename = form_edit.image_filename.data
+
+    #     HabitLog.query.filter_by(habitid=habit_to_update.id, userid=current_user.get_id()).delete()
+
+    #     #print({habit_to_update.name, habit_to_update.image_filename})
+    #     db.session.commit()
+
+    #     user_habits = UserHabits.query.order_by(asc('id')).filter_by(userid=current_user.get_id()).all()
+    #     form_edit.habits.choices = [(habits.habit.id, habits.habit.name) for habits in user_habits]
+
+    #     habits_num = len(user_habits)
+    #     return render_template('partials/habit_list.html', form_create=form_create, form_edit=form_edit, habits=user_habits, habits_num=habits_num, week_dates=week_dates)
+
+    # return render_template('partials/habit_list.html', form_create=form_create, form_edit=form_edit, habit=user_habits, habits_num=habits_num, week_dates=week_dates)
 
 
-   form_create = HabitCreatorForm()
-   form_edit = HabitEditorForm()
-
-
-   if not form_edit.validate_on_submit():
-       return ("", 400)
-
-
-   habit_id = int(form_edit.habits.data)
-   habit = Habit.query.get_or_404(habit_id)
-
-
-   habit.name = form_edit.name.data
-   habit.image_filename = form_edit.image_filename.data
-
-
-   HabitLog.query \
-       .filter_by(habitid=habit.id, userid=current_user.id) \
-       .delete()
-
-
-   db.session.commit()
-
-
-   # re‑build everything needed by HTMX partial
-   # Gets today's date
-   today = datetime.today().date()
-   # Calculates the monday of "today's" week
-   monday = today - timedelta(days=today.weekday())
-   # Calculate the dates of the current week to then be printed on the log buttons
-   week_dates = [monday + timedelta(days=i) for i in range(7)]
-
-
-   user_habits = (
-       UserHabits.query
-                 .filter_by(userid=current_user.id)
-                 .order_by(asc('id'))
-                 .all()
-   )
-   habits_num = len(user_habits)
-
-
-   return render_template(
-       'partials/habit_list.html',
-       form_create=form_create,
-       form_edit=form_edit,
-       habits=user_habits,
-       habits_num=habits_num,
-       week_dates=week_dates
-   )   
-   # form_edit.habits.choices = [(habits.habit.id, habits.habit.name) for habits in user_habits]
-
-
-   # habits_num = len(user_habits)
-
-
-   # if form_edit.validate_on_submit():
-   #     habit = Habit.query.filter_by(name=form_edit.name.data,color=form_edit.color.data,image_filename=form_edit.image_filename.data).first()
-
-   #     if habit :
-
-   #         return render_template('partials/habit_list.html', form_create=form_create, form_edit=form_edit, habits=user_habits, habits_num=habits_num, week_dates=week_dates)
-
-   #     habit_to_update = Habit.query.get(form_edit.habits.data)
-   #     habit_to_update.name = form_edit.name.data
-   #     # habit_to_update.color = form_edit.color.data
-   #     habit_to_update.image_filename = form_edit.image_filename.data
-
-
-   #     HabitLog.query.filter_by(habitid=habit_to_update.id, userid=current_user.get_id()).delete()
-
-   #     #print({habit_to_update.name, habit_to_update.image_filename})
-   #     db.session.commit()
-
-   #     user_habits = UserHabits.query.order_by(asc('id')).filter_by(userid=current_user.get_id()).all()
-   #     form_edit.habits.choices = [(habits.habit.id, habits.habit.name) for habits in user_habits]
-
-   #     habits_num = len(user_habits)
-   #     return render_template('partials/habit_list.html', form_create=form_create, form_edit=form_edit, habits=user_habits, habits_num=habits_num, week_dates=week_dates)
-
-   # return render_template('partials/habit_list.html', form_create=form_create, form_edit=form_edit, habit=user_habits, habits_num=habits_num, week_dates=week_dates)
-
-
-@home_bp.route('/delete_habit', methods=['POST','GET'], strict_slashes=False)
-@home_bp.route('/delete_habit/', methods=['POST','GET'])
+@home_bp.route('/delete_habit', methods=['POST', 'GET'], strict_slashes=False)
+@home_bp.route('/delete_habit/', methods=['POST', 'GET'])
 @home_bp.route('/delete_habit', methods=['POST'])
 # @login_required
 def delete_habit():
+    habitid = request.form.get('habitid')
 
+    UserHabits.query.filter_by(habitid=habitid, userid=current_user.get_id()).delete()
 
-   habitid = request.form.get('habitid')
+    # Gets today's date
+    today = datetime.today().date()
+    # Calculates the monday of "today's" week
+    monday = today - timedelta(days=today.weekday())
+    # Calculate the dates of the current week to then be printed on the log buttons
+    week_dates = [monday + timedelta(days=i) for i in range(7)]
 
+    # Remove all logs for deleted Habit of the user
+    HabitLog.query.filter_by(habitid=habitid, userid=current_user.get_id()).delete()
 
-   UserHabits.query.filter_by(habitid=habitid, userid=current_user.get_id()).delete()
+    # Delete habit only if is assigned to one user
+    # Maybe don't do this because some basic shouldn't be deleted
+    other_users = UserHabits.query.filter_by(habitid=habitid).count()
+    if other_users == 0:
+        Habit.query.filter_by(id=habitid).delete()
 
-   # Gets today's date
-   today = datetime.today().date()
-   # Calculates the monday of "today's" week
-   monday = today - timedelta(days=today.weekday())
-   # Calculate the dates of the current week to then be printed on the log buttons
-   week_dates = [monday + timedelta(days=i) for i in range(7)]
+    db.session.commit()
 
-   # Remove all logs for deleted Habit of the user
-   HabitLog.query.filter_by(habitid=habitid, userid=current_user.get_id()).delete()
+    form_create = HabitCreatorForm()
+    form_edit = HabitEditorForm()
 
-   # Delete habit only if is assigned to one user
-   # Maybe don't do this because some basic shouldn't be deleted
-   other_users = UserHabits.query.filter_by(habitid=habitid).count()
-   if other_users == 0:
-       Habit.query.filter_by(id=habitid).delete()
+    user_habits = UserHabits.query.order_by(asc('id')).filter_by(userid=current_user.get_id()).all()
+    habits_num = len(user_habits)
 
+    form_edit.habits.choices = [(h.habit.id, h.habit.name) for h in user_habits]
 
-   db.session.commit()
-
-   form_create = HabitCreatorForm()
-   form_edit = HabitEditorForm()
-
-   user_habits = UserHabits.query.order_by(asc('id')).filter_by(userid=current_user.get_id()).all()
-   habits_num = len(user_habits)
-
-   form_edit.habits.choices = [(h.habit.id, h.habit.name) for h in user_habits]
-
-   return render_template('partials/habit_list.html',form_create=form_create, form_edit=form_edit, habits=user_habits, habits_num=habits_num, week_dates=week_dates)
+    return render_template('partials/habit_list.html', form_create=form_create, form_edit=form_edit, habits=user_habits,
+                           habits_num=habits_num, week_dates=week_dates, xp=current_user.xp)
 
 
 @home_bp.route('/log_habit', methods=['POST'])
 # @login_required
 def log_habit():
-   print("DWKAONOIDWA")
+    habitid = request.form.get('habitid')
 
-   habitid = request.form.get('habitid')
+    # String value of date
+    date = request.form.get('date')
+    # Turn string into datetime object
+    log_date = datetime.strptime(date, '%Y-%m-%d').date()
 
-   # String value of date
-   date = request.form.get('date')
-   # Turn string into datetime object
-   log_date = datetime.strptime(date, '%Y-%m-%d').date()
+    # Error message here
+    if habitid == None:
+        print("Habit Log Failed")
+        completed = None
+        return render_template('partials/habit_logger.html', habitid=habitid, date=log_date, completed=completed,
+                               xp=current_user.xp)
+
+    # Check if a log already exists for this habit and date
+    existing_log = HabitLog.query.filter_by(habitid=habitid, userid=current_user.get_id(), date=log_date).first()
+
+    if existing_log:
+        if existing_log.completed:
+            if current_user.xp != 0:
+                current_user.xp = current_user.xp - 10
+            existing_log.completed = False
+            completed = False
+
+        else:
+            current_user.xp = current_user.xp + 10
+            existing_log.completed = True
+            completed = True
+
+        db.session.commit()
+
+        return jsonify({'success': True, 'xp': current_user.xp, 'completed': completed})
+
+    else:
+        # Create a new log if it doesn't exist
+        new_log = HabitLog(habitid=habitid, userid=current_user.get_id(), date=log_date, completed=True)
+        completed = True
+        db.session.add(new_log)
+        db.session.commit()
 
 
-   # Error message here
-   if habitid == None:
-       print("Habit Log Failed")
-       completed=None
-       return  render_template('partials/habit_logger.html', habitid=habitid, date=log_date, completed=completed)
-
-   # Check if a log already exists for this habit and date
-   existing_log = HabitLog.query.filter_by(habitid=habitid, userid=current_user.get_id(), date=log_date).first()
-
-   if existing_log:
-       if existing_log.completed:
-           existing_log.completed = False
-           completed = False
-
-       else:
-           existing_log.completed = True
-           completed = True
-
-   else:
-       # Create a new log if it doesn't exist
-       new_log = HabitLog(habitid=habitid, userid=current_user.get_id(), date=log_date, completed=True)
-       completed = True
-       db.session.add(new_log)
-
-   db.session.commit()
-
-   return render_template('partials/habit_logger.html', habitid=habitid, date=log_date, completed=completed)
+    return render_template('partials/habit_logger.html', habitid=habitid, date=log_date, completed=completed,
+                           xp=current_user.xp)
