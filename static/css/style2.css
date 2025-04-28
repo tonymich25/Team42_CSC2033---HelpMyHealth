@@ -475,6 +475,90 @@ ul li {
 }
 
 
+/* Individual community page */
+
+.community .container {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 40px;
+    max-width: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 20px;
+    overflow-x: hidden;
+    box-sizing: border-box;
+}
+
+.community .community-header {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.community .community-label {
+    background-color: var(--greenHighlight);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 0.9rem;
+    margin: 0;
+}
+
+.community .community-banner {
+    background-color: var(--greenSecondary);
+    color: white;
+    padding: 20px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+}
+
+.community .community-message-board {
+    background-color: var(--greenPrimary);
+    color: white;
+    padding: 20px;
+    border-radius: 15px;
+}
+
+.community .community-message-board .create {
+    display: inline-block;
+    background-color: var(--greenHighlight);
+    color: white;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.community .messages .card {
+    background-color: white;
+    color: var(--dark);
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+}
+
+@media (max-width: 768px) {
+    body {
+        overflow-x: auto;
+    }
+
+    .main {
+        width: 100%;
+    }
+
+    .community .container {
+        flex-direction: column;
+        align-items: flex-start;
+        width: auto;
+        overflow-x: auto;
+    }
+}
+
+
 /* Information page */
 
 .information .container {
@@ -691,20 +775,22 @@ ul li {
 /* --------- Account page ---------- */
 
 /* ACCOUNT INFO CARDS */
-.account-info {
+.account .account-info {
   margin: 20px;
   padding: 30px;
   background: #f4f4f9;
   border-radius: 15px;
   box-shadow: 0 4px 12px rgba(0,0,0,0.1);
 }
-.user-details {
+
+.account .user-details {
   display: flex;
   justify-content: space-between;
   margin-bottom: 20px;
   font-size: 1.2rem;
 }
-.user-details div {
+
+.account .user-details div {
   flex: 1;
   margin: 0 10px;
   padding: 10px;
@@ -712,48 +798,54 @@ ul li {
   border-radius: 8px;
   text-align: center;
 }
-.user-details p {
+
+.account .user-details p {
   color: #333;
   font-size: 1.1rem;
 }
 
 /*TWO‑COLUMN LAYOUT*/
-.calculator-page {
+.account .calculator-page {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 30px;
   margin: 20px;
 }
+
 @media (max-width: 768px) {
-  .calculator-page {
+  .account .calculator-page {
     grid-template-columns: 1fr;
   }
 }
 
 /*CALCULATOR PANEL*/
-.calc-panel {
+
+.account .calc-panel {
   background: var(--greenPrimary);
   padding: 30px;
   border-radius: 12px;
   color: #fff;
 }
-.calc-panel .section-title {
+
+.account .calc-panel .section-title {
   color: #fff;
 }
-.section-title {
+
+.account .section-title {
   font-size: 1.5rem;
   font-weight: bold;
   margin-top: 30px;
 }
 
 /*PILLS FOR INPUTS & SELECTS*/
-.calculator-form {
+.account .calculator-form {
   display: grid;
   grid-template-columns: repeat(2,1fr);
   gap: 20px;
   margin-top: 20px;
 }
-.pill-input,
+
+.account .pill-input,
 .pill-select {
   width: 100%;
   padding: 0.75rem 1.5rem;
@@ -765,24 +857,29 @@ ul li {
   transition: border-color 0.2s, box-shadow 0.2s;
   -moz-appearance: textfield;           
 }
-.pill-input::-webkit-outer-spin-button,
+
+.account .pill-input::-webkit-outer-spin-button,
 .pill-input::-webkit-inner-spin-button {
   -webkit-appearance: none;             
   margin: 0;
 }
-.pill-input::placeholder {
+
+.account .pill-input::placeholder {
   color: #A5A5A5;
   opacity: 1;
 }
-.pill-input:focus,
+
+.account .pill-input:focus,
 .pill-select:focus {
   border-color: var(--greenPrimary);
   box-shadow: 0 0 0 3px rgba(63,166,78,0.2);
 }
-.unit-input {
+
+.account .unit-input {
   position: relative;
 }
-.unit-input .unit {
+
+.account .unit-input .unit {
   position: absolute;
   top: 50%;
   right: 1.5rem;
@@ -792,7 +889,7 @@ ul li {
   font-size: 1.1rem;
 }
 
-.unit-input {
+.account .unit-input {
   display: flex;
   align-items: center;
   background: #fff;
@@ -801,8 +898,8 @@ ul li {
   overflow: hidden;
 }
 
-.unit-input .height-input,
-.unit-input .weight-input {
+.account .unit-input .height-input,
+.account .unit-input .weight-input {
   flex: 1;
   padding: 0.75rem 1.5rem;
   border: none;
@@ -810,12 +907,13 @@ ul li {
   font-size: 1.1rem;
   outline: none;
 }
-.unit-input .height-input:focus,
+
+.account .unit-input .height-input:focus,
 .unit-input .weight-input:focus {
   outline: none;
 }
 
-.unit-input .unit {
+.account .unit-input .unit {
   padding: 0.75rem 1.5rem;
   color: #333;
   font-size: 1.1rem;
@@ -824,7 +922,7 @@ ul li {
 
 
 /*CALCULATE BUTTON*/
-.calculate-btn {
+.account .calculate-btn {
   grid-column: span 2;
   background: #ADDD22;
   color: #fff;
@@ -835,28 +933,32 @@ ul li {
   cursor: pointer;
   transition: background 0.3s;
 }
-.calculate-btn:hover {
+
+.account .calculate-btn:hover {
   background: #94c11d;
 }
 
 /*RESULTS PANEL*/
-.results-panel {
+.account .results-panel {
   display: flex;
   flex-direction: column;
   gap: 20px;
 }
-.cards-row {
+
+.account .cards-row {
   display: flex;
   gap: 20px;
 }
-.card {
+
+.account .card {
   background: #fff;
   border-radius: 8px;
   padding: 20px;
   flex: 1;
   text-align: center;
 }
-.full-card {
+
+.account .full-card {
   background: var(--dark);
   color: #fff;
   border-radius: 8px;
@@ -864,26 +966,30 @@ ul li {
   text-align: center;
   font-size: 1.5rem;
 }
-.bmi-card {
+
+.account .bmi-card {
   border: 2px solid #0E6EF3;
 }
-.range-card {
+
+.account .range-card {
   background: var(--greenSecondary);
   color: #fff;
 }
-.tip-card {
+
+.account .tip-card {
   background: var(--greenDark);
   color: #fff;
 }
 
 /*“UPDATE / DELETE” BUTTONS*/
-.account-settings {
+.account .account-settings {
   margin-top: 30px;
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
-.account-settings .navbar-item {
+
+.account .account-settings .navbar-item {
   background: #ccc;
   color: #333;
   text-decoration: none;
@@ -894,7 +1000,8 @@ ul li {
   font-weight: bold;
   transition: background 0.2s;
 }
-.account-settings .navbar-item:hover {
+
+.account .account-settings .navbar-item:hover {
   background: #bbb;
 }
 
