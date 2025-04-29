@@ -144,7 +144,7 @@ def update_password():
         else:
             flash("Password incorrect.")
             return redirect(url_for('accounts.update_password'))
-    return render_template('accounts/edit.html', form=form, action="Update")
+    return render_template('accounts/posts.html', form=form, action="Update")
 
 @login_required
 @accounts_bp.route('/delete_account', methods=['GET', 'POST'])
@@ -169,10 +169,7 @@ def delete_account():
         else:
             flash("Password incorrect.")
             return redirect(url_for('accounts.delete_account'))
-    else:
-        print("form invalid!!!!!!!")
-        print(form.errors)
-    return render_template('accounts/edit.html', form=form, action="Delete")
+    return render_template('accounts/posts.html', form=form, action="Delete")
 
 
 # Account Route w BMI and Calorie calculation form
