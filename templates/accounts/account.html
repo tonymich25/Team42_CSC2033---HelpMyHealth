@@ -134,4 +134,7 @@
     <a class="navbar-item complete" href="{{ url_for('accounts.update_password') }}">Update Password</a>
     <a class="navbar-item complete" href="{{ url_for('accounts.delete_account') }}">Delete Account</a>
   </div>
+<!-- weight graph -->
+        <h1>Weight Progress</h1>
+    <img src="data:image/png;base64,{{ img_b64 }}" alt="Progress Graph" style="width: 50%; height: auto;">
 {% endblock %}
