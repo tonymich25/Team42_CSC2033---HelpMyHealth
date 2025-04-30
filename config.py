@@ -247,7 +247,13 @@ class UserCommunity(db.Model):
     community = db.relationship('Community', back_populates='user_communities')
 
 
+class UserProgress(db.Model):
+    __tablename__ = "UserProgress"
 
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    date = db.Column(db.Date, default=datetime.utcnow().date(), nullable=False)
+    weight = db.Column(db.Float)
 
 class Workout(db.Model):
     __tablename__ = 'workouts'

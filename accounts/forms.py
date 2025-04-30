@@ -67,4 +67,8 @@ class CalculatorForm(FlaskForm):
     gender = SelectField('Gender', choices=[('male', 'Male'), ('female', 'Female')], validators=[DataRequired()])
     activity = SelectField('Activity Level', choices=[(1, 'Sedentary'), (2, 'Light'), (3, 'Moderate'), (4, 'Active'), (5, 'Very Active')], coerce=int, validators=[DataRequired()])
     goal = SelectField('Goal', choices=[('lose', 'Lose Weight'), ('maintain', 'Maintain Weight'), ('gain', 'Gain Weight')], validators=[DataRequired()])
-    
+
+class UserProgressForm(FlaskForm):
+    weight = IntegerField('Weight (kg)', validators=[])
+    workouts = StringField('Workouts', validators=[])
+    submit = SubmitField('Log Entry')
