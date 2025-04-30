@@ -20,23 +20,6 @@ def home():
     form_create = HabitCreatorForm()
     form_edit = HabitEditorForm()
 
-    test_user = User.query.filter_by(firstname='Test').first()
-    # Create fake user
-    if not test_user:
-        test_user = User(
-            email='testuser@example.com',
-            firstname='Test',
-            lastname='User',
-            password='password123',
-            phone='9951234567'
-        )
-        db.session.add(test_user)
-        db.session.commit()
-        test_user.generate_log()
-
-    # Login fake user
-    login_user(test_user)
-
     print(f"User ID: {current_user.get_id()}")
 
     # Get all user habits and render them

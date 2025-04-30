@@ -6,17 +6,19 @@ from flask import Blueprint, render_template, flash, redirect, url_for, session,
 from flask_login import login_user, logout_user, login_required, current_user
 from sqlalchemy import Delete
 
+from argon2 import PasswordHasher
 from security.views import log_security_event
 from templates import accounts
 from accounts.forms import RegistrationForm, UpdatePasswordForm, DeleteAccountForm, CalculatorForm
 from accounts.forms import LoginForm
-from config import User, db, login_manager, Log, Post, UserProgress, UserCommunity, MealPlan, MealLog, WorkoutPlan, \
-    UserHabits, \
-    HabitLog
+from config import User, db, login_manager, Log, Post, UserProgress, UserCommunity, MealPlan, MealLog, WorkoutPlan, UserHabits, \
+    HabitLog, WaterLog, SecurityLog
 from datetime import datetime, timedelta
 
 accounts_bp = Blueprint('accounts', __name__, template_folder='templates')
 
+# Declaring the password hasher
+passwordHasher = PasswordHasher()
 
 @accounts_bp.route('/register', methods=['GET', 'POST'])
 def registration():
@@ -28,13 +30,13 @@ def registration():
             return redirect(url_for('accounts.registration'))
 
         password = form.password.data
-
+        password_hash = passwordHasher.hash(password)
         new_user = User(
             email=form.email.data,
             firstname=form.firstname.data,
             lastname=form.lastname.data,
             phone=form.phone.data,
-            password=password
+            password=password_hash
         )
 
         db.session.add(new_user)
@@ -42,7 +44,7 @@ def registration():
 
         new_user.generate_log()
 
-        log_security_event(current_user, "REGISTER", "Successful Registration", "INFO")
+        log_security_event(new_user, "REGISTER", "Successful Registration", "INFO")
 
         flash('Account Created Successfully', category='success')
 
@@ -138,15 +140,15 @@ def update_password():
     user = User.query.filter_by(id=current_user.id).first()
     form = UpdatePasswordForm()
     if form.validate_on_submit():
-        if user.password == form.password.data:
-            user.password = form.new_password.data
+        if user.check_password(form.password):
+            user.password = passwordHasher.hash(form.new_password.data)
             db.session.commit()
             flash("Password updated.", category='success')
             return redirect(url_for('accounts.account'))
         else:
             flash("Password incorrect.")
             return redirect(url_for('accounts.update_password'))
-    return render_template('accounts/posts.html', form=form, action="Update")
+    return render_template('accounts/edit.html', form=form, action="Update")
 
 
 @login_required
@@ -155,7 +157,7 @@ def delete_account():
     user = User.query.filter_by(id=current_user.id).first()
     form = DeleteAccountForm()
     if form.validate_on_submit():
-        if user.password == form.password.data:
+        if user.check_password(form.password):
             Log.query.filter_by(userid=current_user.id).delete()
             Post.query.filter_by(userid=current_user.id).delete()
             UserCommunity.query.filter_by(userid=current_user.id).delete()
@@ -164,7 +166,10 @@ def delete_account():
             UserHabits.query.filter_by(userid=current_user.id).delete()
             HabitLog.query.filter_by(userid=current_user.id).delete()
             WorkoutPlan.query.filter_by(user_id=current_user.id).delete()
+            WaterLog.query.filter_by(userid=current_user.id).delete()
+            SecurityLog.query.filter_by(user_id=current_user.id).delete()
             User.query.filter_by(id=current_user.id).delete()
+
 
             db.session.commit()
             logout_user()
@@ -172,7 +177,7 @@ def delete_account():
         else:
             flash("Password incorrect.")
             return redirect(url_for('accounts.delete_account'))
-    return render_template('accounts/posts.html', form=form, action="Delete")
+    return render_template('accounts/edit.html', form=form, action="Delete")
 
 
 # plotting the users weight graph

@@ -1,5 +1,6 @@
 from email.policy import default
 
+from argon2.exceptions import HashingError
 from flask import Flask
 import base64
 import secrets
@@ -138,10 +139,12 @@ class User(db.Model, UserMixin):
         return int(self.id)
 
     def check_password(self, password):
-        if self.password == password:
-            return True
-        else:
-            return False
+        # An incorrect password hash will return an error
+        try:
+            correctPassword = passwordHasher.verify(self.password, password)
+        except:
+            correctPassword = False
+        return correctPassword
 
     # Declaring a method for generating a log
     def generate_log(self):
@@ -371,7 +374,7 @@ class WaterLog(db.Model):
 
 # IMPORT BLUEPRINTS
 from home.views import home_bp
-from accounts.views import accounts_bp
+from accounts.views import accounts_bp, passwordHasher
 from workouts.views import workouts_bp
 from community.views import community_bp
 from meals.views import meals_bp
