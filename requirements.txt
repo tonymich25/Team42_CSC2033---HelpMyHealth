@@ -11,6 +11,7 @@ python-dotenv
 pyotp
 psycopg2-binary
 flask_limiter
+argon2-cffi
 
 # Flask Framework Packages
 click
