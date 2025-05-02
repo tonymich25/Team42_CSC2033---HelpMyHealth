@@ -25,11 +25,11 @@ class CommunityCreatorForm(FlaskForm):
         ("lifestyle", "Lifestyle & Recovery"),
         ], validators=[DataRequired()])
     image_filename = SelectField(choices=[
-        ("diet.jpg", "diet"),
-        ("gym.jpeg", "gym"),
-        ("yoga.jpg", "yoga"),
-        ("meditate.png", "meditation"),
-        ("default_community_banner.png", "default fix")])
+        ("diet.jpg", "Diet"),
+        ("gym.jpeg", "Gym"),
+        ("yoga.jpg", "Yoga"),
+        ("meditate.png", "Meditation"),
+        ("default_community_banner.png", "Default")])
     daily_challenge = TextAreaField()
     submit = SubmitField()
 

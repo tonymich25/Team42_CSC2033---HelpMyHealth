@@ -1,3 +1,9 @@
+<!-- ================================================================================== -->
+<!-- This is the frontend for the Home page, which extends base2.html.
+     The page displays the user's XP level and a habit tracker, where the user can
+     create a new habit and track that habit for the week.                              -->
+<!-- ================================================================================== -->
+
 {% extends "base2.html" %}
 
 {% block title %}Home{% endblock %}
@@ -9,85 +15,88 @@
 {% endblock %}
 
 {% block content %}
-<h1>Home</h1>
- <div class="container">
-   <div class="row">
-     <!-- HABIT TRACKER -->
-     <div class="col-lg-9 px-0">
-       <div class="habit-wrapper">
-        <h4 style="color: #1A7352;" class="mb-4">Weekly Habits</h4>
-            <p style="color: #1A7352">Your XP: <span id="xp-count">{{ xp }}</span></p>
-        <div id="habit-list-container" class="habit-list habit-frame-container">
-          {% for habit in habits %}
-           <div class="habit-card">
-            <div class="habit-header">
-              <span class="habit-emoji">{{ habit.habit.image_filename }}</span>
-              <span class="habit-name">{{ habit.habit.name }}</span>
-            </div>
 
-            <div class="habit-logger">
-              {% for d in week_dates %}
-                <button
-                  hx-post="{{ url_for('home.log_habit') }}"
-                  hx-vals='{"habitid":"{{ habit.habit.id }}","date":"{{ d.strftime("%Y-%m-%d") }}"}'
-                  hx-swap="none"
-                  class="date-btn{% if habit.is_completed_for_day(current_user.get_id(), d) %} active{% endif %}">
-                  {{ d.strftime('%a') }} {{ d.strftime('%-d/%-m') }}
-                </button>
-              {% endfor %}
-            </div>
+    <h1>Home</h1>
 
-            <div class="habit-actions">
-              <button class="habit-edit-btn" data-habit-id="{{ habit.habit.id }}" data-habit-name="{{ habit.habit.name }}" data-habit-emoji="{{ habit.habit.image_filename }}">
-                <i class="bi bi-pencil-fill"></i>
-              </button>
-              <button
-                class="habit-delete-btn"
-                hx-post="{{ url_for('home.delete_habit') }}"
-                hx-vals='{"habitid":"{{ habit.habit.id }}"}'
-                hx-target="#habit-list-container"
-                hx-swap="outerHTML">
-                <i class="bi bi-trash-fill"></i>
-              </button>
-            </div>
-          </div>           {% endfor %}
+     <div class="container">
+
+       <div class="row">
+         <!-- HABIT TRACKER -->
+         <div class="col-lg-9 px-0">
+           <div class="habit-wrapper">
+            <h2 style="color: #0B1717;" class="mb-4">Weekly Habits</h2>
+                <p style="color: #1A7352">Your XP: <span id="xp-count">{{ xp }}</span></p>
+            <div id="habit-list-container" class="habit-list habit-frame-container">
+              {% for habit in habits %}
+               <div class="habit-card">
+                <div class="habit-header">
+                  <span class="habit-emoji">{{ habit.habit.image_filename }}</span>
+                  <span class="habit-name">{{ habit.habit.name }}</span>
+                </div>
+
+                <div class="habit-logger">
+                  {% for d in week_dates %}
+                    <button
+                      hx-post="{{ url_for('home.log_habit') }}"
+                      hx-vals='{"habitid":"{{ habit.habit.id }}","date":"{{ d.strftime("%Y-%m-%d") }}"}'
+                      hx-swap="none"
+                      class="date-btn{% if habit.is_completed_for_day(current_user.get_id(), d) %} active{% endif %}">
+                      {{ d.strftime('%a') }} {{ d.strftime('%-d/%-m') }}
+                    </button>
+                  {% endfor %}
+                </div>
+
+                <div class="habit-actions">
+                  <button class="habit-edit-btn" data-habit-id="{{ habit.habit.id }}" data-habit-name="{{ habit.habit.name }}" data-habit-emoji="{{ habit.habit.image_filename }}">
+                    <i class="bi bi-pencil-fill"></i>
+                  </button>
+                  <button
+                    class="habit-delete-btn"
+                    hx-post="{{ url_for('home.delete_habit') }}"
+                    hx-vals='{"habitid":"{{ habit.habit.id }}"}'
+                    hx-target="#habit-list-container"
+                    hx-swap="outerHTML">
+                    <i class="bi bi-trash-fill"></i>
+                  </button>
+                </div>
+              </div>           {% endfor %}
+             </div>
+             <a href="#habitcreator" class="habit-new btn btn-success mt-3">
+               Create A New Habit
+             </a>
+             {% include "partials/habit_create_modal.html" %}
+             {% include "partials/habit_edit_modal.html" %}
+           </div>
          </div>
-         <a href="#habitcreator" class="habit-new btn btn-success mt-3">
-           Create A New Habit
-         </a>
-         {% include "partials/habit_create_modal.html" %}
-         {% include "partials/habit_edit_modal.html" %}
        </div>
      </div>
-   </div>
- </div>
 
-    <script>
-    // listens for a button to be toggled
-  document.body.addEventListener('htmx:afterOnLoad', function (event) {
-    try {
-        //turns the data passed in into an object that can be handled by javascript
-      const data = JSON.parse(event.detail.xhr.responseText);
+        <script>
+        // listens for a button to be toggled
+      document.body.addEventListener('htmx:afterOnLoad', function (event) {
+        try {
+            //turns the data passed in into an object that can be handled by javascript
+          const data = JSON.parse(event.detail.xhr.responseText);
 
-      // Update the XP count
-      if (data.xp !== undefined) {
-        document.querySelector('#xp-count').textContent = data.xp;
-      }
+          // Update the XP count
+          if (data.xp !== undefined) {
+            document.querySelector('#xp-count').textContent = data.xp;
+          }
 
-      // Update the button color based on completion status
-      if (data.completed !== undefined) {
-        const button = event.target.closest('button');  // Find the clicked button
-          // uses the completed variable from home\views.py in order to determine the colour the button should be
-        if (data.completed) {
-          button.classList.add('active');
-        } else {
-          button.classList.remove('active');
+          // Update the button color based on completion status
+          if (data.completed !== undefined) {
+            const button = event.target.closest('button');  // Find the clicked button
+              // uses the completed variable from home\views.py in order to determine the colour the button should be
+            if (data.completed) {
+              button.classList.add('active');
+            } else {
+              button.classList.remove('active');
+            }
+          }
+
+        } catch (e) {
         }
-      }
-
-    } catch (e) {
-    }
-  });
-</script>
+      });
+    </script>
 
 {% endblock %}

@@ -1,3 +1,8 @@
+<!-- ================================================================================== -->
+<!-- This is the frontend for the Posts page, which extends base2.html.
+     The page allows the user to create or update a message on the message board.       -->
+<!-- ================================================================================== -->
+
 {% extends "base2.html" %}
 
 {% block content %}
@@ -7,6 +12,8 @@
         {% else %}
             <h3>Edit a Message</h3>
         {% endif %}
+
+        <!-- Post form. -->
         <form method="POST">
                         {{ post_form.csrf_token() }}
                         <div class="form-group">
