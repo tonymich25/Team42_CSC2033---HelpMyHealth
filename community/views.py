@@ -10,6 +10,10 @@ from sqlalchemy import desc
 from flask_login import login_required, current_user, login_user
 from flask import Blueprint, render_template, url_for, request, redirect, flash
 
+from cryptography.fernet import Fernet
+from hashlib import scrypt
+import base64
+
 from config import Community, db, UserCommunity, User, Post
 from security.views import log_security_event
 
@@ -26,25 +30,25 @@ def explore():
     joined_communities = Community.query.join(UserCommunity, Community.id == UserCommunity.communityid).filter(UserCommunity.userid == current_user.get_id()).filter(Community.creatorid != current_user.get_id()).all()
     user_created_communities = Community.query.filter_by(creatorid=current_user.get_id()).all()
 
-    test_user = User.query.filter_by(firstname='Test').first()
+    #test_user = User.query.filter_by(firstname='Test').first()
     # Create fake user
-    if not test_user:
-        test_user = User(
-            email='testuser@example.com',
-            firstname='Test',
-            lastname='User',
-            password='password123',
-            phone='9951234567',
-            height=175,
-            weight=70,
-            age=20,
-            gender='Male'
-        )
-        db.session.add(test_user)
-        db.session.commit()
+    #if not test_user:
+     #   test_user = User(
+      #      email='testuser@example.com',
+       #     firstname='Test',
+        #    lastname='User',
+         #   password='password123',
+          #  phone='9951234567',
+           # height=175,
+           # weight=70,
+            #age=20,
+            #gender='Male'
+        #)
+        #db.session.add(test_user)
+        #db.session.commit()
 
     # Login fake user
-    login_user(test_user)
+   # login_user(test_user)
 
     print(f"User ID: {current_user.get_id()}")
 
@@ -135,6 +139,22 @@ def filter_communities():
 @community_bp.route('/community/<int:community_id>', methods=['POST', 'GET'])
 def community(community_id):
 
+    # Declaring a method to decrypt a post's title to pass to the HTML
+    def decrypt_title(post):
+        key = scrypt(password=str(post.user.password).encode(), salt=str(post.user.salt).encode(), n=2048, r=8, p=1,
+                     dklen=32)
+        encoded_key = base64.b64encode(key)
+        cipher = Fernet(encoded_key)
+        return (cipher.decrypt(post.title)).decode()
+
+    # Declaring a method to decrypt a post's body to pass to the HTML
+    def decrypt_body(post):
+        key = scrypt(password=str(post.user.password).encode(), salt=str(post.user.salt).encode(), n=2048, r=8, p=1,
+                     dklen=32)
+        encoded_key = base64.b64encode(key)
+        cipher = Fernet(encoded_key)
+        return (cipher.decrypt(post.body)).decode()
+
     # Retrieving the community from the database
     community = Community.query.filter_by(id=community_id).first()
 
@@ -142,7 +162,7 @@ def community(community_id):
     posts = Post.query.filter_by(communityid=community_id).all()
 
     # Rendering the community template and passing the required variables
-    return render_template('communities/community.html', community_id=community_id, community=community, in_community=in_community, user=current_user, posts=posts)
+    return render_template('communities/community.html', community_id=community_id, community=community, in_community=in_community, user=current_user, posts=posts, decrypt_title=decrypt_title, decrypt_body=decrypt_body)
 
 
 
@@ -196,11 +216,32 @@ def create_post(community_id):
     # Creating the posts form and validating it
     post_form = PostsForm()
     if post_form.validate_on_submit():
+
+        # Declaring values used for encrypting the body and title of the posts
+        key = scrypt(password=str(current_user.password).encode(), salt=str(current_user.salt).encode(), n=2048, r=8,
+                     p=1, dklen=32)
+        # Declaring the key and cipher for encrypting the post
+        encoded_key = base64.b64encode(key)
+        cipher = Fernet(encoded_key)
+
+        # Encrypting the title
+        title = post_form.title.data.encode()
+        encrypted_title = cipher.encrypt(title)
+        # The encrypted title needs to be decoded so it can be stored
+        encrypted_title_decoded = encrypted_title.decode()
+
+        # Encrypting the body
+        body = post_form.body.data.encode()
+        encrypted_body = cipher.encrypt(body)
+        # The encrypted body needs to be decoded so it can be stored
+        encrypted_body_decoded = encrypted_body.decode()
+
+
         # Creating the new post with the given details and adding it to the database
         new_post = Post(userid=current_user.id,
                         communityid=community_id,
-                        title=post_form.title.data,
-                        body=post_form.body.data)
+                        title=encrypted_title_decoded,
+                        body=encrypted_body_decoded)
         db.session.add(new_post)
         db.session.commit()
         return redirect(url_for('community.community', community_id=community_id))
@@ -215,8 +256,26 @@ def update_post(post_id):
     # Creating the posts form and validating it
     post_form = PostsForm()
     if post_form.validate_on_submit():
-        post.title = post_form.title.data
-        post.body = post_form.body.data
+
+        # Declaring values used for encrypting the body and title of the posts
+        key = scrypt(password=str(current_user.password).encode(), salt=str(current_user.salt).encode(), n=2048, r=8,
+                     p=1, dklen=32)
+
+        # Declaring the key and cipher for encrypting the post
+        encoded_key = base64.b64encode(key)
+        cipher = Fernet(encoded_key)
+
+        # Encrypting the title
+        title = post_form.title.data.encode()
+        encrypted_title = cipher.encrypt(title)
+        # Encrypting the body
+        body = post_form.body.data.encode()
+        encrypted_body = cipher.encrypt(body)
+
+        # Updating the post's title and body
+        post.title = encrypted_title
+        post.body = encrypted_body
+
         db.session.commit()
         # Redirecting back to the community page to show the updated post
         return redirect(url_for('community.community', community_id=post.communityid))
@@ -231,6 +290,12 @@ def delete_post(post_id):
     db.session.commit()
     # Redirecting to the community page so that it can be updated
     return redirect(url_for('community.community', community_id=community_id))
+
+
+
+
+
+
 
 #def update():
 
