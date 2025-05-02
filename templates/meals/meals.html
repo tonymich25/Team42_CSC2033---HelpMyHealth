@@ -1,13 +1,15 @@
+<!-- ================================================================================== -->
+<!-- This is the frontend for the Meals page, which extends base2.html.
+     This page allows users to track their calorie and water intake.                    -->
+<!-- ================================================================================== -->
+
 {% extends "base2.html" %}
 
+{% block title %}Meals{% endblock %}
+
+{% block body_class %}meals{% endblock %}
+
 {% block content %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
- <meta charset="UTF-8">
- <title>Fitness Tracker</title>
- <link href="https://fonts.googleapis.com/css?family=Roboto:400,500&display=swap" rel="stylesheet">
- <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
  <style>
    :root {
      --green: #00703C;
@@ -16,10 +18,9 @@
      --gray-border: #E0E0E0;
      --blue: #2196F3;
      --gray-icon: #CCCCCC;
-     --font: 'Roboto', sans-serif;
    }
    * { box-sizing: border-box; margin:0; padding:0; }
-   body { font-family: var(--font); background: #F7F7F7; color: #333; padding: 20px; }
+   body { background: #F7F7F7; color: #333; padding: 20px; }
    .header {
      background: var(--green);
      color: white;
@@ -123,11 +124,8 @@
    }
    .legend .material-icons { margin-right: 4px; font-size: 16px; color: var(--gray-icon); }
  </style>
-</head>
-<body>
 
-
- <!-- top stats -->
+ <!-- Top stats -->
  <div class="header">
    <div class="stat">
      <div class="material-icons">track_changes</div>
@@ -148,7 +146,7 @@
 
 
  <div class="main">
-   <!-- meals -->
+   <!-- Meals -->
    <div class="meals">
      <h1>Today's Meals</h1>
      <div class="date" id="today"></div>
@@ -212,7 +210,7 @@
    </div>
 
 
-   <!-- water intake -->
+   <!-- Water intake -->
    <div class="water-card">
      <header>
        <h2>water intake</h2>
@@ -407,12 +405,5 @@
 
    renderGlasses();
  </script>
-
-
-</body>
-</html>
-
-
-
 
 {% endblock %}

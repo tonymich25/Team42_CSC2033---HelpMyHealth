@@ -13,6 +13,7 @@ psycopg2-binary
 flask_limiter
 argon2-cffi
 cryptography
+matplotlib
 
 # Flask Framework Packages
 click

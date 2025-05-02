@@ -10,7 +10,7 @@ meals_bp = Blueprint('meals', __name__, template_folder='meals')
 
 
 @meals_bp.route('/meals', methods=['GET', 'POST'])
-@login_required
+#@login_required
 def meals():
     form = MealLogForm()
     week_dates = [(datetime.today().date() - timedelta(days=i)).strftime('%Y-%m-%d') for i in range(7)]
@@ -29,7 +29,7 @@ def meals():
 
 
 @meals_bp.route('/log_meal', methods=['POST'])
-@login_required
+#@login_required
 def log_meal():
     form = MealLogForm()
     if form.validate_on_submit():
@@ -41,7 +41,7 @@ def log_meal():
 
 
 @meals_bp.route('/delete_meal', methods=['POST'])
-@login_required
+#@login_required
 def delete_meal():
     meal_id = request.form.get('meal_id')
     meal_to_delete = MealLog.query.get(meal_id)
@@ -51,7 +51,7 @@ def delete_meal():
     return redirect('/meals')
 
 @meals_bp.route('/add-meal', methods=['POST'])
-@login_required
+#@login_required
 def add_meal():
     data = request.get_json()
     name = data['name']
@@ -66,7 +66,7 @@ def add_meal():
     return jsonify(success=True)
 
 @meals_bp.route('/set-water-goal', methods=['POST'])
-@login_required
+#@login_required
 def set_water_goal():
     data = request.get_json()
     goal = data.get('goal')
@@ -75,7 +75,7 @@ def set_water_goal():
     return jsonify(success=True)
 
 @meals_bp.route('/add-water-log', methods=['POST'])
-@login_required
+#@login_required
 def add_water_log():
     data = request.get_json()
     water_today = data.get('water_level')
