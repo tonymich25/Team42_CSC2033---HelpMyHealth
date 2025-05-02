@@ -1,3 +1,6 @@
+/* This is the CSS stylesheet for partials. */
+
+/* --------- General styles ---------- */
 root {
     --white: #FFFFFF;
     --grey: #EFEFEF;
@@ -43,7 +46,7 @@ root {
 }
 
 
-/* Community create modal */
+/* --------- Community create modal ---------- */
 .communitycreator {
     display: none;
     position: fixed;
@@ -68,7 +71,7 @@ root {
 }
 
 
-/* Community filter modal */
+/* --------- Community filter modal ---------- */
 .communityfilter {
     display: none;
     position: fixed;
