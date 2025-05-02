@@ -47,10 +47,10 @@
                 {% for post in posts %}
                 <div class="card">
 
-                    <p><b>User: {{ user.firstname }} {{ user.surname }}</b></p>
+                    <p><b>User: {{ post.user.firstname }} {{ post.user.surname }}</b></p>
                     <p>Posted: {{ post.created }}</p>
-                    <h2>Title: {{ post.title }}</h2>
-                    <p>Body: {{ post.body }}</p>
+                    <h2>Title: {{ decrypt_title(post) }}</h2>
+                    <p>Body: {{ decrypt_body(post) }}</p>
 
                     <a class="update" href="{{ url_for('community.update_post', post_id=post.id) }}">Update Post</a>
                     <a class="delete" href="{{ url_for('community.delete_post', post_id=post.id) }}">Delete This Post</a>
