@@ -7,6 +7,9 @@
     --primaryDark: #408E4E;
     --transparentLight: #FFFFFF48;
     --transparentDark: #f7f7f7ab;
+    --solid: #e8e8e8;
+    --dark: #0B1717;
+    --grey: #EFEFEF;
     --topperFontSize: clamp(0.8125rem, 1.6vw, 1rem);
     --headerFontSize: clamp(1.9375rem, 3.9vw, 3.0625rem);
     --sectionPadding: clamp(3.75rem, 7.82vw, 6.25rem) 1rem;
@@ -101,7 +104,7 @@ html.landing-page {
 
 .light {
     background-color: var(--transparentLight);
-    border-color: white;
+    border-color: var(--primaryDark);
     color: white;
 }
 
@@ -139,11 +142,12 @@ p {
     padding: 10px;
     border-radius: 15px;
     border: 1px solid #ddd;
-    background-color: var(--transparentDark);
+    border-color: var(--primaryDark);
+    background-color: var(--solid);
 }
 
 .input-field::placeholder {
-    color: white;
+    color: var(--dark);
 }
 
 .input-field:focus {
@@ -165,6 +169,7 @@ p {
     margin: 0 auto;
     text-align: center;
     text-decoration: none;
+    margin-top: 10px;
 }
 
 .btn:hover {
