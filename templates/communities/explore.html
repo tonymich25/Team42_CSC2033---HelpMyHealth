@@ -1,3 +1,10 @@
+<!-- ================================================================================== -->
+<!-- This is the frontend for the Explore Communities page, which extends base2.html.
+     The page displays the communities the user has created, the communities the user
+     has joined, and a list of communities for the user to explore and join. The user
+     can create a new community, and can filter through existing communities.           -->
+<!-- ================================================================================== -->
+
 {% extends "base2.html" %}
 
 {% block title %}Explore Communities{% endblock %}
@@ -9,9 +16,12 @@
 {% endblock %}
 
 {% block content %}
+
     <h1>Communities</h1>
+
     <div class="container">
 
+        <!-- Displays communities created by the user, and option to create a new community. -->
         <div class="created-section">
             <h2>My Created Communities</h2>
             {% if not user_created_communities %}
@@ -35,6 +45,7 @@
             {% include "partials/community_create_modal.html" %}
         </div>
 
+        <!-- Displays communities that the user has joined. -->
         <div class="joined-section">
             <h2>My Joined Communities</h2>
             {% if not joined_communities %}
@@ -55,6 +66,7 @@
             {% endif %}
         </div>
 
+        <!-- Displays list of communities that the user can filter and join. -->
         <div class="explore-section">
             <h2>Find Communities to Join!</h2>
             <div id="community-list-container" class="community-cards">

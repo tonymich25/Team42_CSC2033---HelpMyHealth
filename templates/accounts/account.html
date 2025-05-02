@@ -1,3 +1,11 @@
+<!-- ================================================================================== -->
+<!-- This is the frontend for the Account page, which extends base2.html. The Account
+     page displays key information about the user's account, and includes a calculator
+     to help users calculate their BMI and what actions need to be taken to reach a
+     health goal (e.g. lose weight). The Account page also includes settings to update
+     password and delete the account.                                                   -->
+<!-- ================================================================================== -->
+
 {% extends "base2.html" %}
 
 {% block title %}My Account{% endblock %}
@@ -5,8 +13,9 @@
 {% block body_class %}account{% endblock %}
 
 {% block content %}
-  <h1 class="page-title">My Account</h1>
+  <h1>My Account</h1>
 
+  <!-- Displays the user's account information. -->
   <div class="account-info">
     <div class="user-details">
       <div class="username">
@@ -24,8 +33,9 @@
     </div>
   </div>
 
+  <!-- The calculator section -->
   <div class="calculator-page">
-    <!-- form panel -->
+    <!-- Form panel -->
     <section class="calc-panel">
       <h2 class="section-title">Calories &amp; BMI Calculator</h2>
       <form method="POST" class="calculator-form">
@@ -49,42 +59,42 @@
           {{ form.gender(class="pill-select") }}
         </div>
 
- <!-- Activity slider -->
- <div class="slider-group">
-    <label for="activity">Activity Level</label>
-    <input
-      type="range"
-      id="activity"
-      name="activity"
-      class="activity-slider"
-      min="1" max="4" step="1"
-      value="{{ form.activity.data or 1 }}"
-    >
-    <div class="slider-labels">
-      <span>low</span>
-      <span>mid</span>
-      <span>high</span>
-      <span>extreme</span>
-    </div>
-  </div>
+         <!-- Activity slider -->
+         <div class="slider-group">
+            <label for="activity">Activity Level</label>
+            <input
+              type="range"
+              id="activity"
+              name="activity"
+              class="activity-slider"
+              min="1" max="4" step="1"
+              value="{{ form.activity.data or 1 }}"
+            >
+            <div class="slider-labels">
+              <span>low</span>
+              <span>mid</span>
+              <span>high</span>
+              <span>extreme</span>
+            </div>
+         </div>
 
-  <!-- Goal segmented control -->
-  <div class="segmented-control">
-    <input type="radio" id="goal-lose"   name="goal" value="lose"   {% if goal=='lose' %}checked{% endif %}>
-    <label for="goal-lose">lose</label>
+          <!-- Goal segmented control -->
+          <div class="segmented-control">
+            <input type="radio" id="goal-lose"   name="goal" value="lose"   {% if goal=='lose' %}checked{% endif %}>
+            <label for="goal-lose">lose</label>
 
-    <input type="radio" id="goal-maintain"name="goal" value="maintain"{% if goal=='maintain' %}checked{% endif %}>
-    <label for="goal-maintain">maintain</label>
+            <input type="radio" id="goal-maintain"name="goal" value="maintain"{% if goal=='maintain' %}checked{% endif %}>
+            <label for="goal-maintain">maintain</label>
 
-    <input type="radio" id="goal-gain"   name="goal" value="gain"   {% if goal=='gain' %}checked{% endif %}>
-    <label for="goal-gain">gain</label>
-  </div>
+            <input type="radio" id="goal-gain"   name="goal" value="gain"   {% if goal=='gain' %}checked{% endif %}>
+            <label for="goal-gain">gain</label>
+          </div>
 
-  <button type="submit" class="calculate-btn">Calculate</button>
-</form>
+        <button type="submit" class="calculate-btn">Calculate</button>
+      </form>
     </section>
 
-    <!-- results panel: always rendered, just empty if no data -->
+    <!-- The results panel. Always rendered, is empty if no data has been entered. -->
     <section class="results-panel">
       <div class="cards-row">
         <div class="card">Age<br>{{ form.age.data or "—" }}{% if form.age.data %} yrs{% endif %}</div>
@@ -129,12 +139,18 @@
       </div>
     </section>
   </div>
-
-  <div class="account-settings">
-    <a class="navbar-item complete" href="{{ url_for('accounts.update_password') }}">Update Password</a>
-    <a class="navbar-item complete" href="{{ url_for('accounts.delete_account') }}">Delete Account</a>
-  </div>
+  
 <!-- weight graph -->
-        <h1>Weight Progress</h1>
+    <h2>Weight Progress</h2>
     <img src="data:image/png;base64,{{ img_b64 }}" alt="Progress Graph" style="width: 50%; height: auto;">
+
+    <!-- Account settings section -->
+  <div class="account-settings">
+  <h2>Account Settings</h2>
+    <div class="button-group">
+      <a class="navbar-item complete" href="{{ url_for('accounts.update_password') }}">Update Password</a>
+      <a class="navbar-item complete" href="{{ url_for('accounts.delete_account') }}">Delete Account</a>
+    </div>
+  </div>
+    
 {% endblock %}

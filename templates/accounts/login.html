@@ -1,3 +1,8 @@
+<!-- ================================================================================== -->
+<!-- This is the frontend for the Login page, which extends base1.html. This page allows
+     the user to log in to their account.                                               -->
+<!-- ================================================================================== -->
+
 {% extends "base1.html" %}
 
 {% block title %}Login{% endblock %}
@@ -8,10 +13,10 @@
 
     <div class="center-side">
         <div class="container light">
+
+            <!-- Display logo and heading. -->
             <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo" class="logo" style="width: 100%; height: auto;">
             <h2>Login</h2>
-
-
 
             {% with messages = get_flashed_messages(with_categories=true) %}
             {% for category, message in messages %}
@@ -24,7 +29,7 @@
             {% endfor %}
             {% endwith %}
 
-
+            <!-- Login form. -->
             <form action="{{ url_for('accounts.login') }}" method="POST">
                 {{ form.hidden_tag() }}
                 <div class="form-group">
@@ -42,7 +47,7 @@
                 <button type="submit" class="btn">Login</button>
             </form>
 
-
+            <!-- Alternate log in methods. -->
             <div class="or-sign-up">
                 <p>Or log in using:</p>
                 <div class="social-buttons">
@@ -52,6 +57,7 @@
                 </div>
             </div>
 
+            <!-- Redirect to Register page. -->
             <p class="hyperlink">Don't have an account? <a href="{{ url_for('accounts.registration') }}"><u>Register Now!</u></a></p>
 
         </div>

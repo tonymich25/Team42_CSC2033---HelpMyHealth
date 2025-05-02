@@ -1,3 +1,6 @@
+/* This is the CSS stylesheet for pages shown to logged-in users. */
+
+/* --------- General styles ---------- */
 :root {
     --white: #FFFFFF;
     --grey: #EFEFEF;
@@ -75,7 +78,7 @@ ul li {
 }
 
 
-/* Base layout */
+/* --------- Navigation Bar ---------- */
 
 .layout-wrapper {
   display: flex;
@@ -148,7 +151,518 @@ ul li {
   }
 }
 
-/* Workouts page */
+
+/* --------- Home page ---------- */
+
+.home .habit-frame-container {
+    border: 4px solid #1A7352;
+    border-radius: 20px;
+    padding: 30px;
+    background-color: white;
+    margin-bottom: 2rem;
+  }
+
+.home .habit-wrapper {
+    border-radius: 16px;
+    margin-bottom: 20px;
+    padding: 15px;
+    color: white;
+  }
+
+.home .habit-card {
+    display: flex;
+    flex-direction: column;
+    padding: 1rem;
+    border-radius: 6px;
+    background: var(--greenSecondary);
+    margin-bottom: 1rem;
+    color: white;
+  }
+
+.home .habit-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+ .home .habit-info {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 150px;
+    font-weight: bold;
+    font-size: 1.2rem;
+  }
+
+ .home .habit-emoji {
+    font-size: 1.8rem;
+    margin-right: 0.5rem;
+  }
+
+.home .habit-logger {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    flex: 1;
+    justify-content: center;
+  }
+
+.home .date-btn {
+    background-color: #fff;
+    color: #000;
+    border-radius: 20px;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid #ccc;
+    cursor: pointer;
+  }
+
+.home .date-btn.active {
+    background-color: var(--greenHighlight);
+    color: #000;
+  }
+
+.home .habit-actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+.home .habit-actions button {
+    background: none;
+    border: none;
+    font-size: 1.3rem;
+    color: white;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+
+.home .habit-actions button:hover {
+    opacity: 0.8;
+  }
+
+.home .habiteditor,
+.habitcreator {
+  display: none;
+  position: fixed;
+  z-index: 1000;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.4);
+}
+
+.home .habitmodal-content {
+  background-color: white;
+  margin: 10% auto;
+  padding: 25px 30px;
+  border: 1px solid #888;
+  width: 400px;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+}
+
+.home .habitmodal-content label {
+  color: #1A7352;
+  font-weight: 500;
+  display: block;
+  margin-bottom: 5px;
+}
+
+.home .close {
+  color: #aaa;
+  float: right;
+  font-size: 28px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.home .close:hover,
+.close:focus {
+  color: black;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.home #habitcreator:target,
+#habiteditor:target {
+  display: block;
+}
+
+/* --------- Account Page ---------- */
+
+.account .account-info {
+  margin: 20px;
+  padding: 30px;
+  background: #f4f4f9;
+  border-radius: 15px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.account .user-details {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  font-size: 1.2rem;
+}
+
+.account .user-details div {
+  flex: 1;
+  margin: 0 10px;
+  padding: 10px;
+  background: #fff;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.account .user-details p {
+  color: #333;
+  font-size: 1.1rem;
+}
+
+/*-- Layout --*/
+.account .calculator-page {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+  margin: 20px;
+}
+
+@media (max-width: 768px) {
+  .account .calculator-page {
+    grid-template-columns: 1fr;
+  }
+}
+
+/*-- Calculator panel --*/
+
+.account .calc-panel {
+  background: var(--greenPrimary);
+  padding: 30px;
+  border-radius: 12px;
+  color: #fff;
+}
+
+.account .calc-panel .section-title {
+  color: #fff;
+}
+
+.account .section-title {
+  font-size: 1.5rem;
+  font-weight: bold;
+  margin-top: 30px;
+}
+
+.account .calculator-form {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.account .pill-input,
+.pill-select {
+  width: 100%;
+  padding: 0.75rem 1.5rem;
+  font-size: 1.1rem;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 9999px;
+  box-sizing: border-box;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  -moz-appearance: textfield;
+}
+
+.account .pill-input::-webkit-outer-spin-button,
+.pill-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.account .pill-input::placeholder {
+  color: #A5A5A5;
+  opacity: 1;
+}
+
+.account .pill-input:focus,
+.pill-select:focus {
+  border-color: var(--greenPrimary);
+  box-shadow: 0 0 0 3px rgba(63,166,78,0.2);
+}
+
+.account .unit-input {
+  position: relative;
+}
+
+.account .unit-input .unit {
+  position: absolute;
+  top: 50%;
+  right: 1.5rem;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: #333;
+  font-size: 1.1rem;
+}
+
+.account .unit-input {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.account .unit-input .height-input,
+.account .unit-input .weight-input {
+  flex: 1;
+  padding: 0.75rem 1.5rem;
+  border: none;
+  background: transparent;
+  font-size: 1.1rem;
+  outline: none;
+}
+
+.account .unit-input .height-input:focus,
+.unit-input .weight-input:focus {
+  outline: none;
+}
+
+.account .unit-input .unit {
+  padding: 0.75rem 1.5rem;
+  color: #333;
+  font-size: 1.1rem;
+  pointer-events: none;
+}
+
+.account .calculate-btn {
+  grid-column: span 2;
+  background: #ADDD22;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.account .calculate-btn:hover {
+  background: #94c11d;
+}
+
+/*-- Results panel --*/
+.account .results-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.account .cards-row {
+  display: flex;
+  gap: 20px;
+}
+
+.account .card {
+  background: #fff;
+  border-radius: 8px;
+  padding: 20px;
+  flex: 1;
+  text-align: center;
+}
+
+.account .full-card {
+  background: var(--dark);
+  color: #fff;
+  border-radius: 8px;
+  padding: 30px;
+  text-align: center;
+  font-size: 1.5rem;
+}
+
+.account .bmi-card {
+  border: 2px solid #0E6EF3;
+}
+
+.account .range-card {
+  background: var(--greenSecondary);
+  color: #fff;
+}
+
+.account .tip-card {
+  background: var(--greenDark);
+  color: #fff;
+}
+
+/*-- Activity slider --*/
+.account .activity-slider {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background:  rgba(255,255,255,0.3);
+  margin: .5rem 0;
+  transition: background 0.2s;
+}
+
+.account .activity-slider:focus {
+  outline: none;
+  background: rgba(255,255,255,0.4);
+}
+
+.account .activity-slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255,255,255,0.3);
+}
+
+.account .activity-slider::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255,255,255,0.3);
+}
+
+.account .activity-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  background: rgba(255,255,255,0.3);
+  margin-top: -6px;
+  transition: transform 0.1s ease;
+}
+
+.account .activity-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  background: rgba(255,255,255,0.3);
+    transition: transform 0.1s ease;
+}
+
+.account .activity-slider:hover::-webkit-slider-thumb,
+.activity-slider:hover::-moz-range-thumb {
+  transform: scale(1.1);
+}
+
+.account .slider-labels {
+  display: flex;
+  justify-content: space-between;
+  color: #A5E66A;
+  font-size: 0.9rem;
+  margin-top: 0.25rem;
+}
+
+/*-- Goal --*/
+.account .segmented-control {
+  display: flex;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: rgba(255,255,255,0.2);
+  margin: 1rem 0;
+}
+
+.account .segmented-control input {
+  display: none;
+}
+
+.account .segmented-control label {
+  flex: 1;
+  padding: 0.75rem 0;
+  text-align: center;
+  font-size: 1rem;
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.account .segmented-control label:hover {
+  background: rgba(255,255,255,0.3);
+}
+.segmented-control input:checked + label {
+  background: var(--greenSecondary);
+}
+
+/*-- Account settings --*/
+.account .account-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 20px;
+  margin-bottom: 10px;
+}
+
+.account .account-settings .button-group {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  width: fit-content;
+}
+
+.account .account-settings .navbar-item {
+  padding: 8px 16px;
+  background-color: var(--greenSecondary);
+  color: white;
+  text-decoration: none;
+  border: none;
+  border-radius: 4px;
+  font-weight: bold;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+  text-align: center;
+  min-width: 130px;
+}
+
+.account .account-settings .navbar-item:hover {
+  background-color: var(--greenHighlight);
+  transform: translateY(-1px);
+}
+
+
+/* --------- Account Settings Pages ---------- */
+
+.edit-account-settings .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.edit-account-settings .form-label {
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+
+.edit-account-settings .input-field {
+  padding: 8px 10px;
+  font-size: 14px;
+  border: 1px solid var(--grey);
+  border-radius: 4px;
+}
+
+.edit-account-settings .btn {
+  background-color: var(--greenSecondary);
+  color: white;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 4px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.edit-account-settings .btn:hover {
+  background-color: var(--greenHighlight);
+}
+
+
+
+/* --------- Workouts Page ---------- */
 
 .workouts .container {
     display: flex;
@@ -309,7 +823,7 @@ ul li {
   height: 100%;
 }
 
-/* Explore communities page */
+/* --------- Explore Communities Page ---------- */
 
 .communities .container {
     display: flex;
@@ -475,7 +989,7 @@ ul li {
 }
 
 
-/* Individual community page */
+/* --------- Individual community page ---------- */
 
 .community .container {
     display: flex;
@@ -559,7 +1073,7 @@ ul li {
 }
 
 
-/* Information page */
+/* --------- Information Page ---------- */
 
 .information .container {
     display: flex;
@@ -630,462 +1144,4 @@ ul li {
     color: white;
 }
 
-/* --------- Home page (habit trackers) ---------- */
 
-.home .habit-frame-container {
-    border: 4px solid #1A7352;
-    border-radius: 20px;
-    padding: 30px;
-    background-color: white;
-    margin-bottom: 2rem;
-  }
-
-
-/* Habit wrapper inside the frame */
-
-.home .habit-wrapper {
-    border-radius: 16px;
-    margin-bottom: 20px;
-    padding: 15px;
-    color: white;
-  }
-
-
-.home .habit-card {
-    display: flex;
-    flex-direction: column;
-    padding: 1rem;
-    border-radius: 6px;
-    background: var(--greenSecondary);
-    margin-bottom: 1rem;
-    color: white;
-  }
-
-.home .habit-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap; /* allows wrapping on small screens */
-    gap: 1rem;
-  }
-
- .home .habit-info {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-width: 150px;
-    font-weight: bold;
-    font-size: 1.2rem;
-  }
-
- .home .habit-emoji {
-    font-size: 1.8rem;
-    margin-right: 0.5rem;
-  }
-
-.home .habit-logger {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    flex: 1;
-    justify-content: center;
-  }
-
-.home .date-btn {
-    background-color: #fff;
-    color: #000;
-    border-radius: 20px;
-    padding: 0.25rem 0.75rem;
-    border: 1px solid #ccc;
-    cursor: pointer;
-  }
-
-.home .date-btn.active {
-    background-color: var(--greenHighlight);
-    color: #000;
-  }
-
-.home .habit-actions {
-    display: flex;
-    gap: 0.5rem;
-  }
-
-.home .habit-actions button {
-    background: none;
-    border: none;
-    font-size: 1.3rem;
-    color: white;
-    cursor: pointer;
-    transition: opacity 0.2s;
-  }
-
-.home .habit-actions button:hover {
-    opacity: 0.8;
-  }
-
-.home .habiteditor,
-.habitcreator {
-  display: none;
-  position: fixed;
-  z-index: 1000;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(0, 0, 0, 0.4);
-}
-
-.home .habitmodal-content {
-  background-color: white;
-  margin: 10% auto;
-  padding: 25px 30px;
-  border: 1px solid #888;
-  width: 400px;
-  border-radius: 12px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
-}
-
-.home .habitmodal-content label {
-  color: #1A7352;
-  font-weight: 500;
-  display: block;
-  margin-bottom: 5px;
-}
-
-.home .close {
-  color: #aaa;
-  float: right;
-  font-size: 28px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.home .close:hover,
-.close:focus {
-  color: black;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.home #habitcreator:target,
-#habiteditor:target {
-  display: block;
-}
-
-/* --------- Account page ---------- */
-
-/* ACCOUNT INFO CARDS */
-.account .account-info {
-  margin: 20px;
-  padding: 30px;
-  background: #f4f4f9;
-  border-radius: 15px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-}
-
-.account .user-details {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 20px;
-  font-size: 1.2rem;
-}
-
-.account .user-details div {
-  flex: 1;
-  margin: 0 10px;
-  padding: 10px;
-  background: #fff;
-  border-radius: 8px;
-  text-align: center;
-}
-
-.account .user-details p {
-  color: #333;
-  font-size: 1.1rem;
-}
-
-/*TWO‑COLUMN LAYOUT*/
-.account .calculator-page {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 30px;
-  margin: 20px;
-}
-
-@media (max-width: 768px) {
-  .account .calculator-page {
-    grid-template-columns: 1fr;
-  }
-}
-
-/*CALCULATOR PANEL*/
-
-.account .calc-panel {
-  background: var(--greenPrimary);
-  padding: 30px;
-  border-radius: 12px;
-  color: #fff;
-}
-
-.account .calc-panel .section-title {
-  color: #fff;
-}
-
-.account .section-title {
-  font-size: 1.5rem;
-  font-weight: bold;
-  margin-top: 30px;
-}
-
-/*PILLS FOR INPUTS & SELECTS*/
-.account .calculator-form {
-  display: grid;
-  grid-template-columns: repeat(2,1fr);
-  gap: 20px;
-  margin-top: 20px;
-}
-
-.account .pill-input,
-.pill-select {
-  width: 100%;
-  padding: 0.75rem 1.5rem;
-  font-size: 1.1rem;
-  background: #fff;
-  border: 1px solid #ddd;
-  border-radius: 9999px;                /* full pill */
-  box-sizing: border-box;
-  transition: border-color 0.2s, box-shadow 0.2s;
-  -moz-appearance: textfield;           
-}
-
-.account .pill-input::-webkit-outer-spin-button,
-.pill-input::-webkit-inner-spin-button {
-  -webkit-appearance: none;             
-  margin: 0;
-}
-
-.account .pill-input::placeholder {
-  color: #A5A5A5;
-  opacity: 1;
-}
-
-.account .pill-input:focus,
-.pill-select:focus {
-  border-color: var(--greenPrimary);
-  box-shadow: 0 0 0 3px rgba(63,166,78,0.2);
-}
-
-.account .unit-input {
-  position: relative;
-}
-
-.account .unit-input .unit {
-  position: absolute;
-  top: 50%;
-  right: 1.5rem;
-  transform: translateY(-50%);
-  pointer-events: none;
-  color: #333;
-  font-size: 1.1rem;
-}
-
-.account .unit-input {
-  display: flex;
-  align-items: center;
-  background: #fff;
-  border: 1px solid #ddd;
-  border-radius: 9999px;
-  overflow: hidden;
-}
-
-.account .unit-input .height-input,
-.account .unit-input .weight-input {
-  flex: 1;
-  padding: 0.75rem 1.5rem;
-  border: none;
-  background: transparent;
-  font-size: 1.1rem;
-  outline: none;
-}
-
-.account .unit-input .height-input:focus,
-.unit-input .weight-input:focus {
-  outline: none;
-}
-
-.account .unit-input .unit {
-  padding: 0.75rem 1.5rem;
-  color: #333;
-  font-size: 1.1rem;
-  pointer-events: none;
-}
-
-
-/*CALCULATE BUTTON*/
-.account .calculate-btn {
-  grid-column: span 2;
-  background: #ADDD22;
-  color: #fff;
-  border: none;
-  border-radius: 8px;
-  padding: 12px;
-  font-size: 1.2rem;
-  cursor: pointer;
-  transition: background 0.3s;
-}
-
-.account .calculate-btn:hover {
-  background: #94c11d;
-}
-
-/*RESULTS PANEL*/
-.account .results-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.account .cards-row {
-  display: flex;
-  gap: 20px;
-}
-
-.account .card {
-  background: #fff;
-  border-radius: 8px;
-  padding: 20px;
-  flex: 1;
-  text-align: center;
-}
-
-.account .full-card {
-  background: var(--dark);
-  color: #fff;
-  border-radius: 8px;
-  padding: 30px;
-  text-align: center;
-  font-size: 1.5rem;
-}
-
-.account .bmi-card {
-  border: 2px solid #0E6EF3;
-}
-
-.account .range-card {
-  background: var(--greenSecondary);
-  color: #fff;
-}
-
-.account .tip-card {
-  background: var(--greenDark);
-  color: #fff;
-}
-
-/*“UPDATE / DELETE” BUTTONS*/
-.account .account-settings {
-  margin-top: 30px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.account .account-settings .navbar-item {
-  background: #ccc;
-  color: #333;
-  text-decoration: none;
-  padding: 12px;
-  text-align: center;
-  border-radius: 8px;
-  font-size: 1.1rem;
-  font-weight: bold;
-  transition: background 0.2s;
-}
-
-.account .account-settings .navbar-item:hover {
-  background: #bbb;
-}
-
-/* ACTIVITY SLIDER*/
-.activity-slider {
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  width: 100%;
-  height: 6px;
-  border-radius: 3px;
-  background:  rgba(255,255,255,0.3);
-  margin: .5rem 0;
-  transition: background 0.2s;
-}
-.activity-slider:focus {
-  outline: none;
-  background: rgba(255,255,255,0.4);
-}
-.activity-slider::-webkit-slider-runnable-track {
-  height: 6px;
-  border-radius: 3px;
-  background: rgba(255,255,255,0.3);
-}
-
-.activity-slider::-moz-range-track {
-  height: 6px;
-  border-radius: 3px;
-  background: rgba(255,255,255,0.3);
-}
-
-
-.activity-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: #fff;
-  background: rgba(255,255,255,0.3);
-  margin-top: -6px;
-  transition: transform 0.1s ease;
-}
-.activity-slider::-moz-range-thumb {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: #fff;
-  background: rgba(255,255,255,0.3);
-    transition: transform 0.1s ease;
-}
-.activity-slider:hover::-webkit-slider-thumb,
-.activity-slider:hover::-moz-range-thumb {
-  transform: scale(1.1);
-}
-.slider-labels {
-  display: flex;
-  justify-content: space-between;
-  color: #A5E66A;
-  font-size: 0.9rem;
-  margin-top: 0.25rem;
-}
-
-/* GOAL */
-.segmented-control {
-  display: flex;
-  overflow: hidden;
-  border-radius: 9999px;
-  background: rgba(255,255,255,0.2);
-  margin: 1rem 0;
-}
-.segmented-control input {
-  display: none;
-}
-.segmented-control label {
-  flex: 1;
-  padding: 0.75rem 0;
-  text-align: center;
-  font-size: 1rem;
-  color: #fff;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-.segmented-control label:hover {
-  background: rgba(255,255,255,0.3);
-}
-.segmented-control input:checked + label {
-  background: var(--greenSecondary);
-}
