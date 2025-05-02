@@ -140,7 +140,7 @@ def update_password():
     user = User.query.filter_by(id=current_user.id).first()
     form = UpdatePasswordForm()
     if form.validate_on_submit():
-        if user.check_password(form.password):
+        if user.check_password(form.password.data):
             user.password = passwordHasher.hash(form.new_password.data)
             db.session.commit()
             flash("Password updated.", category='success')
@@ -157,7 +157,7 @@ def delete_account():
     user = User.query.filter_by(id=current_user.id).first()
     form = DeleteAccountForm()
     if form.validate_on_submit():
-        if user.check_password(form.password):
+        if user.check_password(form.password.data):
             Log.query.filter_by(userid=current_user.id).delete()
             Post.query.filter_by(userid=current_user.id).delete()
             UserCommunity.query.filter_by(userid=current_user.id).delete()
@@ -168,6 +168,7 @@ def delete_account():
             WorkoutPlan.query.filter_by(user_id=current_user.id).delete()
             WaterLog.query.filter_by(userid=current_user.id).delete()
             SecurityLog.query.filter_by(user_id=current_user.id).delete()
+            UserProgress.query.filter_by(user_id=current_user.id).delete()
             User.query.filter_by(id=current_user.id).delete()
 
 
