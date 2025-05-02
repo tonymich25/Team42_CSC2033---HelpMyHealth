@@ -1,24 +1,28 @@
 import flask_login
+import base64
+from io import BytesIO
+import matplotlib.pyplot as plt
 from flask import Blueprint, render_template, flash, redirect, url_for, session, request
 from flask_login import login_user, logout_user, login_required, current_user
 from sqlalchemy import Delete
 
-
+from argon2 import PasswordHasher
 from security.views import log_security_event
 from templates import accounts
-from accounts.forms import RegistrationForm, UpdatePasswordForm, DeleteAccountForm,  CalculatorForm
+from accounts.forms import RegistrationForm, UpdatePasswordForm, DeleteAccountForm, CalculatorForm
 from accounts.forms import LoginForm
-from config import User, db, login_manager, Log, Post, UserCommunity, MealPlan, MealLog, WorkoutPlan, UserHabits, HabitLog
+from config import User, db, login_manager, Log, Post, UserProgress, UserCommunity, MealPlan, MealLog, WorkoutPlan, UserHabits, \
+    HabitLog, WaterLog, SecurityLog
 from datetime import datetime, timedelta
-
 
 accounts_bp = Blueprint('accounts', __name__, template_folder='templates')
 
+# Declaring the password hasher
+passwordHasher = PasswordHasher()
 
 @accounts_bp.route('/register', methods=['GET', 'POST'])
 def registration():
     form = RegistrationForm()
-
 
     if form.validate_on_submit():
         if User.query.filter_by(email=form.email.data).first():
@@ -26,13 +30,13 @@ def registration():
             return redirect(url_for('accounts.registration'))
 
         password = form.password.data
-
+        password_hash = passwordHasher.hash(password)
         new_user = User(
             email=form.email.data,
             firstname=form.firstname.data,
             lastname=form.lastname.data,
             phone=form.phone.data,
-            password=password
+            password=password_hash
         )
 
         db.session.add(new_user)
@@ -40,7 +44,7 @@ def registration():
 
         new_user.generate_log()
 
-        log_security_event(current_user, "REGISTER", "Successful Registration", "INFO")
+        log_security_event(new_user, "REGISTER", "Successful Registration", "INFO")
 
         flash('Account Created Successfully', category='success')
 
@@ -49,11 +53,9 @@ def registration():
     return render_template('accounts/register.html', form=form)
 
 
-@accounts_bp.route('/login', methods=['GET','POST'])
+@accounts_bp.route('/login', methods=['GET', 'POST'])
 def login():
     form = LoginForm()
-
-
 
     if 'attempts' not in session:
         session['attempts'] = 0
@@ -107,6 +109,7 @@ def login():
 
     return render_template('accounts/login.html', form=form)
 
+
 # @accounts_bp.route('/account', methods=['GET', 'POST'])
 # def account():
 #     return render_template('accounts/account.html', user=flask_login.current_user)
@@ -130,14 +133,15 @@ def unlock_account():
     flash('Your account has been unlocked.', category='info')
     return redirect(url_for('accounts.login'))
 
+
 @login_required
 @accounts_bp.route('/update_password', methods=['GET', 'POST'])
 def update_password():
     user = User.query.filter_by(id=current_user.id).first()
     form = UpdatePasswordForm()
     if form.validate_on_submit():
-        if user.password == form.password.data:
-            user.password = form.new_password.data
+        if user.check_password(form.password):
+            user.password = passwordHasher.hash(form.new_password.data)
             db.session.commit()
             flash("Password updated.", category='success')
             return redirect(url_for('accounts.account'))
@@ -146,13 +150,14 @@ def update_password():
             return redirect(url_for('accounts.update_password'))
     return render_template('accounts/edit.html', form=form, action="Update")
 
+
 @login_required
 @accounts_bp.route('/delete_account', methods=['GET', 'POST'])
 def delete_account():
     user = User.query.filter_by(id=current_user.id).first()
     form = DeleteAccountForm()
     if form.validate_on_submit():
-        if user.password == form.password.data:
+        if user.check_password(form.password):
             Log.query.filter_by(userid=current_user.id).delete()
             Post.query.filter_by(userid=current_user.id).delete()
             UserCommunity.query.filter_by(userid=current_user.id).delete()
@@ -161,7 +166,10 @@ def delete_account():
             UserHabits.query.filter_by(userid=current_user.id).delete()
             HabitLog.query.filter_by(userid=current_user.id).delete()
             WorkoutPlan.query.filter_by(user_id=current_user.id).delete()
+            WaterLog.query.filter_by(userid=current_user.id).delete()
+            SecurityLog.query.filter_by(user_id=current_user.id).delete()
             User.query.filter_by(id=current_user.id).delete()
+
 
             db.session.commit()
             logout_user()
@@ -169,18 +177,33 @@ def delete_account():
         else:
             flash("Password incorrect.")
             return redirect(url_for('accounts.delete_account'))
-    else:
-        print("form invalid!!!!!!!")
-        print(form.errors)
     return render_template('accounts/edit.html', form=form, action="Delete")
 
 
+# plotting the users weight graph
 # Account Route w BMI and Calorie calculation form
 @accounts_bp.route('/account', methods=['GET', 'POST'])
 @login_required
 def account():
-    
     form = CalculatorForm()
+
+    user_progress = UserProgress.query.filter_by(user_id=current_user.id).all()
+
+    dates = [entry.date for entry in user_progress]
+    weights = [entry.weight for entry in user_progress]
+
+    fig, ax = plt.subplots()
+    ax.plot(dates, weights, marker="o", linestyle ="-", color="g")
+
+    ax.set_xlabel('Date')
+    ax.set_ylabel('Weight (kg)')
+    ax.set_title('User Weight Progress')
+
+    img = BytesIO()
+    plt.savefig(img, format='png')
+    img.seek(0)
+    img_b64 = base64.b64encode(img.getvalue()).decode('utf-8')
+    img.close()
 
     # initialize
     bmi = None
@@ -213,7 +236,7 @@ def account():
             bmr = 10 * weight + 6.25 * height_cm - 5 * age - 161
 
         # TDEE
-        activity_factors = {1:1.2, 2:1.375, 3:1.55, 4:1.725, 5:1.9}
+        activity_factors = {1: 1.2, 2: 1.375, 3: 1.55, 4: 1.725, 5: 1.9}
         tdee = bmr * activity_factors.get(activity_level, 1.2)
         if goal == 'lose':
             tdee -= 500
@@ -236,16 +259,29 @@ def account():
 
     elif session.get('calc'):
         data = session['calc']
-        form.age.data         = data['age']
-        form.height.data      = data['height_cm']
-        form.weight.data      = data['weight']
-        form.gender.data      = data['gender']
-        form.activity.data    = data['activity']
-        form.goal.data        = data['goal']
-        bmi       = data['bmi']
-        status    = data['status']
-        calories  = data['calories']
-        goal      = data['goal']
+        form.age.data = data['age']
+        form.height.data = data['height_cm']
+        form.weight.data = data['weight']
+        form.gender.data = data['gender']
+        form.activity.data = data['activity']
+        form.goal.data = data['goal']
+        bmi = data['bmi']
+        status = data['status']
+        calories = data['calories']
+        goal = data['goal']
+
+    # Reuse data for user progress
+    currentUserProgress = UserProgress.query.filter_by(user_id=current_user.id, date=datetime.utcnow().date()).first()
+    if currentUserProgress:
+        currentUserProgress.weight = form.weight.data
+    else:
+        userProgress = UserProgress(
+            user_id=current_user.id,
+            date=datetime.utcnow().date(),
+            weight=form.weight.data
+        )
+        db.session.add(userProgress)
+    db.session.commit()
 
     return render_template(
         'accounts/account.html',
@@ -253,5 +289,6 @@ def account():
         bmi=bmi,
         status=status,
         calories=calories,
-        goal=goal
+        goal=goal,
+        img_b64=img_b64
     )
