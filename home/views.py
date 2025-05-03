@@ -9,6 +9,10 @@ from sqlalchemy import asc
 from config import UserHabits, User, db, Habit, HabitLog
 from home.forms import HabitCreatorForm, HabitEditorForm
 
+from cryptography.fernet import Fernet
+from hashlib import scrypt
+import base64
+
 PALETTE = ["#1A7352", "#358C4B", "#3FA64E", "#AED914"]
 home_bp = Blueprint('home', __name__, template_folder='home')
 
@@ -25,7 +29,7 @@ def home():
     # Get all user habits and render them
     all_habits = UserHabits.query.order_by(asc('id')).filter_by(userid=current_user.get_id()).all()
     # This is to pass all the users habits to the edit list for them to be able to be edited
-    form_edit.habits.choices = [(habits.habit.id, habits.habit.name) for habits in all_habits]
+    form_edit.habits.choices = [(habits.habit.id, decrypt_name(habits.habit)) for habits in all_habits]
 
     print(f"All Habits: {len(all_habits)}")
 
@@ -39,7 +43,8 @@ def home():
     week_dates = [monday + timedelta(days=i) for i in range(7)]
 
     return render_template('home/home.html', form_create=form_create, form_edit=form_edit, habits=all_habits,
-                           habits_num=habits_num, week_dates=week_dates, streak=current_user.current_streak, xp=current_user.xp)
+                           habits_num=habits_num, week_dates=week_dates, streak=current_user.current_streak, xp=current_user.xp,
+                           decrypt_name=decrypt_name)
 
 
 @home_bp.route('/create_habit', methods=['POST', 'GET'], strict_slashes=False)
@@ -65,8 +70,9 @@ def create_habit():
     habits_num = len(all_habits)
 
     if form_create.validate_on_submit():
+
         # See if a Habit with this name already exists
-        habit = Habit.query.filter_by(name=form_create.name.data).first()
+        habit = Habit.query.filter_by(name=encrypt_name(form_create.name.data)).first()
 
         if habit:
             # Link existing habit if not already linked
@@ -83,7 +89,7 @@ def create_habit():
 
             # Create the new Habit
             habit = Habit(
-                name=form_create.name.data,
+                name=encrypt_name(form_create.name.data),
                 color=next_color,
                 image_filename=form_create.image_filename.data
             )
@@ -110,7 +116,8 @@ def create_habit():
             habits=all_habits,
             habits_num=habits_num,
             week_dates=week_dates,
-            xp=current_user.xp
+            xp=current_user.xp,
+            decrypt_name=decrypt_name
         )
 
     # On initial GET or validation failure, just render the list
@@ -121,7 +128,8 @@ def create_habit():
         habits=all_habits,
         habits_num=habits_num,
         week_dates=week_dates,
-        xp=current_user.xp
+        xp=current_user.xp,
+        decrypt_name=decrypt_name
     )
 
 
@@ -137,7 +145,7 @@ def edit_habit():
     habit_id = int(form_edit.habits.data)
     habit = Habit.query.get_or_404(habit_id)
 
-    habit.name = form_edit.name.data
+    habit.name = encrypt_name(form_edit.name.data)
     habit.image_filename = form_edit.image_filename.data
 
     HabitLog.query \
@@ -169,9 +177,10 @@ def edit_habit():
         habits=user_habits,
         habits_num=habits_num,
         week_dates=week_dates,
-        xp = current_user.xp
+        xp = current_user.xp,
+        decrypt_name=decrypt_name
     )
-    # form_edit.habits.choices = [(habits.habit.id, habits.habit.name) for habits in user_habits]
+    # form_edit.habits.choices = [(habits.habit.id, decrypt_name(habit)) for habits in user_habits]
 
     # habits_num = len(user_habits)
 
@@ -193,7 +202,7 @@ def edit_habit():
     #     db.session.commit()
 
     #     user_habits = UserHabits.query.order_by(asc('id')).filter_by(userid=current_user.get_id()).all()
-    #     form_edit.habits.choices = [(habits.habit.id, habits.habit.name) for habits in user_habits]
+    #     form_edit.habits.choices = [(habits.habit.id, decrypt_name(habit)) for habits in user_habits]
 
     #     habits_num = len(user_habits)
     #     return render_template('partials/habit_list.html', form_create=form_create, form_edit=form_edit, habits=user_habits, habits_num=habits_num, week_dates=week_dates)
@@ -234,10 +243,10 @@ def delete_habit():
     user_habits = UserHabits.query.order_by(asc('id')).filter_by(userid=current_user.get_id()).all()
     habits_num = len(user_habits)
 
-    form_edit.habits.choices = [(h.habit.id, h.habit.name) for h in user_habits]
+    form_edit.habits.choices = [(h.habit.id, decrypt_name(h.habit)) for h in user_habits]
 
     return render_template('partials/habit_list.html', form_create=form_create, form_edit=form_edit, habits=user_habits,
-                           habits_num=habits_num, week_dates=week_dates, xp=current_user.xp)
+                           habits_num=habits_num, week_dates=week_dates, xp=current_user.xp, decrypt_name=decrypt_name)
 
 
 @home_bp.route('/log_habit', methods=['POST'])
@@ -286,3 +295,27 @@ def log_habit():
 
     return render_template('partials/habit_logger.html', habitid=habitid, date=log_date, completed=completed,
                            xp=current_user.xp)
+
+def encrypt_name(name):
+    # Declaring values used for encrypting the habit name
+    key = scrypt(password=str(current_user.password).encode(), salt=str(current_user.salt).encode(), n=2048, r=8,
+                 p=1, dklen=32)
+    # Declaring the key and cipher for encrypting
+    encoded_key = base64.b64encode(key)
+    cipher = Fernet(encoded_key)
+
+    # Encrypting the name
+    encoded_name = name.encode()
+    encrypted_name = cipher.encrypt(encoded_name)
+    # The encrypted name needs to be decoded so it can be stored
+    encrypted_name_decoded = encrypted_name.decode()
+    return encrypted_name_decoded
+
+
+# Declaring a method to decrypt a habit's name
+def decrypt_name(habit):
+    key = scrypt(password=str(current_user.password).encode(), salt=str(current_user.salt).encode(), n=2048, r=8, p=1,
+                dklen=32)
+    encoded_key = base64.b64encode(key)
+    cipher = Fernet(encoded_key)
+    return (cipher.decrypt(habit.name)).decode()

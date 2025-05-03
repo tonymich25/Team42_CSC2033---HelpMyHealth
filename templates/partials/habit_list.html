@@ -4,7 +4,7 @@
         <div class="habit-row">
           <div class="habit-info">
             <span class="habit-emoji">{{ habit.habit.image_filename }}</span>
-            <span class="habit-name">{{ habit.habit.name }}</span>
+            <span class="habit-name">{{ decrypt_name(habit.habit) }}</span>
           </div>
            <div class="habit-logger">
             {% for d in week_dates %}
@@ -18,7 +18,7 @@
             {% endfor %}
           </div>
            <div class="habit-actions">
-            <button class="habit-edit-btn" data-habit-id="{{ habit.habit.id }}" data-habit-name="{{ habit.habit.name }}" data-habit-emoji="{{ habit.habit.image_filename }}">
+            <button class="habit-edit-btn" data-habit-id="{{ habit.habit.id }}" data-habit-name="{{ decrypt_name(habit.habit) }}" data-habit-emoji="{{ habit.habit.image_filename }}">
               <i class="bi bi-pencil-fill"></i>
             </button>
             <button
