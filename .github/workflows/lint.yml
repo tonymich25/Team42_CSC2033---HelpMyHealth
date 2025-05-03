@@ -1,0 +1,36 @@
+name: Linting
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v2
+
+    - name: Set up Node.js
+      uses: actions/setup-node@v2
+      with:
+        node-version: '16'
+
+    - name: Install dependencies
+      run: |
+        npm install
+
+    # Run HTMLHint for HTML files
+    - name: Lint HTML files
+      run: |
+        npm run lint:html
+
+    # Run Stylelint for CSS files
+    - name: Lint CSS files
+      run: |
+        npm run lint:css
