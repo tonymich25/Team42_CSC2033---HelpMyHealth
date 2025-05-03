@@ -2,7 +2,7 @@
         id="community-join-button{{ community_id }}"
 
         hx-post="{{ url_for('community.join_community') }}"
-        hx-vals='{"community_id": "{{ community_id }}"}'
+        hx-vals="{'community_id': '{{ community_id }}'}"
         hx-swap="outerHTML"
         class="btn btn-secondary
         {% if community.user_is_joined(current_user.get_id(), community_id) %}
