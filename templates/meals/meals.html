@@ -14,234 +14,123 @@
 {% endblock %}
 
 {% block content %}
- <style>
-   :root {
-     --green: #00703C;
-     --green-light: #0B6E4F;
-     --gray-light: #F5F5F5;
-     --gray-border: #E0E0E0;
-     --blue: #2196F3;
-     --gray-icon: #CCCCCC;
-   }
-   * { box-sizing: border-box; margin:0; padding:0; }
-   body { background: #F7F7F7; color: #333; padding: 20px; }
-   .header {
-     background: var(--green);
-     color: white;
-     border-radius: 12px;
-     padding: 24px;
-     display: flex;
-     justify-content: space-around;
-     margin-bottom: 32px;
-   }
-   .header .stat { text-align: center; }
-   .header .stat .value { font-size: 24px; font-weight: 500; }
-   .header .stat .label { font-size: 12px; text-transform: uppercase; opacity: .8; }
-   .main { display: flex; gap: 32px; }
-   .meals { flex: 2; }
-   .meals h1 { font-size: 20px; margin-bottom: 4px; }
-   .meals .date { font-size: 14px; color: #666; margin-bottom: 16px; }
-   .meal-card {
-     background: white;
-     border-radius: 8px;
-     box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-     padding: 16px;
-     margin-bottom: 24px;
-   }
-   .meal-card header {
-     display: flex;
-     justify-content: space-between;
-     align-items: center;
-     margin-bottom: 12px;
-   }
-   .meal-card h2 { color: var(--green); font-size: 18px; }
-   .meal-card .meal-cal { color: var(--green); font-weight: 500; }
-   .meal-card .icons .material-icons { cursor: pointer; margin-left: 8px; vertical-align: middle; }
-   .meal-items {
-     list-style: none;
-     margin-bottom: 8px;
-   }
-   .meal-items li {
-     display: flex;
-     justify-content: space-between;
-     padding: 6px 0;
-     border-bottom: 1px solid var(--gray-border);
-   }
-   .meal-items li:last-child { border-bottom: none; }
-   .add-form {
-     display: none;
-     margin-top: 8px;
-     gap: 8px;
-     align-items: center;
-   }
-   .add-form input {
-     padding: 6px 8px;
-     border: 1px solid var(--gray-border);
-     border-radius: 4px;
-     flex: 1;
-   }
-   .add-form button {
-     padding: 6px 12px;
-     border: none;
-     background: var(--green);
-     color: white;
-     border-radius: 4px;
-     cursor: pointer;
-   }
-   .add-form .cancel-btn { background: #aaa; }
-   /* water card */
-   .water-card {
-     flex: 1;
-     background: white;
-     border-radius: 8px;
-     box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-     padding: 16px;
-   }
-   .water-card header {
-     border-left: 4px solid var(--green);
-     padding-left: 8px;
-     margin-bottom: 16px;
-   }
-   .water-card header h2 { font-size: 18px; text-transform: lowercase; }
-   .water-card header .sub { font-size: 12px; color: #666; }
-   .water-grid {
-     display: grid;
-     grid-template-columns: repeat(2, 1fr);
-     gap: 16px;
-     justify-items: center;
-     margin-bottom: 16px;
-   }
-   .glass {
-     font-size: 40px;
-     cursor: pointer;
-     user-select: none;
-   }
-   .glass.empty { color: var(--gray-icon); }
-   .glass.full  { color: var(--blue); }
-   .water-stats { text-align: center; font-size: 14px; margin-bottom: 8px; }
-   .legend {
-     display: flex;
-     align-items: center;
-     font-size: 12px;
-     color: #666;
-     justify-content: center;
-   }
-   .legend .material-icons { margin-right: 4px; font-size: 16px; color: var(--gray-icon); }
- </style>
+  <h1>Meals</h1>
 
- <!-- Top stats -->
- <div class="header">
-   <div class="stat">
-     <div class="material-icons">track_changes</div>
-     <div class="value" id="goal">1 500 kcal</div>
-     <div class="label">Goal</div>
-   </div>
-   <div class="stat">
-     <div class="material-icons">restaurant</div>
-     <div class="value" id="eaten">0 kcal</div>
-     <div class="label">Eaten</div>
-   </div>
-   <div class="stat">
-     <div class="material-icons">fastfood</div>
-     <div class="value" id="left">1 500 kcal</div>
-     <div class="label">Left</div>
-   </div>
- </div>
+  <div class="container">
 
-
- <div class="main">
-   <!-- Meals -->
-   <div class="meals">
-     <h1>Today's Meals</h1>
-     <div class="date" id="today"></div>
-
-
-     <!-- Breakfast -->
-     <div class="meal-card" data-meal="breakfast">
-       <header>
-         <h2>Breakfast</h2>
-         <div>
-           <span class="meal-cal">0 kcal</span>
-           <span class="material-icons add-icon" title="Add item">add_circle</span>
-         </div>
-       </header>
-       <ul class="meal-items"></ul>
-       <div class="add-form">
-         <input type="text" class="item-name" placeholder="Item name">
-         <input type="number" class="item-cal" placeholder="Calories">
-         <button class="add-btn">Add</button>
-         <button class="cancel-btn">Cancel</button>
+     <!-- Top stats -->
+     <div class="header">
+       <div class="stat">
+         <div class="material-icons">track_changes</div>
+         <div class="value" id="goal">1 500 kcal</div>
+         <div class="label">Goal</div>
+       </div>
+       <div class="stat">
+         <div class="material-icons">restaurant</div>
+         <div class="value" id="eaten">0 kcal</div>
+         <div class="label">Eaten</div>
+       </div>
+       <div class="stat">
+         <div class="material-icons">fastfood</div>
+         <div class="value" id="left">1 500 kcal</div>
+         <div class="label">Left</div>
        </div>
      </div>
 
 
-     <!-- Lunch -->
-     <div class="meal-card" data-meal="lunch">
-       <header>
-         <h2>Lunch</h2>
-         <div>
-           <span class="meal-cal">0 kcal</span>
-           <span class="material-icons add-icon" title="Add item">add_circle</span>
-         </div>
-       </header>
-       <ul class="meal-items"></ul>
-       <div class="add-form">
-         <input type="text" class="item-name" placeholder="Item name">
-         <input type="number" class="item-cal" placeholder="Calories">
-         <button class="add-btn">Add</button>
-         <button class="cancel-btn">Cancel</button>
-       </div>
-     </div>
+     <div class="main">
+       <!-- Meals -->
+       <div class="meals-section">
+         <h2>Today's Meals</h2>
+         <div class="date" id="today"></div>
 
 
-     <!-- Dinner -->
-     <div class="meal-card" data-meal="dinner">
-       <header>
-         <h2>Dinner</h2>
-         <div>
-           <span class="meal-cal">0 kcal</span>
-           <span class="material-icons add-icon" title="Add item">add_circle</span>
-         </div>
-       </header>
-       <ul class="meal-items"></ul>
-       <div class="add-form">
-         <input type="text" class="item-name" placeholder="Item name">
-         <input type="number" class="item-cal" placeholder="Calories">
-         <button class="add-btn">Add</button>
-         <button class="cancel-btn">Cancel</button>
-       </div>
-     </div>
-   </div>
-
-
-   <!-- Water intake -->
-   <div class="water-card">
-     <header>
-       <h2>water intake</h2>
-       <div class="sub">
-        Goal
-        <input id="water-goal-input" 
-               type="number" 
-               min="0.5" 
-               step="0.1" 
-               value="{{ current_user.current_water / 1000 }}"
-               style="width:60px; text-align:right;">
-        L
-        <button id="set-goal-btn">Set</button>
-      </div>
+         <!-- Breakfast -->
+         <div class="meal-card" data-meal="breakfast">
+           <header>
+             <h3>Breakfast</h3>
+             <div>
+               <span class="meal-cal">0 kcal</span>
+               <span class="material-icons add-icon" title="Add item">add_circle</span>
+             </div>
            </header>
-     <div class="water-grid" id="water-grid">
-       <!-- JS will inject glasses here -->
-     </div>
-     <div class="water-stats" id="water-stats">0 ml / 3 000 ml</div>
-     <div class="legend">
-       <span class="material-icons">local_drink</span>
-       = 500 ml
-     </div>
-     <button id="set-water-btn">Update</button>
-   </div>
- </div>
+           <ul class="meal-items"></ul>
+           <div class="add-form">
+             <input type="text" class="item-name" placeholder="Item name">
+             <input type="number" class="item-cal" placeholder="Calories">
+             <button class="add-btn">Add</button>
+             <button class="cancel-btn">Cancel</button>
+           </div>
+         </div>
 
+
+         <!-- Lunch -->
+         <div class="meal-card" data-meal="lunch">
+           <header>
+             <h3>Lunch</h3>
+             <div>
+               <span class="meal-cal">0 kcal</span>
+               <span class="material-icons add-icon" title="Add item">add_circle</span>
+             </div>
+           </header>
+           <ul class="meal-items"></ul>
+           <div class="add-form">
+             <input type="text" class="item-name" placeholder="Item name">
+             <input type="number" class="item-cal" placeholder="Calories">
+             <button class="add-btn">Add</button>
+             <button class="cancel-btn">Cancel</button>
+           </div>
+         </div>
+
+
+         <!-- Dinner -->
+         <div class="meal-card" data-meal="dinner">
+           <header>
+             <h3>Dinner</h3>
+             <div>
+               <span class="meal-cal">0 kcal</span>
+               <span class="material-icons add-icon" title="Add item">add_circle</span>
+             </div>
+           </header>
+           <ul class="meal-items"></ul>
+           <div class="add-form">
+             <input type="text" class="item-name" placeholder="Item name">
+             <input type="number" class="item-cal" placeholder="Calories">
+             <button class="add-btn">Add</button>
+             <button class="cancel-btn">Cancel</button>
+           </div>
+         </div>
+       </div>
+
+
+       <!-- Water intake -->
+       <div class="water-card">
+         <header>
+           <h2>Water Intake</h2>
+           <div class="sub">
+            Goal
+            <input id="water-goal-input"
+                   type="number"
+                   min="0.5"
+                   step="0.1"
+                   value="{{ current_user.current_water / 1000 }}"
+                   style="width:60px; text-align:right;">
+             L
+            <button id="set-goal-btn" class="btn btn-set">Set</button>
+          </div>
+         </header>
+         <div class="water-grid" id="water-grid">
+           <!-- JS will inject glasses here -->
+         </div>
+         <div class="water-stats" id="water-stats">0 ml / 3 000 ml</div>
+         <div class="legend">
+           <span class="material-icons">local_drink</span>
+           = 500 ml
+         </div>
+         <button id="set-water-btn" class="btn btn-update">Update</button>
+       </div>
+     </div>
+  </div>
 
  <script>
    // --- date ---

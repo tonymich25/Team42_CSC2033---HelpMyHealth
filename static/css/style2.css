@@ -9,6 +9,10 @@
     --greenSecondary: #358C4B;
     --greenDark: #1A7352;
     --dark: #0B1717;
+    --gray-light: #F5F5F5;
+    --gray-border: #E0E0E0;
+    --blue: #2196F3;
+    --gray-icon: #CCCCCC;
     --topperFontSize: clamp(0.8125rem, 1.6vw, 1rem);
     --headerFontSize: clamp(1.9375rem, 3.9vw, 3.0625rem);
     --sectionPadding: clamp(3.75rem, 7.82vw, 6.25rem) 1rem;
@@ -854,7 +858,7 @@ ul li {
 }
 
 .communities .btn-create:hover {
-    background-color: var(--greenHighlight);
+    color: var(--greenHighlight);
 }
 
 .communities .joined-section {
@@ -1102,6 +1106,187 @@ ul li {
         width: auto;
         overflow-x: auto;
     }
+}
+
+
+/* --------- Meals Page ---------- */
+
+.meals .container {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 40px;
+    max-width: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 20px;
+    overflow-x: hidden;
+    box-sizing: border-box;
+}
+
+.meals { background: #F7F7F7; color: #333; padding: 20px; }
+
+.meals .header {
+ background: var(--greenSecondary);
+ color: white;
+ border-radius: 12px;
+ padding: 24px;
+ display: flex;
+ justify-content: space-around;
+ margin-bottom: 32px;
+}
+
+.meals .header .stat { text-align: center; }
+
+.meals .header .stat .value { font-size: 24px; font-weight: 500; }
+
+.meals .header .stat .label { font-size: 12px; text-transform: uppercase; opacity: .8; }
+
+.meals .main { display: flex; gap: 32px; }
+
+.meals .meals-section { flex: 2; }
+
+.meals .meals-section .date { font-size: 14px; color: #666; margin-bottom: 16px; }
+
+.meals .meal-card {
+ background: white;
+ border-radius: 8px;
+ box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+ padding: 16px;
+ margin-bottom: 24px;
+}
+
+.meals .meal-card header {
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ margin-bottom: 12px;
+}
+
+.meals .meal-card h3 { color: var(--greenSecondary); font-size: 18px; }
+
+.meals .meal-card .meal-cal { color: var(--greenSecondary); font-weight: 500; }
+
+.meals .meal-card .icons .material-icons { cursor: pointer; margin-left: 8px; vertical-align: middle; }
+
+.meals .meal-items {
+ list-style: none;
+ margin-bottom: 8px;
+}
+
+.meals .meal-items li {
+ display: flex;
+ justify-content: space-between;
+ padding: 6px 0;
+ border-bottom: 1px solid var(--gray-border);
+}
+
+.meals .meal-items li:last-child { border-bottom: none; }
+
+.meals .add-form {
+ display: none;
+ margin-top: 8px;
+ gap: 8px;
+ align-items: center;
+}
+
+.meals .add-form input {
+ padding: 6px 8px;
+ border: 1px solid var(--gray-border);
+ border-radius: 4px;
+ flex: 1;
+}
+
+.meals .add-form button {
+ padding: 6px 12px;
+ border: none;
+ background: var(--greenPrimary);
+ color: white;
+ border-radius: 4px;
+ cursor: pointer;
+}
+
+.meals .add-form .cancel-btn { background: #aaa; }
+
+/* water card */
+.meals .water-card {
+ flex: 1;
+ background: white;
+ border-radius: 8px;
+ box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+ padding: 16px;
+}
+
+.meals .water-card header {
+ border-left: 4px solid var(--greenPrimary);
+ padding-left: 8px;
+ margin-bottom: 16px;
+}
+
+.meals .water-card header .sub {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.meals .sub .btn-set {
+    background-color: var(--greenSecondary);
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    text-decoration: none;
+    align-items: center;
+    margin-left: 10px;
+}
+
+.meals .sub .btn-set:hover {
+    background-color: var(--greenHighlight);
+}
+
+.meals .water-grid {
+ display: grid;
+ grid-template-columns: repeat(2, 1fr);
+ gap: 16px;
+ justify-items: center;
+ margin-bottom: 16px;
+}
+
+.meals .glass {
+ font-size: 40px;
+ cursor: pointer;
+ user-select: none;
+}
+
+.meals .glass.empty { color: var(--gray-icon); }
+
+.meals .glass.full  { color: var(--blue); }
+
+.meals .water-stats { text-align: center; font-size: 14px; margin-bottom: 8px; }
+
+.meals .legend {
+ display: flex;
+ align-items: center;
+ font-size: 12px;
+ color: #666;
+ justify-content: center;
+}
+
+.meals .legend .material-icons { margin-right: 4px; font-size: 16px; color: var(--gray-icon); }
+
+.meals .btn-update {
+    background-color: var(--greenSecondary);
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    text-decoration: none;
+    align-items: center;
+    margin-top: 20px;
+}
+
+.meals .btn-update:hover {
+    background-color: var(--greenHighlight);
 }
 
 
