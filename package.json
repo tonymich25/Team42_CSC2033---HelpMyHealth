@@ -1,0 +1,28 @@
+{
+  "name": "helpmyhealth",
+  "version": "1.0.0",
+  "description": "**dock# CSC2033_Team42_24-25**",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "lint:html": "htmlhint \"templates/**/*.html\"",
+    "lint:css": "stylelint \"static/css/*.css\""
+
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/newcastleuniversity-computing/CSC2033_Team42_24-25.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/newcastleuniversity-computing/CSC2033_Team42_24-25/issues"
+  },
+  "homepage": "https://github.com/newcastleuniversity-computing/CSC2033_Team42_24-25#readme",
+  "devDependencies": {
+    "htmlhint": "^1.1.4",
+    "stylelint": "^16.19.1",
+    "stylelint-config-standard": "^38.0.0"
+  }
+}
