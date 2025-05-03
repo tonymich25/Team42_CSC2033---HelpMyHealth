@@ -861,10 +861,10 @@ ul li {
     margin-bottom: 30px;
 }
 
-.communities .explore-section #community-list-container {
+.communities .explore-section {
     display: flex;
     flex-direction: column;
-    gap: 30px;
+    gap: 10px;
 }
 
 .communities .filter {
@@ -901,6 +901,10 @@ ul li {
     width: 100%;
     box-sizing: border-box;
     overflow-x: hidden;
+}
+
+.communities .community-cards .filter {
+    grid-column: 1 / -1;
 }
 
 .communities .card {
@@ -1004,10 +1008,38 @@ ul li {
     box-sizing: border-box;
 }
 
+.community .community-banner {
+    position: relative;
+    background-size: cover;
+    background-position: center;
+    height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 30px;
+    padding: 20px;
+    color: white;
+}
+
+.community .community-banner .overlay-content {
+    background-color: rgba(0, 0, 0, 0.5);
+    padding: 20px 30px;
+    border-radius: 12px;
+    max-width: 90%;
+    text-align: center;
+}
+
+.community .community-banner h1 {
+    color: var(--white);
+}
+
 .community .community-header {
     display: flex;
     gap: 20px;
     align-items: center;
+    justify-content: center;
     margin-bottom: 20px;
 }
 
@@ -1021,7 +1053,7 @@ ul li {
     margin: 0;
 }
 
-.community .community-banner {
+.community .community-summary {
     background-color: var(--greenSecondary);
     color: white;
     padding: 20px;
