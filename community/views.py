@@ -25,6 +25,77 @@ community_bp = Blueprint('community', __name__, template_folder='templates')
 def explore():
     form_create = CommunityCreatorForm()
     form_filter = CommunityFilterForm()
+
+    test_user = User.query.filter_by(firstname='Test').first()
+    if not test_user:
+        test_user = User(
+            email='testuser@example.com',
+            firstname='Test',
+            lastname='User',
+            password='password123',
+            phone='9951234567',
+            #height=175,
+            #weight=70,
+            #age=20,
+            #gender='Male'
+        )
+
+        db.session.add(test_user)
+        db.session.commit()
+
+    if Community.query.count() == 0:
+        db.session.add(Community(
+            name="Body Improvement Club",
+            description="Push your limits every day and improve your body strength with daily gym challenges!",
+            daily_challenge="Complete a 1 hour strength workout of your choice.",
+            image_filename="gym.jpeg",
+            difficulty="advanced",
+            category="exercise",
+            creatorid=test_user.id
+        ))
+
+        db.session.add(Community(
+            name="Mindful Meditation",
+            description="Did you know that meditating everyday is proven to reduce stress and anxiety? Breathe and reflect with us daily, and improve your mental health!",
+            daily_challenge="10 minutes of mindful breathing in the morning and evening.",
+            image_filename="meditate.jpg",
+            difficulty="beginner",
+            category="meditation",
+            creatorid=test_user.id
+        ))
+
+        db.session.add(Community(
+            name="Yoga Lovers",
+            description="Want to try yoga but don't know where to start? Join our community and get tips and advice from long-time yoga enthusiasts and experts!.",
+            daily_challenge="15 minutes of yoga every morning after waking up!",
+            image_filename="yoga.jpg",
+            difficulty="beginner",
+            category="yoga",
+            creatorid=test_user.id
+        ))
+
+        db.session.add(Community(
+            name="Fibre Fanatics",
+            description="One of the most pressing dietary issues among the younger generation today is the lack of fibre in diets. Our community provides helpful advice on how to incorporate more fibre into your diet!",
+            daily_challenge="Increase dietary fibre intake to 30 grams per day.",
+            image_filename="diet.jpg",
+            difficulty="intermediate",
+            category="diet",
+            creatorid=test_user.id
+        ))
+
+        db.session.add(Community(
+            name="Sleep Well",
+            description="This community provides support and guidance for those who have trouble getting enough sleep.",
+            daily_challenge="Get 8 hours of sleep every night.",
+            image_filename="default_community_banner.png",
+            difficulty="beginner",
+            category="lifestyle",
+            creatorid=test_user.id
+        ))
+
+        db.session.commit()
+
     # All the communities except those that are joined or created by the user
     communities = Community.query.filter(Community.creatorid != current_user.get_id()).filter(Community.id.notin_(db.session.query(UserCommunity.communityid).filter(UserCommunity.userid == current_user.get_id()))).all()
     joined_communities = Community.query.join(UserCommunity, Community.id == UserCommunity.communityid).filter(UserCommunity.userid == current_user.get_id()).filter(Community.creatorid != current_user.get_id()).all()
@@ -161,8 +232,21 @@ def community(community_id):
     # Retrieving all posts from the database
     posts = Post.query.filter_by(communityid=community_id).all()
 
+    # Retrieve number of users in the community
+    member_count = UserCommunity.query.filter_by(communityid=community_id).count()
+
     # Rendering the community template and passing the required variables
-    return render_template('communities/community.html', community_id=community_id, community=community, in_community=in_community, user=current_user, posts=posts, decrypt_title=decrypt_title, decrypt_body=decrypt_body)
+    return render_template(
+        'communities/community.html',
+        community_id=community_id,
+        community=community,
+        in_community=in_community,
+        user=current_user,
+        posts=posts,
+        decrypt_title=decrypt_title,
+        decrypt_body=decrypt_body,
+        member_count=member_count
+    )
 
 
 

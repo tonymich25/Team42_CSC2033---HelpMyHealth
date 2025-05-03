@@ -14,19 +14,22 @@
 
 {% block content %}
 
-    <h1>{{ community.name }}</h1>
-
     <div class="container">
 
         <!-- Displays community members and classification. -->
-        <div class="community-header">
-            <p> X members</p>
-            <p class="community-label">{{ community.difficulty }}</p>
-            <p class="community-label">{{ community.category }}</p>
+        <div class="community-banner" style="background-image: url('{{ url_for('static', filename='images/community/' + community.image_filename) }}');">
+            <div class="overlay-content">
+                <h1>{{ community.name }}</h1>
+                <div class="community-header">
+                    <p>{{ member_count }} member{{ 's' if member_count != 1 else '' }}</p>
+                    <p class="community-label">{{ community.difficulty }}</p>
+                    <p class="community-label">{{ community.category }}</p>
+                </div>
+            </div>
         </div>
 
         <!-- Displays community description and daily challenge. -->
-        <div class="community-banner">
+        <div class="community-summary">
             <h2>Description</h2>
             <p> {{ community.description }}</p>
             <h2>Daily Challenge</h2>
