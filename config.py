@@ -1,6 +1,3 @@
-from email.policy import default
-
-from argon2.exceptions import HashingError
 from flask import Flask
 import base64
 import secrets
@@ -15,8 +12,6 @@ from flask_login import UserMixin, LoginManager
 from dotenv import load_dotenv
 import pyotp
 import os
-
-from sqlalchemy.orm import foreign
 
 # Loading the env file
 load_dotenv()
@@ -63,8 +58,34 @@ db = SQLAlchemy(app, metadata=metadata)
 migrate = Migrate(app, db)
 
 # Database tables
-
 class User(db.Model, UserMixin):
+    """
+       Creates a user in the app to be added to the database.
+
+        Attributes:
+            id                  Unique identifier for the user
+            email               User's email address
+            password            User's password to ensure security when logging in
+            firstname           The user's first name
+            lastname            The user's surname
+            phone               The user's phone number
+            role                The user's role in the application for role-based access
+            multifactorkey      The user's unique key used for multifactor authentication
+            multifactorenabled  A boolean attribute to tell if the user has enabled multifactor authentication
+            salt                A unique string for use when encrypting
+            active              A boolean attribute to tell if the user has logged in yet
+            xp                  A count of how much xp the user has gained so their level can be calculated
+            current_water       The user's current daily water goal
+            current_streak      The number of days the user has consecutively logged in
+            height              The height that the user has given
+            weight              The weight that the user has given
+            start_weight        The weight that the user will be starting at
+            weight_goal         The weight that the user has chose to aim for
+            age                 The age of the user
+            gender              The gender of the user
+            avatar              The avatar picture that the user has chosen
+            calorie_goal        The number of calories the user has chosen to aim for
+       """
     __tablename__ = 'users'
 
     id = db.Column(db.Integer, primary_key=True)
@@ -133,12 +154,29 @@ class User(db.Model, UserMixin):
 
     @login_manager.user_loader
     def load_user(id):
+        """
+            Returns a user from the database.
+
+            :param id: The ID of the user to find
+            :return: The ids corresponding record in the database
+        """
         return User.query.get(int(id))
 
     def get_id(self):
+        """
+            Returns user's id
+
+            :return: The user's id
+        """
         return int(self.id)
 
     def check_password(self, password):
+        """
+            Checks if the given password matches the stored hashed password
+
+            :param password: The password the user entered
+            :return: Boolean value depending on if the password is correct
+        """
         # An incorrect password hash will return an error
         try:
             correctPassword = passwordHasher.verify(self.password, password)
@@ -148,11 +186,27 @@ class User(db.Model, UserMixin):
 
     # Declaring a method for generating a log
     def generate_log(self):
+        """
+            Creates a Log for a user
+        """
         user_log = Log(self.id)
         self.log = user_log
         db.session.commit()
 
 class Log(db.Model):
+    """
+        Creates a Log in the app to be added to the database.
+
+        Attributes:
+            id                  A unique identifier for a log
+            userid              A foreign key to identifier what user the log belongs to
+            registration        The date that the user registered their account
+            latestlogin         The date of the user's last login
+            previouslogin       The data of the user's last login before latestlogin
+            latestIP            The last IP address that the user logged in with
+            previousIP          The last IP address that the user logged in with before latestIP
+    """
+
     __tablename__ = 'logs'
 
     # Declaring the fields for the log table
@@ -172,6 +226,18 @@ class Log(db.Model):
 
 
 class SecurityLog(db.Model):
+    """
+        Creates a SecurityLog in the app to be added to the database.
+
+        Attributes:
+            id              A unique identifier for the security log
+            user_id         A foreign key to identify the log's user
+            event_type      The type of event that the log is for
+            description     A short description of the event
+            ip_address      The IP address that the event came from
+            timestamp       The time that the event occurred
+            type            The type of log
+    """
     __tablename__ = 'security_logs'
 
     id = db.Column(db.Integer, primary_key=True)
@@ -185,6 +251,17 @@ class SecurityLog(db.Model):
 
 
 class Post(db.Model):
+    """
+        Creates a Post in the app to be added to the database.
+
+        Attributes:
+            id              A unique identifier for the post
+            userid          A foreign key to identify the post's user
+            communityid     A foreign key to identify what community the post belongs to
+            created         The date that the post was created
+            title           The title of the post
+            body            The main body of the post
+    """
     __tablename__ = 'posts'
     # Declaring the fields for the posts table
     id = db.Column(db.Integer, primary_key=True)
@@ -205,6 +282,19 @@ class Post(db.Model):
         self.body = body
 
 class Community(db.Model):
+    """
+            Creates a Community in the app to be added to the database.
+
+            Attributes:
+                id                  A unique identifier for the community
+                name                The name of the community
+                description         A short description of the community
+                daily_challenge     The daily challenge for the community's members
+                image_filename      The image will be shown for the community
+                difficulty          The difficulty level of the community
+                category            The category that the community falls into
+                creatorid           A foreign key that identifies which user created the community
+    """
     __tablename__ = 'communities'
     # Declaring the fields for the communities table
     id = db.Column(db.Integer, primary_key=True)
@@ -219,6 +309,13 @@ class Community(db.Model):
     creatorid = db.Column(db.Integer, nullable=False)
 
     def user_is_joined(self, userid, communityid):
+        """
+            Checks if the given user has joined the given community
+
+            :param userid: The ID of the user
+            :param communityid: The ID of the community
+            :return: Boolean variable for if there is a record in UserCommunity with the given userid and communityid
+        """
         if UserCommunity.query.filter_by(userid=userid, communityid=communityid).first():
             return True
         else:
@@ -238,6 +335,13 @@ class Community(db.Model):
 
 
 class UserCommunity(db.Model):
+    """
+        Creates a linking table between a User and a Community
+
+        Attributes:
+            userid          A foreign key to identify the user
+            communityid          A foreign key to identify the community
+    """
     __tablename__ = 'userCommunity'
     userid = db.Column(db.Integer, db.ForeignKey('users.id'), primary_key=True)
     communityid = db.Column(db.Integer, db.ForeignKey('communities.id'), primary_key=True)
@@ -248,6 +352,15 @@ class UserCommunity(db.Model):
 
 
 class UserProgress(db.Model):
+    """
+        Creates a UserProgress object.
+
+        Attributes:
+            id              A unique identifier for the UserProgress
+            user_id         A foreign key to identify the corresponding user
+            date            The data that the object was created
+            weight          The weight that the user has given
+    """
     __tablename__ = "UserProgress"
 
     id = db.Column(db.Integer, primary_key=True)
@@ -256,6 +369,15 @@ class UserProgress(db.Model):
     weight = db.Column(db.Float)
 
 class Workout(db.Model):
+    """
+        Creates a Workout in the app to be added to the database.
+
+        Attributes:
+                id              A unique identifier for the workout
+                name            The name of the workout
+                difficulties    The difficulty of the workout
+                description     A short description of the workout
+    """
     __tablename__ = 'workouts'
     # Declaring the fields for the workouts table
     id = db.Column(db.Integer, primary_key=True)
@@ -264,6 +386,15 @@ class Workout(db.Model):
     description = db.Column(db.String(100), nullable=True)
 
 class WorkoutPlan(db.Model):
+    """
+        Creates a WorkoutPlan in the app to be added to the database.
+
+        Attributes:
+            id              A unique identifier for the plan
+            day             The day of the workout
+            user_id         A foreign key to identify the plan's user
+            workout_id      A foreign key to identify the workout
+    """
     __tablename__ = 'workoutPlans'
     # Declaring the fields for the workout plans table
     id = db.Column(db.Integer, primary_key=True)
@@ -275,6 +406,16 @@ class WorkoutPlan(db.Model):
 
 
 class Meal(db.Model):
+    """
+            Creates a Meal in the app to be added to the database.
+
+            Attributes:
+                id              A unique identifier for the meal
+                name            The name of the meal
+                calories        The number of calories that the meal contains
+                ingredients     The ingredients used to make the meal
+                meal_plan_id    A foreign key to identify what plan the meal belongs to
+        """
     __tablename__ = 'meals'
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), nullable=False)
@@ -291,6 +432,16 @@ class Meal(db.Model):
 
 
 class MealLog(db.Model):
+    """
+        Creates a MealLog in the app to be added to the database.
+
+        Attributes:
+            id              A unique identifier for the log
+            userid          A foreign key to identify the log's user
+            meal_id         A foreign key to identify the log's meal
+            calories        The number of calories logged
+            date            The date that the log is tracking for
+     """
     __tablename__ = 'meal_logs'
 
     id = db.Column(db.Integer, primary_key=True)
@@ -311,6 +462,14 @@ class MealLog(db.Model):
 
 
 class MealPlan(db.Model):
+    """
+        Creates a MealPlan in the app to be added to the database.
+
+        Attributes:
+            id              A unique identifier for the meal plan
+            total_calories  The combined calories of all meals in the plan
+            user_id         A foreign key to identify the plan's user
+    """
     __tablename__ = 'mealPlans'
     id = db.Column(db.Integer, primary_key=True)
     total_calories = db.Column(db.Integer, nullable=False)
@@ -325,6 +484,15 @@ class MealPlan(db.Model):
 
 
 class Habit(db.Model):
+    """
+        Creates a Habit in the app to be added to the database.
+
+        Attributes:
+            id              A unique identifier for the habit
+            name            The name of the habit
+            image_filename  The name of the corresponding image
+            color           The habit's corresponding colour
+    """
     __tablename__ = 'habits'
 
     id = db.Column(db.Integer, primary_key=True)
@@ -334,6 +502,14 @@ class Habit(db.Model):
 
 
 class UserHabits(db.Model):
+    """
+        Creates a linking table between users and habits
+
+        Attributes:
+            id              A unique identifier for the UserHabit
+            userid          A foreign key to identify the user
+            habitid         A foreign key to identify the habit
+    """
     __tablename__ = 'userHabits'
 
     id = db.Column(db.Integer, primary_key=True)
@@ -342,6 +518,13 @@ class UserHabits(db.Model):
     habit = db.relationship("Habit")
 
     def is_completed_for_day(self, userid, target_date):
+        """
+            Returns a user from the database.
+
+            :param userid: The ID of the user
+            :param target_date: The date to find along with the userid
+            :return: Boolean value depending on if the habit is recorded as completed
+        """
         log = HabitLog.query.filter_by(habitid=self.id, userid=userid, date=target_date).first()
         if log:
             return log.completed
@@ -350,6 +533,16 @@ class UserHabits(db.Model):
 
 
 class HabitLog(db.Model):
+    """
+            Creates a log for the habits
+
+            Attributes:
+                id              A unique identifier for the log
+                userid          A foreign key to identify the user
+                habitid         A foreign key to identify the habit
+                date            The date that the log is for
+                completed       A boolean variable to tell if the habit has been completed
+        """
     __tablename__ = 'habitLogs'
 
     id = db.Column(db.Integer, primary_key=True)
@@ -359,6 +552,15 @@ class HabitLog(db.Model):
     completed = db.Column(db.Boolean, nullable=False, default=False)
 
 class WaterLog(db.Model):
+    """
+        Creates a water log to track water intake
+
+        Attributes:
+            id              A unique identifier for the log
+            userid          A foreign key to identify the user
+            amount          The volume of water drank
+            date            The date that the log is for
+    """
     __tablename__ = 'water_logs'
 
     id = db.Column(db.Integer, primary_key=True)
