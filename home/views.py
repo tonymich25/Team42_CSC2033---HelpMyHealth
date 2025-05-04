@@ -18,7 +18,8 @@ home_bp = Blueprint('home', __name__, template_folder='home')
 # @login_required
 def home():
     """
-    This function is the route for the home page. Users can create, edit, and fill out habit trackers daily.
+    This function is the route for the home page. Users can create, edit,
+    and fill out habit trackers daily.
 
     returns A redirect to the home page displaying habit trackers.
     """
@@ -29,9 +30,11 @@ def home():
     print(f"User ID: {current_user.get_id()}")
 
     # Get all user habits and render them
-    all_habits = UserHabits.query.order_by(asc('id')).filter_by(userid=current_user.get_id()).all()
+    all_habits = (UserHabits.query.order_by(asc('id')).
+                  filter_by(userid=current_user.get_id()).all())
     # This is to pass all the users habits to the edit list for them to be able to be edited
-    form_edit.habits.choices = [(habits.habit.id, decrypt_name(habits.habit)) for habits in all_habits]
+    form_edit.habits.choices = [(habits.habit.id,
+                                 decrypt_name(habits.habit)) for habits in all_habits]
 
     print(f"All Habits: {len(all_habits)}")
 
@@ -44,7 +47,8 @@ def home():
     # Calculate the dates of the current week to then be printed on the log buttons
     week_dates = [monday + timedelta(days=i) for i in range(7)]
 
-    return render_template('home/home.html', form_create=form_create, form_edit=form_edit,
+    return render_template('home/home.html',
+                           form_create=form_create, form_edit=form_edit,
                            habits=all_habits, habits_num=habits_num, week_dates=week_dates,
                            streak=current_user.current_streak, xp=current_user.xp,
                            decrypt_name=decrypt_name)
@@ -204,7 +208,8 @@ def edit_habit():
     #     if habit :
 
     #         return render_template('partials/habit_list.html', form_create=form_create,
-    #                                form_edit=form_edit, habits=user_habits, habits_num=habits_num,
+    #                                form_edit=form_edit,
+    #                                habits=user_habits, habits_num=habits_num,
     #                                week_dates=week_dates)
 
     #     habit_to_update = Habit.query.get(form_edit.habits.data)
@@ -212,19 +217,24 @@ def edit_habit():
     #     # habit_to_update.color = form_edit.color.data
     #     habit_to_update.image_filename = form_edit.image_filename.data
 
-    #     HabitLog.query.filter_by(habitid=habit_to_update.id, userid=current_user.get_id()).delete()
+    #     HabitLog.query.filter_by(habitid=habit_to_update.id,
+    #     userid=current_user.get_id()).delete()
 
     #     #print({habit_to_update.name, habit_to_update.image_filename})
     #     db.session.commit()
 
-    #     user_habits = UserHabits.query.order_by(asc('id')).filter_by(userid=current_user.get_id()).all()
-    #     form_edit.habits.choices = [(habits.habit.id, decrypt_name(habit)) for habits in user_habits]
+    #     user_habits = UserHabits.query.order_by(asc('id')).
+    #     filter_by(userid=current_user.get_id()).all()
+    #               form_edit.habits.choices = [(habits.habit.id, decrypt_name(habit))
+    #               for habits in user_habits]
 
     #     habits_num = len(user_habits)
-    #     return render_template('partials/habit_list.html', form_create=form_create, form_edit=form_edit,
+    #     return render_template('partials/habit_list.html',
+    #     form_create=form_create, form_edit=form_edit,
     #                              habits=user_habits, habits_num=habits_num, week_dates=week_dates)
 
-    # return render_template('partials/habit_list.html', form_create=form_create, form_edit=form_edit,
+    # return render_template('partials/habit_list.html',
+    #                       form_create=form_create, form_edit=form_edit,
     #                        habit=user_habits, habits_num=habits_num, week_dates=week_dates)
 
 
@@ -268,7 +278,8 @@ def delete_habit():
 
     form_edit.habits.choices = [(h.habit.id, decrypt_name(h.habit)) for h in user_habits]
 
-    return render_template('partials/habit_list.html', form_create=form_create, form_edit=form_edit,
+    return render_template('partials/habit_list.html',
+                           form_create=form_create, form_edit=form_edit,
                            habits=user_habits, habits_num=habits_num, week_dates=week_dates,
                            xp=current_user.xp, decrypt_name=decrypt_name)
 
@@ -278,11 +289,14 @@ def delete_habit():
 def log_habit():
     """
     This function is the route for logging the completion status of a day on a habit tracker.
-    If a log for the habit and date already exists, it toggles the completion status and updates the user's XP.
+    If a log for the habit and date already exists,
+    it toggles the completion status and updates the user's XP.
     If no log exists, it creates a new log for the habit and marks it as completed.
 
-    returns A render of the updated habit logger template with updated habit completion status and XP.
-            A JSON response with success status, updated XP, and completion status when an existing log is toggled.
+    returns A render of the updated habit logger template
+            with updated habit completion status and XP.
+            A JSON response with success status, updated XP,
+            and completion status when an existing log is toggled.
     """
     habitid = request.form.get('habitid')
 
@@ -295,11 +309,13 @@ def log_habit():
     if habitid is None:
         print("Habit Log Failed")
         completed = None
-        return render_template('partials/habit_logger.html', habitid=habitid, date=log_date,
+        return render_template('partials/habit_logger.html',
+                               habitid=habitid, date=log_date,
                                completed=completed, xp=current_user.xp)
 
     # Check if a log already exists for this habit and date
-    existing_log = HabitLog.query.filter_by(habitid=habitid, userid=current_user.get_id(), date=log_date).first()
+    existing_log = HabitLog.query.filter_by(habitid=habitid, userid=current_user.get_id(),
+                                            date=log_date).first()
 
     if existing_log:
         if existing_log.completed:
@@ -324,7 +340,8 @@ def log_habit():
     db.session.commit()
 
 
-    return render_template('partials/habit_logger.html', habitid=habitid, date=log_date,
+    return render_template('partials/habit_logger.html',
+                           habitid=habitid, date=log_date,
                            completed=completed, xp=current_user.xp)
 
 
@@ -336,7 +353,8 @@ def encrypt_name(name):
     :return: The encrypted habit name.
     """
     # Declaring values used for encrypting the habit name
-    key = scrypt(password=str(current_user.password).encode(), salt=str(current_user.salt).encode(), n=2048, r=8,
+    key = scrypt(password=str(current_user.password).encode(),
+                 salt=str(current_user.salt).encode(), n=2048, r=8,
                  p=1, dklen=32)
     # Declaring the key and cipher for encrypting
     encoded_key = base64.b64encode(key)
@@ -358,8 +376,9 @@ def decrypt_name(habit):
     :param habit: The habit object.
     :return: The decrypted habit name.
     """
-    key = scrypt(password=str(current_user.password).encode(), salt=str(current_user.salt).encode(), n=2048, r=8, p=1,
-                dklen=32)
+    key = scrypt(password=str(current_user.password).encode(),
+                 salt=str(current_user.salt).encode(), n=2048, r=8, p=1,
+                 dklen=32)
     encoded_key = base64.b64encode(key)
     cipher = Fernet(encoded_key)
     return (cipher.decrypt(habit.name)).decode()

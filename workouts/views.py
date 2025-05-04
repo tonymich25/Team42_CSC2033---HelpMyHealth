@@ -1,8 +1,7 @@
-from flask import Blueprint, render_template, redirect, url_for, flash
-from flask_migrate import current
+from flask import Blueprint, render_template, redirect, url_for
 
 from workouts.forms import WorkoutReplaceForm
-from config import WorkoutPlan, db, Workout
+
 from flask_login import current_user, login_required
 
 # Declaring the blueprint for the page
@@ -19,6 +18,9 @@ def workouts():
     :return: A render of the workouts page.
              A redirect to the updated workouts page when a workout is added.
     """
+    # Preventing a cyclic import
+    from config import WorkoutPlan, db, Workout
+
     # Declaring the days
     days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 
@@ -26,7 +28,8 @@ def workouts():
     user_workouts = []
     # Retrieving the workouts stored in the plan
     for day in range(7):
-        day_workout_plan = WorkoutPlan.query.filter_by(user_id=current_user.id, day=days[day]).first()
+        day_workout_plan = WorkoutPlan.query.filter_by(user_id=current_user.id,
+                                                       day=days[day]).first()
         if day_workout_plan:
             day_workout = Workout.query.filter_by(id=day_workout_plan.workout_id).first()
             user_workouts.append(day_workout)
@@ -38,17 +41,26 @@ def workouts():
     all_workouts = Workout.query.all()
     # If no workouts exist then new ones should be added with 3 difficulties for each
     if not all_workouts:
-        db.session.add(Workout(name="Sit Ups", difficulties="Beginner", description="Do 10 Sit Ups"))
-        db.session.add(Workout(name="Sit Ups", difficulties="Intermediate", description="Do 20 Sit Ups"))
-        db.session.add(Workout(name="Sit Ups", difficulties="Hard", description="Do 30 Sit Ups"))
+        db.session.add(Workout(name="Sit Ups", difficulties="Beginner",
+                               description="Do 10 Sit Ups"))
+        db.session.add(Workout(name="Sit Ups", difficulties="Intermediate",
+                               description="Do 20 Sit Ups"))
+        db.session.add(Workout(name="Sit Ups", difficulties="Hard",
+                               description="Do 30 Sit Ups"))
 
-        db.session.add(Workout(name="Plank", difficulties="Beginner", description="Do a 30 second long plank"))
-        db.session.add(Workout(name="Plank", difficulties="Intermediate", description="Do a minute long plank"))
-        db.session.add(Workout(name="Plank", difficulties="Hard", description="Do a 2 minute long plank"))
+        db.session.add(Workout(name="Plank", difficulties="Beginner",
+                               description="Do a 30 second long plank"))
+        db.session.add(Workout(name="Plank", difficulties="Intermediate",
+                               description="Do a minute long plank"))
+        db.session.add(Workout(name="Plank", difficulties="Hard",
+                               description="Do a 2 minute long plank"))
 
-        db.session.add(Workout(name="Bench Press", difficulties="Beginner", description="10 reps of 50kg bench press"))
-        db.session.add(Workout(name="Bench Press", difficulties="Intermediate", description="10 reps of 80kg bench press"))
-        db.session.add(Workout(name="Bench Press", difficulties="Hard", description="10 reps of 100kg bench press"))
+        db.session.add(Workout(name="Bench Press", difficulties="Beginner",
+                               description="10 reps of 50kg bench press"))
+        db.session.add(Workout(name="Bench Press", difficulties="Intermediate",
+                               description="10 reps of 80kg bench press"))
+        db.session.add(Workout(name="Bench Press", difficulties="Hard",
+                               description="10 reps of 100kg bench press"))
 
         db.session.commit()
         all_workouts = Workout.query.all()
@@ -65,7 +77,8 @@ def workouts():
         selected_difficulty = form.difficulty.data
         day = form.day.data
         # Finding the workout ID to add to the plan
-        selected_workout = Workout.query.filter_by(name=selected_workout_name, difficulties=selected_difficulty).first()
+        selected_workout = Workout.query.filter_by(name=selected_workout_name,
+                                                   difficulties=selected_difficulty).first()
         # Ensuring the selected workout exists
         if not selected_workout:
             print('Workout does not exist.')
@@ -76,14 +89,16 @@ def workouts():
             plan.workout_id = selected_workout.id
             db.session.commit()
         else:
-            new_plan = WorkoutPlan(user_id=current_user.id, day=days[int(day)-1], workout_id=selected_workout.id)
+            new_plan = WorkoutPlan(user_id=current_user.id, day=days[int(day)-1],
+                                   workout_id=selected_workout.id)
             db.session.add(new_plan)
             db.session.commit()
         return redirect(url_for('workouts.workouts'))
 
 
     # Rendering the workouts page
-    return render_template('workouts/workouts.html', workouts=user_workouts, days=days, form=form)
+    return render_template('workouts/workouts.html', workouts=user_workouts,
+                           days=days, form=form)
 
 # Declaring a method for completing a workout
 @workouts_bp.route('/<string:day>/<int:workout_id>/complete_workout')
@@ -95,6 +110,9 @@ def complete_workout(day, workout_id):
     :param workout_id:
     :return: A redirect to the updated workouts page.
     """
+    # Preventing a cyclic import
+    from config import WorkoutPlan, db
+
     current_user.xp = current_user.xp + 50
     db.session.commit()
     # Deleting the workout from the plan
@@ -113,16 +131,11 @@ def delete_workout(day, workout_id):
     :param workout_id:
     :return: A redirect to the updated workouts page.
     """
+
+    # Preventing a cyclic import
+    from config import WorkoutPlan, db
+
     # Deleting the workout from the plan
     WorkoutPlan.query.filter_by(user_id=current_user.id, day=day, workout_id=workout_id).delete()
     db.session.commit()
     return redirect(url_for('workouts.workouts'))
-
-
-
-
-
-
-
-
-

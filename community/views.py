@@ -1,21 +1,14 @@
-import flask
-import flask_login
-from unicodedata import category
-
-from rich.markup import render
-from sqlalchemy.engine import TupleResult
-
-from community.forms import CommunityForm, CommunityCreatorForm, CommunityFilterForm, PostsForm
-from sqlalchemy import desc
-from flask_login import login_required, current_user, login_user
-from flask import Blueprint, render_template, url_for, request, redirect, flash
+import base64
+from hashlib import scrypt
 
 from cryptography.fernet import Fernet
-from hashlib import scrypt
-import base64
+from flask import Blueprint, redirect, render_template, request, url_for
+from flask_login import current_user, login_required
 
-from config import Community, db, UserCommunity, User, Post
+from community.forms import CommunityCreatorForm, CommunityFilterForm, PostsForm
+from config import Community, Post, User, UserCommunity, db
 from security.views import log_security_event
+
 
 community_bp = Blueprint('community', __name__, template_folder='templates')
 
@@ -52,7 +45,8 @@ def explore():
     if Community.query.count() == 0:
         db.session.add(Community(
             name="Body Improvement Club",
-            description="Push your limits every day and improve your body strength with daily gym challenges!",
+            description="Push your limits every day and improve your body strength "
+                        "with daily gym challenges!",
             daily_challenge="Complete a 1 hour strength workout of your choice.",
             image_filename="gym.jpeg",
             difficulty="advanced",
@@ -62,7 +56,9 @@ def explore():
 
         db.session.add(Community(
             name="Mindful Meditation",
-            description="Did you know that meditating everyday is proven to reduce stress and anxiety? Breathe and reflect with us daily, and improve your mental health!",
+            description="Did you know that meditating everyday is proven to reduce stress and "
+                        "anxiety? Breathe and reflect with us daily, "
+                        "and improve your mental health!",
             daily_challenge="10 minutes of mindful breathing in the morning and evening.",
             image_filename="meditate.jpg",
             difficulty="beginner",
@@ -72,7 +68,8 @@ def explore():
 
         db.session.add(Community(
             name="Yoga Lovers",
-            description="Want to try yoga but don't know where to start? Join our community and get tips and advice from long-time yoga enthusiasts and experts!.",
+            description="Want to try yoga but don't know where to start? Join our community "
+                        "and get tips and advice from long-time yoga enthusiasts and experts!.",
             daily_challenge="15 minutes of yoga every morning after waking up!",
             image_filename="yoga.jpg",
             difficulty="beginner",
@@ -82,7 +79,9 @@ def explore():
 
         db.session.add(Community(
             name="Fibre Fanatics",
-            description="One of the most pressing dietary issues among the younger generation today is the lack of fibre in diets. Our community provides helpful advice on how to incorporate more fibre into your diet!",
+            description="One of the most pressing dietary issues among the younger generation "
+                        "today is the lack of fibre in diets. Our community provides helpful "
+                        "advice on how to incorporate more fibre into your diet!",
             daily_challenge="Increase dietary fibre intake to 30 grams per day.",
             image_filename="diet.jpg",
             difficulty="intermediate",
@@ -92,7 +91,8 @@ def explore():
 
         db.session.add(Community(
             name="Sleep Well",
-            description="This community provides support and guidance for those who have trouble getting enough sleep.",
+            description="This community provides support and guidance for those"
+                        " who have trouble getting enough sleep.",
             daily_challenge="Get 8 hours of sleep every night.",
             image_filename="default_community_banner.png",
             difficulty="beginner",
@@ -103,8 +103,14 @@ def explore():
         db.session.commit()
 
     # All the communities except those that are joined or created by the user
-    communities = Community.query.filter(Community.creatorid != current_user.get_id()).filter(Community.id.notin_(db.session.query(UserCommunity.communityid).filter(UserCommunity.userid == current_user.get_id()))).all()
-    joined_communities = Community.query.join(UserCommunity, Community.id == UserCommunity.communityid).filter(UserCommunity.userid == current_user.get_id()).filter(Community.creatorid != current_user.get_id()).all()
+    communities = (Community.query.filter(Community.creatorid != current_user.get_id()).
+                   filter(Community.id.notin_(db.session.query(UserCommunity.communityid).
+                                              filter(UserCommunity.userid ==
+                                              current_user.get_id()))).all())
+    joined_communities = (Community.query.join(UserCommunity,
+                          Community.id == UserCommunity.communityid).
+                          filter(UserCommunity.userid == current_user.get_id()).
+                          filter(Community.creatorid != current_user.get_id()).all())
     user_created_communities = Community.query.filter_by(creatorid=current_user.get_id()).all()
 
     #test_user = User.query.filter_by(firstname='Test').first()
@@ -129,14 +135,16 @@ def explore():
 
     print(f"User ID: {current_user.get_id()}")
 
-    return render_template('communities/explore.html', communities=communities, joined_communities=joined_communities, user_created_communities=user_created_communities, form_create=form_create, form_filter=form_filter)
-
-
+    return render_template('communities/explore.html', communities=communities,
+                           joined_communities=joined_communities,
+                           user_created_communities=user_created_communities,
+                           form_create=form_create, form_filter=form_filter)
 
 @community_bp.route('/create_community', methods=['GET', 'POST'])
 def create_community():
     """
-    This function is the route for creating a new community. The new community is added to the database.
+    This function is the route for creating a new community.
+    The new community is added to the database.
 
     :return: A render of the list of communities created by the current user.
     """
@@ -152,11 +160,15 @@ def create_community():
 
         if new_community:
             #Some error message for the user here
-            return render_template('partials/community_created_list.html', communities=communities, form_create=form_create, form_filter=form_filter)
+            return render_template('partials/community_created_list.html',
+                                   communities=communities,
+                                   form_create=form_create,
+                                   form_filter=form_filter)
 
 
 
-        new_community = Community(name=form_create.name.data, description=form_create.description.data,
+        new_community = Community(name=form_create.name.data,
+                                  description=form_create.description.data,
                                   daily_challenge=form_create.daily_challenge.data,
                                   image_filename=form_create.image_filename.data,
                                   difficulty=form_create.difficulty.data,
@@ -168,21 +180,27 @@ def create_community():
         db.session.add(new_community)
         db.session.commit()
 
-        log_security_event(current_user, "COMMUNITY", "Successfully created community with ID: " + str(new_community.id), "INFO")
+        log_security_event(current_user, "COMMUNITY",
+                           "Successfully created community with ID: "
+                           + str(new_community.id), "INFO")
 
-        user_community = UserCommunity(userid = current_user.get_id(), communityid = new_community.id)
+        user_community = UserCommunity(userid = current_user.get_id(),
+                                       communityid = new_community.id)
 
         db.session.add(user_community)
         db.session.commit()
 
         communities  = Community.query.filter_by(creatorid=current_user.get_id()).all()
 
-        return render_template('partials/community_created_list.html', communities=communities, form_create=form_create, form_filter=form_filter)
+        return render_template('partials/community_created_list.html',
+                               communities=communities,
+                               form_create=form_create,
+                               form_filter=form_filter)
 
-
-
-
-    return render_template('partials/community_created_list.html', communities=communities, form_create=form_create, form_filter=form_filter)
+    return render_template('partials/community_created_list.html',
+                           communities=communities,
+                           form_create=form_create,
+                           form_filter=form_filter)
 
 
 @community_bp.route('/filter', methods=['GET', 'POST'])
@@ -191,13 +209,17 @@ def filter_communities():
     This function is the route for filtering existing communities.
     Users can filter communities by category or difficulty.
 
-    :return: A render of the filtered list of communities upon successful submission of filtering form.
+    :return: A render of the filtered list of communities
+             upon successful submission of filtering form.
              A render of the list of all communities otherwise.
     """
     form_filter = CommunityFilterForm()
     form_create = CommunityCreatorForm()
 
-    communities = Community.query.filter(Community.creatorid != current_user.get_id()).filter(Community.id.notin_(db.session.query(UserCommunity.communityid).filter(UserCommunity.userid == current_user.get_id())))
+    communities = Community.query.filter(Community.creatorid !=
+                                         current_user.get_id()).filter(Community.id.notin_
+                                         (db.session.query(UserCommunity.communityid).
+                                          filter(UserCommunity.userid == current_user.get_id())))
 
     # These are used just to display the current filters active
     category=form_filter.category.data
@@ -215,12 +237,22 @@ def filter_communities():
         communities = communities.all()
 
                                                                                                                                                             # Used for displaying the current filters
-        return render_template('partials/community_list.html', communities=communities, form_create=form_create, form_filter=form_filter, category=category, difficulty=difficulty)
+        return render_template('partials/community_list.html',
+                               communities=communities,
+                               form_create=form_create,
+                               form_filter=form_filter,
+                               category=category,
+                               difficulty=difficulty)
 
 
     communities = communities.all()
                                                                                                                                                         # Used for displaying the current filters
-    return render_template('partials/community_list.html', form_create=form_create, form_filter=form_filter, communities=communities, category="Failed", difficulty="Failed")
+    return render_template('partials/community_list.html',
+                           form_create=form_create,
+                           form_filter=form_filter,
+                           communities=communities,
+                           category="Failed",
+                           difficulty="Failed")
 
 
 
@@ -234,7 +266,8 @@ def community(community_id):
     """
     # Declaring a method to decrypt a post's title to pass to the HTML
     def decrypt_title(post):
-        key = scrypt(password=str(post.user.password).encode(), salt=str(post.user.salt).encode(), n=2048, r=8, p=1,
+        key = scrypt(password=str(post.user.password).encode(), salt=str(post.user.salt).encode(),
+                     n=2048, r=8, p=1,
                      dklen=32)
         encoded_key = base64.b64encode(key)
         cipher = Fernet(encoded_key)
@@ -242,7 +275,8 @@ def community(community_id):
 
     # Declaring a method to decrypt a post's body to pass to the HTML
     def decrypt_body(post):
-        key = scrypt(password=str(post.user.password).encode(), salt=str(post.user.salt).encode(), n=2048, r=8, p=1,
+        key = scrypt(password=str(post.user.password).encode(), salt=str(post.user.salt).encode(),
+                     n=2048, r=8, p=1,
                      dklen=32)
         encoded_key = base64.b64encode(key)
         cipher = Fernet(encoded_key)
@@ -300,18 +334,24 @@ def join_community():
             return "Cannot un-join a community that you created"
         print("Un-joining a community")
 
-        UserCommunity.query.filter_by(userid=current_user.get_id(), communityid=community.id).delete()
+        UserCommunity.query.filter_by(userid=current_user.get_id(),
+                                      communityid=community.id).delete()
         db.session.commit()
-        return render_template('partials/community_join.html', community=community, community_id=community_id)
+        return render_template('partials/community_join.html',
+                               community=community,
+                               community_id=community_id)
 
 
-    log_security_event(current_user, "COMMUNITY", "User joined community with ID: " + str(community_id), "INFO")
+    log_security_event(current_user, "COMMUNITY", "User joined community with ID: "
+                       + str(community_id), "INFO")
 
     user_community = UserCommunity(userid=current_user.get_id(), communityid=community.id)
     db.session.add(user_community)
     db.session.commit()
 
-    return render_template('partials/community_join.html', community=community, community_id=community_id)
+    return render_template('partials/community_join.html',
+                           community=community,
+                           community_id=community_id)
 
 
 def in_community(community_id):
@@ -322,8 +362,9 @@ def in_community(community_id):
     :return: True if the user is in the community.
              False otherwise.
     """
-    userCommunity = UserCommunity.query.filter_by(userid=current_user.get_id(), communityid=community_id).first()
-    if userCommunity:
+    user_community = UserCommunity.query.filter_by(userid=current_user.get_id(),
+                                                  communityid=community_id).first()
+    if user_community:
         return True
     return False
 
@@ -344,7 +385,8 @@ def create_post(community_id):
     if post_form.validate_on_submit():
 
         # Declaring values used for encrypting the body and title of the posts
-        key = scrypt(password=str(current_user.password).encode(), salt=str(current_user.salt).encode(), n=2048, r=8,
+        key = scrypt(password=str(current_user.password).encode(),
+                     salt=str(current_user.salt).encode(), n=2048, r=8,
                      p=1, dklen=32)
         # Declaring the key and cipher for encrypting the post
         encoded_key = base64.b64encode(key)
@@ -372,7 +414,8 @@ def create_post(community_id):
         db.session.commit()
         return redirect(url_for('community.community', community_id=community_id))
     # Rendering the posts html with state 1 to show a post is being added
-    return render_template('communities/posts.html', post_form=post_form, state = 1)
+    return render_template('communities/posts.html',
+                           post_form=post_form, state = 1)
 
 
 @community_bp.route('/update-post/<int:post_id>', methods=['POST', 'GET'])
@@ -391,7 +434,8 @@ def update_post(post_id):
     if post_form.validate_on_submit():
 
         # Declaring values used for encrypting the body and title of the posts
-        key = scrypt(password=str(current_user.password).encode(), salt=str(current_user.salt).encode(), n=2048, r=8,
+        key = scrypt(password=str(current_user.password).encode(),
+                     salt=str(current_user.salt).encode(), n=2048, r=8,
                      p=1, dklen=32)
 
         # Declaring the key and cipher for encrypting the post
@@ -426,16 +470,12 @@ def delete_post(post_id):
              A render of the post template with state displayed otherwise.
     """
     # Storing the post's communityid and then deleting the post
-    community_id = Post.query.filter_by(userid=current_user.get_id(), id=post_id).first().communityid
+    community_id = Post.query.filter_by(userid=current_user.get_id(),
+                                        id=post_id).first().communityid
     Post.query.filter_by(userid=current_user.get_id(), id=post_id).delete()
     db.session.commit()
     # Redirecting to the community page so that it can be updated
     return redirect(url_for('community.community', community_id=community_id))
-
-
-
-
-
 
 
 #def update():

@@ -1,7 +1,6 @@
 from flask_wtf import FlaskForm
-from sqlalchemy import Integer
 from wtforms import SelectField, SubmitField
-from wtforms.validators import DataRequired, EqualTo, Length, regexp, Email
+from wtforms.validators import DataRequired
 
 class WorkoutReplaceForm(FlaskForm):
     """
@@ -20,5 +19,7 @@ class WorkoutReplaceForm(FlaskForm):
                                       (7, "Sunday")],
                                         validators=[DataRequired()])
     workout = SelectField('Workout', choices=[],validators=[DataRequired()])
-    difficulty = SelectField('Difficulty', choices=[("Beginner", "Beginner"),("Intermediate", "Intermediate"),("Hard", "Hard")],validators=[DataRequired()])
+    difficulty = SelectField('Difficulty', choices=[("Beginner", "Beginner"),
+                                                    ("Intermediate", "Intermediate"),
+                                                    ("Hard", "Hard")],validators=[DataRequired()])
     submit = SubmitField()
