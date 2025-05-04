@@ -1,7 +1,6 @@
-from flask import Blueprint, render_template, flash, redirect, url_for, session, request
-from flask_login import login_user, logout_user, login_required, current_user
+# pylint: disable=too-few-public-methods
+
 from flask_wtf import FlaskForm
-from sqlalchemy import asc
 from wtforms import StringField, SubmitField, HiddenField, SelectField
 from wtforms.validators import DataRequired
 
