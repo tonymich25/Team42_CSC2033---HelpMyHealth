@@ -1,4 +1,4 @@
-name: Linting
+name: HTML Linting
 
 on:
   push:
@@ -29,8 +29,3 @@ jobs:
     - name: Lint HTML files
       run: |
         npm run lint:html
-
-    # Run Stylelint for CSS files
-    - name: Lint CSS files
-      run: |
-        npm run lint:css
