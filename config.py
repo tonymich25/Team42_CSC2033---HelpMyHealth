@@ -1,3 +1,5 @@
+# pylint: disable=too-few-public-methods, disable=too-many-locals, too-many-statements
+
 from flask import Flask
 import base64
 import secrets
@@ -40,7 +42,7 @@ limiter = Limiter(
 
 # DATABASE CONFIGURATION
 app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('SQLALCHEMY_DATABASE_URI')
-app.config['SQLALCHEMY_ECHO'] = True if os.getenv('SQLALCHEMY_ECHO') == 'True' else False
+app.config['SQLALCHEMY_ECHO'] = os.getenv('SQLALCHEMY_ECHO') == 'True'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = bool(os.getenv('SQLALCHEMY_TRACK_MODIFICATIONS'))
 
 metadata = MetaData(
@@ -179,10 +181,10 @@ class User(db.Model, UserMixin):
         """
         # An incorrect password hash will return an error
         try:
-            correctPassword = passwordHasher.verify(self.password, password)
+            correct_password = passwordHasher.verify(self.password, password)
         except:
-            correctPassword = False
-        return correctPassword
+            correct_password = False
+        return correct_password
 
     # Declaring a method for generating a log
     def generate_log(self):
@@ -316,10 +318,7 @@ class Community(db.Model):
             :param communityid: The ID of the community
             :return: Boolean variable for if there is a record in UserCommunity with the given userid and communityid
         """
-        if UserCommunity.query.filter_by(userid=userid, communityid=communityid).first():
-            return True
-        else:
-            return False
+        return bool(UserCommunity.query.filter_by(userid=userid, communityid=communityid).first())
 
 
     # Declaring the constructor
@@ -526,10 +525,7 @@ class UserHabits(db.Model):
             :return: Boolean value depending on if the habit is recorded as completed
         """
         log = HabitLog.query.filter_by(habitid=self.id, userid=userid, date=target_date).first()
-        if log:
-            return log.completed
-        else:
-            return False
+        return log.completed if log else False
 
 
 class HabitLog(db.Model):
