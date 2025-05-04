@@ -11,15 +11,29 @@ security_bp = Blueprint('security', __name__)
 @security_bp.route('/security')
 #@roles_required('sec_admin')
 def security():
-    # Load all logs and pass onto sec page
+    """
+    This function loads all security logs and passes the logs onto the security page.
+
+    :return: A render of the security page.
+    """
     registration_logs = Log.query.order_by(asc('id')).all()
     sec_logs = SecurityLog.query.order_by(asc('id')).all()
 
     return render_template('security/security.html', registration_logs=registration_logs, sec_logs=sec_logs)
 
 
-# Method is called everytime a security log needs to be generated
 def log_security_event(user, event_type, description, type):
+    """
+    This function is called every time a security log needs to be generated.
+    It logs a security-related event into the database every time a significant security event occurs,
+    and stores information about the event
+
+    :param user: user responsible
+    :param event_type: Successful Login, Failed Login
+    :param description: description of the event
+    :param type: INFO, WARNING
+    :return: None
+    """
     log = SecurityLog(
         user_id=user.id,
         event_type=event_type, # Successful Login, Failed Login
@@ -32,6 +46,13 @@ def log_security_event(user, event_type, description, type):
 
 
 def security_headers(response):
+    """
+    This function adds HTTP security headers to the response to secure the content and interactions between
+    server and browser.
+
+    :param response: The HTTP response object.
+    :return: The modified response object with added security headers.
+    """
     response.headers['Content-Security-Policy'] = """
         default-src 'self'; 
         script-src 'self' https://www.google.com/recaptcha/ https://www.gstatic.com https://cdn.jsdelivr.net; 
@@ -59,29 +80,65 @@ def security_headers(response):
 
 @security_bp.app_errorhandler(400)
 def bad_request_error(error):
+    """
+    This function informs the user of a 400 Bad Request error.
+
+    :param error: The error object that contains details about the 400 error.
+    :return: A tuple containing the rendered error page and the HTTP status code 400.
+    """
     return render_template("errors/400.html"), 400
 
 
 @security_bp.app_errorhandler(401)
 def unauthorised_error(error):
+    """
+    This function informs the user of a 401 Unauthorised error.
+
+    :param error: The error object that contains details about the 401 error.
+    :return: A tuple containing the rendered error page and the HTTP status code 401.
+    """
     return render_template("errors/401.html"), 401
 
 
 @security_bp.app_errorhandler(404)
 def not_found_error(error):
+    """
+    This function informs the user of a 404 Not Found error.
+
+    :param error: The error object that contains details about the 404 error.
+    :return: A tuple containing the rendered error page and the HTTP status code 404.
+    """
     return render_template("errors/404.html"), 404
 
 
 @security_bp.app_errorhandler(429)
 def ratelimit_error(error: RateLimitExceeded):
+    """
+    This function informs the user of a 429 Rate Limit error.
+
+    :param error: The error object that contains details about the 429 error.
+    :return: A tuple containing the rendered error page and the HTTP status code 429.
+    """
     return render_template("errors/429.html"), 429
 
 
 @security_bp.app_errorhandler(500)
 def internal_server_error(error):
+    """
+    This function informs the user of a 500 Internal Server error.
+
+    :param error: The error object that contains details about the 500 error.
+    :return: A tuple containing the rendered error page and the HTTP status code 500.
+    """
     return render_template("errors/500.html"), 500
 
 
 @security_bp.app_errorhandler(501)
 def not_implemented_error(error):
+    """
+    This function informs the user of a 501 Not Implemented error.
+
+    :param error: The error object that contains details about the 501 error.
+    :return: A tuple containing the rendered error page and the HTTP status code 501.
+    """
     return render_template("errors/501.html"), 501

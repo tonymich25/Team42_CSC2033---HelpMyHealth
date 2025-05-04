@@ -20,6 +20,11 @@ home_bp = Blueprint('home', __name__, template_folder='home')
 @home_bp.route('/home', methods=['GET', 'POST'])
 # @login_required
 def home():
+    """
+    This function is the route for the home page. Users can create, edit, and fill out habit trackers daily.
+
+    returns A redirect to the home page displaying habit trackers.
+    """
     # Load forms
     form_create = HabitCreatorForm()
     form_edit = HabitEditorForm()
@@ -52,6 +57,11 @@ def home():
 @home_bp.route('/create_habit', methods=['POST', 'GET'])
 # @login_required
 def create_habit():
+    """
+    This function is the route for creating a habit trackers.
+
+    returns A render of the created habit tracker.
+    """
     form_create = HabitCreatorForm()
     form_edit = HabitEditorForm()
 
@@ -136,6 +146,11 @@ def create_habit():
 @home_bp.route('/edit_habit', methods=['POST', 'GET'])
 # @login_required
 def edit_habit():
+    """
+    This function is the route for editing a habit trackers.
+
+    returns A render of the edited habit tracker.
+    """
     form_create = HabitCreatorForm()
     form_edit = HabitEditorForm()
 
@@ -215,6 +230,11 @@ def edit_habit():
 @home_bp.route('/delete_habit', methods=['POST'])
 # @login_required
 def delete_habit():
+    """
+    This function is the route for deleting a habit trackers.
+
+    returns A render of the updateed habit tracker list.
+    """
     habitid = request.form.get('habitid')
 
     UserHabits.query.filter_by(habitid=habitid, userid=current_user.get_id()).delete()
@@ -252,6 +272,14 @@ def delete_habit():
 @home_bp.route('/log_habit', methods=['POST'])
 # @login_required
 def log_habit():
+    """
+    This function is the route for logging the completion status of a day on a habit tracker.
+    If a log for the habit and date already exists, it toggles the completion status and updates the user's XP.
+    If no log exists, it creates a new log for the habit and marks it as completed.
+
+    returns A render of the updated habit logger template with updated habit completion status and XP.
+            A JSON response with success status, updated XP, and completion status when an existing log is toggled.
+    """
     habitid = request.form.get('habitid')
 
     # String value of date
@@ -296,7 +324,14 @@ def log_habit():
     return render_template('partials/habit_logger.html', habitid=habitid, date=log_date, completed=completed,
                            xp=current_user.xp)
 
+
 def encrypt_name(name):
+    """
+    This function encrypts a habit name using a key derived from the user's password and salt.
+
+    :param name: The habit name.
+    :return: The encrypted habit name.
+    """
     # Declaring values used for encrypting the habit name
     key = scrypt(password=str(current_user.password).encode(), salt=str(current_user.salt).encode(), n=2048, r=8,
                  p=1, dklen=32)
@@ -314,6 +349,12 @@ def encrypt_name(name):
 
 # Declaring a method to decrypt a habit's name
 def decrypt_name(habit):
+    """
+    This function decrypts a previously encrypted habit name
+
+    :param habit: The habit object.
+    :return: The decrypted habit name.
+    """
     key = scrypt(password=str(current_user.password).encode(), salt=str(current_user.salt).encode(), n=2048, r=8, p=1,
                 dklen=32)
     encoded_key = base64.b64encode(key)

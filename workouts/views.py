@@ -12,6 +12,13 @@ workouts_bp = Blueprint('workouts', __name__, template_folder='templates')
 @login_required
 @workouts_bp.route('/workouts', methods=('GET', 'POST'))
 def workouts():
+    """
+    This function is the route for displaying the workouts page.
+    Users can record a workout for each day of the week.
+
+    :return: A render of the workouts page.
+             A redirect to the updated workouts page when a workout is added.
+    """
     # Declaring the days
     days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 
@@ -81,6 +88,13 @@ def workouts():
 # Declaring a method for completing a workout
 @workouts_bp.route('/<string:day>/<int:workout_id>/complete_workout')
 def complete_workout(day, workout_id):
+    """
+    This function is the route for marking a workout as complete.
+
+    :param day:
+    :param workout_id:
+    :return: A redirect to the updated workouts page.
+    """
     current_user.xp = current_user.xp + 50
     db.session.commit()
     # Deleting the workout from the plan
@@ -88,9 +102,17 @@ def complete_workout(day, workout_id):
     db.session.commit()
     return redirect(url_for('workouts.workouts'))
 
+
 # Declaring a method for deleting a workout
 @workouts_bp.route('/<string:day>/<int:workout_id>/delete_workout')
 def delete_workout(day, workout_id):
+    """
+    This function is the route for deleting a workout.
+
+    :param day:
+    :param workout_id:
+    :return: A redirect to the updated workouts page.
+    """
     # Deleting the workout from the plan
     WorkoutPlan.query.filter_by(user_id=current_user.id, day=day, workout_id=workout_id).delete()
     db.session.commit()

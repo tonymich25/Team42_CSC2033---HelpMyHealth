@@ -22,6 +22,12 @@ passwordHasher = PasswordHasher()
 
 @accounts_bp.route('/register', methods=['GET', 'POST'])
 def registration():
+    """
+    This function is the route for registering a new user.
+
+    returns A redirect to the login page upon successful registration.
+            A flash message if registration is unsuccessful.
+    """
     form = RegistrationForm()
 
     if form.validate_on_submit():
@@ -55,6 +61,12 @@ def registration():
 
 @accounts_bp.route('/login', methods=['GET', 'POST'])
 def login():
+    """
+    This function is the route for logging in a registered user.
+
+    returns A redirect to the account page upon successful login.
+            A flash message if login is unsuccessful.
+    """
     form = LoginForm()
 
     if 'attempts' not in session:
@@ -117,6 +129,11 @@ def login():
 
 @accounts_bp.route('/logout')
 def logout():
+    """
+    This function is the route for logging out the current user.
+
+    returns A redirect to the login page upon successful logout.
+    """
     if current_user.is_authenticated:
         log_security_event(current_user, "LOGOUT", "Successful Logout", "INFO")
         logout_user()
@@ -129,6 +146,12 @@ def logout():
 
 @accounts_bp.route('/unlock', methods=['GET'])
 def unlock_account():
+    """
+    This function is the route for unlocking an account after it has been locked due to too many
+    failed login attempts.
+
+    returns A redirect to the login page.
+    """
     session['attempts'] = 0
     flash('Your account has been unlocked.', category='info')
     return redirect(url_for('accounts.login'))
@@ -137,6 +160,12 @@ def unlock_account():
 @login_required
 @accounts_bp.route('/update_password', methods=['GET', 'POST'])
 def update_password():
+    """
+    This function is the route for updating account password.
+
+    returns A redirect to the account page upon successful password update.
+            A redirect to the update page and a flash message if the current password is incorrect.
+    """
     user = User.query.filter_by(id=current_user.id).first()
     form = UpdatePasswordForm()
     if form.validate_on_submit():
@@ -154,6 +183,12 @@ def update_password():
 @login_required
 @accounts_bp.route('/delete_account', methods=['GET', 'POST'])
 def delete_account():
+    """
+    This function is the route for deleting an account.
+
+    returns A redirect to the login page upon successful account deletion.
+            A redirect to the delete page and a flash message if the password is incorrect.
+    """
     user = User.query.filter_by(id=current_user.id).first()
     form = DeleteAccountForm()
     if form.validate_on_submit():
@@ -171,7 +206,6 @@ def delete_account():
             UserProgress.query.filter_by(user_id=current_user.id).delete()
             User.query.filter_by(id=current_user.id).delete()
 
-
             db.session.commit()
             logout_user()
             return redirect(url_for('accounts.login'))
@@ -181,11 +215,16 @@ def delete_account():
     return render_template('accounts/edit.html', form=form, action="Delete")
 
 
-# plotting the users weight graph
-# Account Route w BMI and Calorie calculation form
 @accounts_bp.route('/account', methods=['GET', 'POST'])
 @login_required
 def account():
+    """
+    This function is the route for the user's account page. Users can calculate their BMI,
+    track their weight progress, and receive guidance on daily calorie intake based on a
+    fitness goal.
+
+    return Renders the account page with calculated results and the weight progress graph.
+    """
     form = CalculatorForm()
 
     user_progress = UserProgress.query.filter_by(user_id=current_user.id).all()

@@ -4,6 +4,12 @@ from wtforms import SelectField, SubmitField
 from wtforms.validators import DataRequired, EqualTo, Length, regexp, Email
 
 class WorkoutReplaceForm(FlaskForm):
+    """
+    This class represents a form for logging a workout.
+
+    parameter FlaskForm containing day of week, workout, difficulty level
+    returns none
+    """
     # Declaring the form's attributes
     day = SelectField('Day', choices=[(1, "Monday"),
                                       (2, "Tuesday"),
