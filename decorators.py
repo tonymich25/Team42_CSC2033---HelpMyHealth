@@ -1,14 +1,33 @@
 from functools import wraps
-from flask import flash, redirect, url_for, request
+from flask import flash, redirect, url_for
 from flask_login import current_user
 
 
 def allow_roles(roles=None):
+    """
+        Restricts access based on user access role
+
+        :parameter roles: List of allowed roles
+        :return: A decorator used to restrict access based on role
+    """
     roles = roles or []
 
     def decorator(func):
+        """
+            Decorator that checks user role and restricts access if necessary
+
+            :parameter func: The function that needs decorating
+            :returns: Wrapped function that uses role based access control
+        """
         @wraps(func)
         def wrapped(*args, **kwargs):
+            """
+                Wrapper function that checks if the current user's role is one of the allowed roles
+
+                :parameter args: Positional arguments
+                :parameter kwargs: Keyword arguments
+                :returns: The given function if the role is allowed or the forbidden page if it is not
+            """
             user_role = getattr(current_user, "role", None)
 
             if roles and user_role not in roles:
