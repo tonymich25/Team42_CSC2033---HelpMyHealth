@@ -1,19 +1,21 @@
-# pylint: disable=too-few-public-methods, disable=too-many-locals, too-many-statements
+# pylint: disable=too-few-public-methods, too-many-locals, too-many-statements
+# pylint: disable=too-many-instance-attributes, too-many-positional-arguments
 
-from flask import Flask
+
 import base64
+import os
 import secrets
-
-from flask_limiter import Limiter
-from flask_limiter.util import get_remote_address
-from flask_sqlalchemy import SQLAlchemy
-from flask_migrate import Migrate
-from sqlalchemy import MetaData
 from datetime import datetime
-from flask_login import UserMixin, LoginManager
+
 from dotenv import load_dotenv
 import pyotp
-import os
+from flask import Flask
+from flask_login import LoginManager, UserMixin
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
+from flask_migrate import Migrate
+from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy import MetaData
 
 # Loading the env file
 load_dotenv()
@@ -73,10 +75,12 @@ class User(db.Model, UserMixin):
             phone               The user's phone number
             role                The user's role in the application for role-based access
             multifactorkey      The user's unique key used for multifactor authentication
-            multifactorenabled  A boolean attribute to tell if the user has enabled multifactor authentication
+            multifactorenabled  A boolean attribute to tell if
+                                the user has enabled multifactor authentication
             salt                A unique string for use when encrypting
             active              A boolean attribute to tell if the user has logged in yet
-            xp                  A count of how much xp the user has gained so their level can be calculated
+            xp                  A count of how much xp the user has gained
+                                so their level can be calculated
             current_water       The user's current daily water goal
             current_streak      The number of days the user has consecutively logged in
             height              The height that the user has given
@@ -131,7 +135,8 @@ class User(db.Model, UserMixin):
     gender = db.Column(db.String(100), nullable=True)
     avatar = db.Column(db.Integer, nullable=True)
     calorie_goal = db.Column(db.Integer, nullable=True)
-    meal_plans = db.relationship("MealPlan", back_populates="user", foreign_keys="MealPlan.user_id")
+    meal_plans = db.relationship("MealPlan", back_populates="user",
+                                 foreign_keys="MealPlan.user_id")
     workout_plans = db.relationship("WorkoutPlan", back_populates="user")
 
     # User posts
@@ -155,7 +160,7 @@ class User(db.Model, UserMixin):
         self.current_water = 3000
 
     @login_manager.user_loader
-    def load_user(id):
+    def load_user(self, id):
         """
             Returns a user from the database.
 
@@ -316,13 +321,15 @@ class Community(db.Model):
 
             :param userid: The ID of the user
             :param communityid: The ID of the community
-            :return: Boolean variable for if there is a record in UserCommunity with the given userid and communityid
+            :return: Boolean variable for if there is a record in UserCommunity
+                    with the given userid and communityid
         """
         return bool(UserCommunity.query.filter_by(userid=userid, communityid=communityid).first())
 
 
     # Declaring the constructor
-    def __init__(self, name, description, daily_challenge, image_filename, difficulty, category, creatorid):
+    def __init__(self, name, description, daily_challenge, image_filename, difficulty,
+                 category, creatorid):
         self.name = name
         self.description = description
         self.daily_challenge = daily_challenge
