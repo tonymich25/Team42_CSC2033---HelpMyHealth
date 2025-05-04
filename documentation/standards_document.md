@@ -15,7 +15,7 @@
 * Commit messages are meaningful and succinctly describe the work done/changes made
 * When work in individual branch is completed, changes are pushed to Github team repository
 * Pull request is created, code is reviewed, and any automated workflows are run
-* Pull request is merged into main
+* Pull request is merged into main branch
 
 **Design and Structure**
 * Separate files directory for each page of the website, each directory contains relevant forms and views files
