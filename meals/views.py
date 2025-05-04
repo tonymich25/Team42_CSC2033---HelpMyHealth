@@ -12,6 +12,11 @@ meals_bp = Blueprint('meals', __name__, template_folder='meals')
 @meals_bp.route('/meals', methods=['GET', 'POST'])
 #@login_required
 def meals():
+    """
+    This function is the route for the meals page. Users can track their daily calorie and water intake.
+
+    :return: A render of the meals page.
+    """
     form = MealLogForm()
     week_dates = [(datetime.today().date() - timedelta(days=i)).strftime('%Y-%m-%d') for i in range(7)]
 
@@ -31,6 +36,11 @@ def meals():
 @meals_bp.route('/log_meal', methods=['POST'])
 #@login_required
 def log_meal():
+    """
+    This function is the route for logging a meal.
+
+    :return: A redirect to the updated meals page.
+    """
     form = MealLogForm()
     if form.validate_on_submit():
         new_meal = MealLog(userid=current_user.get_id(), meal=form.meal.data, calories=form.calories.data,
@@ -43,6 +53,11 @@ def log_meal():
 @meals_bp.route('/delete_meal', methods=['POST'])
 #@login_required
 def delete_meal():
+    """
+    This function is the route for deleting a meal that has been logged.
+
+    :return: A redirect to the updated meals page.
+    """
     meal_id = request.form.get('meal_id')
     meal_to_delete = MealLog.query.get(meal_id)
     if meal_to_delete and meal_to_delete.userid == current_user.get_id():
@@ -53,6 +68,11 @@ def delete_meal():
 @meals_bp.route('/add-meal', methods=['POST'])
 #@login_required
 def add_meal():
+    """
+    This function is the route for adding a new meal.
+
+    :return: A JSON response indicating whether the meal was successfully added.
+    """
     data = request.get_json()
     name = data['name']
     calories = int(data['calories'])
@@ -65,18 +85,31 @@ def add_meal():
     db.session.commit()
     return jsonify(success=True)
 
+
 @meals_bp.route('/set-water-goal', methods=['POST'])
 #@login_required
 def set_water_goal():
+    """
+    This function is the route for setting a daily water intake goal.
+
+    :return: A JSON response indicating whether the goal was successfully set.
+    """
     data = request.get_json()
     goal = data.get('goal')
     current_user.current_water = goal
     db.session.commit()
     return jsonify(success=True)
 
+
 @meals_bp.route('/add-water-log', methods=['POST'])
 #@login_required
 def add_water_log():
+    """
+    This function is the route for logging water intake.
+
+    :return: A JSON response indicating whether the entry was successfully logged.
+    """
+
     data = request.get_json()
     water_today = data.get('water_level')
     db_water = WaterLog.query.filter_by(userid=current_user.get_id(), date=date.today()).first()

@@ -9,30 +9,39 @@ from config import UserHabits
 
 
 class HabitCreatorForm(FlaskForm):
+    """
+    This class represents a form for creating a habit.
 
-   name = StringField(validators=[DataRequired()])
-   image_filename = SelectField("Emoji",choices=[
+    parameter FlaskForm containing habit name, habit icon
+    returns none
+    """
+    name = StringField(validators=[DataRequired()])
+    image_filename = SelectField("Emoji",choices=[
        ("🍎", "🍎"),
        ("🏋️‍♂️", "🏋️‍♂️"),
        ("🧘‍♀️", "🧘‍♀️"),
        ("🏃‍♂️", "🏃‍♂️"),
        ("💧", "💧"),
-   ],validators=[DataRequired()])
-   submit = SubmitField()
+    ],validators=[DataRequired()])
+    submit = SubmitField()
 
 
 
 
 class HabitEditorForm(FlaskForm):
+    """
+    This class represents a form for editing a habit.
 
-
-   habits = HiddenField('Habit ID', validators=[DataRequired()])
-   name = StringField(validators=[DataRequired()])
-   image_filename = SelectField("Emoji",choices=[
+    parameter FlaskForm containing habit name, habit icon
+    returns none
+    """
+    habits = HiddenField('Habit ID', validators=[DataRequired()])
+    name = StringField(validators=[DataRequired()])
+    image_filename = SelectField("Emoji",choices=[
        ("🍎", "🍎"),
        ("🏋️‍♂️", "🏋️‍♂️"),
        ("🧘‍♀️", "🧘‍♀️"),
        ("🏃‍♂️", "🏃‍♂️"),
        ("💧", "💧"),
-   ],validators=[DataRequired()])
-   submit = SubmitField()
+    ],validators=[DataRequired()])
+    submit = SubmitField()

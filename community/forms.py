@@ -4,12 +4,24 @@ from wtforms import StringField, TextAreaField, SubmitField, SelectField
 from wtforms.validators import DataRequired
 
 class CommunityForm(FlaskForm):
+    """
+    This class represents a form for a community.
+
+    parameter FlaskForm containing title, body
+    returns none
+    """
     title = StringField(validators=[DataRequired()])
     body = TextAreaField(validators=[DataRequired()])
     submit = SubmitField()
 
 
 class CommunityCreatorForm(FlaskForm):
+    """
+    This class represents a form for creating a community.
+
+    parameter FlaskForm containing name, description, difficulty, category, image file, daily challenge
+    returns none
+    """
     name = StringField(validators=[DataRequired()])
     description = TextAreaField(validators=[DataRequired()])
     difficulty = SelectField(choices=[
@@ -35,6 +47,12 @@ class CommunityCreatorForm(FlaskForm):
 
 
 class CommunityFilterForm(FlaskForm):
+    """
+    This class represents a form for filtering a community.
+
+    parameter FlaskForm containing category, difficulty
+    returns none
+    """
     category = SelectField(choices=[
         ("all", "All"),
         ("exercise", "Exercise & Gym"),
@@ -52,6 +70,12 @@ class CommunityFilterForm(FlaskForm):
 
 # Creating a form for the community posts
 class PostsForm(FlaskForm):
+    """
+    This class represents a form for creating a message board post.
+
+    parameter FlaskForm containing title of post, body of post
+    returns none
+    """
     # Declaring the required fields for the form
     title = StringField(validators=[DataRequired()])
     body = TextAreaField(validators=[DataRequired()])
