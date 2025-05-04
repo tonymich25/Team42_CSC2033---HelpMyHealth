@@ -1,17 +1,14 @@
 from datetime import datetime, timedelta
-
-from flask import Blueprint, render_template, flash, redirect, url_for, session, request, jsonify
-from flask_login import login_user, logout_user, login_required, current_user, login_manager
-from flask import Blueprint, render_template
-from flask_login import login_required, login_user, logout_user, current_user
-from sqlalchemy import asc
-
-from config import UserHabits, User, db, Habit, HabitLog
-from home.forms import HabitCreatorForm, HabitEditorForm
-
-from cryptography.fernet import Fernet
 from hashlib import scrypt
 import base64
+
+from flask import request, jsonify, Blueprint, render_template
+from flask_login import current_user
+from sqlalchemy import asc
+from cryptography.fernet import Fernet
+
+from config import UserHabits, db, Habit, HabitLog
+from home.forms import HabitCreatorForm, HabitEditorForm
 
 PALETTE = ["#1A7352", "#358C4B", "#3FA64E", "#AED914"]
 home_bp = Blueprint('home', __name__, template_folder='home')
@@ -47,8 +44,9 @@ def home():
     # Calculate the dates of the current week to then be printed on the log buttons
     week_dates = [monday + timedelta(days=i) for i in range(7)]
 
-    return render_template('home/home.html', form_create=form_create, form_edit=form_edit, habits=all_habits,
-                           habits_num=habits_num, week_dates=week_dates, streak=current_user.current_streak, xp=current_user.xp,
+    return render_template('home/home.html', form_create=form_create, form_edit=form_edit,
+                           habits=all_habits, habits_num=habits_num, week_dates=week_dates,
+                           streak=current_user.current_streak, xp=current_user.xp,
                            decrypt_name=decrypt_name)
 
 
@@ -200,11 +198,14 @@ def edit_habit():
     # habits_num = len(user_habits)
 
     # if form_edit.validate_on_submit():
-    #     habit = Habit.query.filter_by(name=form_edit.name.data,color=form_edit.color.data,image_filename=form_edit.image_filename.data).first()
+    #     habit = Habit.query.filter_by(name=form_edit.name.data,color=form_edit.color.data,
+    #                                   image_filename=form_edit.image_filename.data).first()
 
     #     if habit :
 
-    #         return render_template('partials/habit_list.html', form_create=form_create, form_edit=form_edit, habits=user_habits, habits_num=habits_num, week_dates=week_dates)
+    #         return render_template('partials/habit_list.html', form_create=form_create,
+    #                                form_edit=form_edit, habits=user_habits, habits_num=habits_num,
+    #                                week_dates=week_dates)
 
     #     habit_to_update = Habit.query.get(form_edit.habits.data)
     #     habit_to_update.name = form_edit.name.data
@@ -220,9 +221,11 @@ def edit_habit():
     #     form_edit.habits.choices = [(habits.habit.id, decrypt_name(habit)) for habits in user_habits]
 
     #     habits_num = len(user_habits)
-    #     return render_template('partials/habit_list.html', form_create=form_create, form_edit=form_edit, habits=user_habits, habits_num=habits_num, week_dates=week_dates)
+    #     return render_template('partials/habit_list.html', form_create=form_create, form_edit=form_edit,
+    #                              habits=user_habits, habits_num=habits_num, week_dates=week_dates)
 
-    # return render_template('partials/habit_list.html', form_create=form_create, form_edit=form_edit, habit=user_habits, habits_num=habits_num, week_dates=week_dates)
+    # return render_template('partials/habit_list.html', form_create=form_create, form_edit=form_edit,
+    #                        habit=user_habits, habits_num=habits_num, week_dates=week_dates)
 
 
 @home_bp.route('/delete_habit', methods=['POST', 'GET'], strict_slashes=False)
@@ -265,8 +268,9 @@ def delete_habit():
 
     form_edit.habits.choices = [(h.habit.id, decrypt_name(h.habit)) for h in user_habits]
 
-    return render_template('partials/habit_list.html', form_create=form_create, form_edit=form_edit, habits=user_habits,
-                           habits_num=habits_num, week_dates=week_dates, xp=current_user.xp, decrypt_name=decrypt_name)
+    return render_template('partials/habit_list.html', form_create=form_create, form_edit=form_edit,
+                           habits=user_habits, habits_num=habits_num, week_dates=week_dates,
+                           xp=current_user.xp, decrypt_name=decrypt_name)
 
 
 @home_bp.route('/log_habit', methods=['POST'])
@@ -288,11 +292,11 @@ def log_habit():
     log_date = datetime.strptime(date, '%Y-%m-%d').date()
 
     # Error message here
-    if habitid == None:
+    if habitid is None:
         print("Habit Log Failed")
         completed = None
-        return render_template('partials/habit_logger.html', habitid=habitid, date=log_date, completed=completed,
-                               xp=current_user.xp)
+        return render_template('partials/habit_logger.html', habitid=habitid, date=log_date,
+                               completed=completed, xp=current_user.xp)
 
     # Check if a log already exists for this habit and date
     existing_log = HabitLog.query.filter_by(habitid=habitid, userid=current_user.get_id(), date=log_date).first()
@@ -313,16 +317,15 @@ def log_habit():
 
         return jsonify({'success': True, 'xp': current_user.xp, 'completed': completed})
 
-    else:
-        # Create a new log if it doesn't exist
-        new_log = HabitLog(habitid=habitid, userid=current_user.get_id(), date=log_date, completed=True)
-        completed = True
-        db.session.add(new_log)
-        db.session.commit()
+    # Create a new log if it doesn't exist
+    new_log = HabitLog(habitid=habitid, userid=current_user.get_id(), date=log_date, completed=True)
+    completed = True
+    db.session.add(new_log)
+    db.session.commit()
 
 
-    return render_template('partials/habit_logger.html', habitid=habitid, date=log_date, completed=completed,
-                           xp=current_user.xp)
+    return render_template('partials/habit_logger.html', habitid=habitid, date=log_date,
+                           completed=completed, xp=current_user.xp)
 
 
 def encrypt_name(name):

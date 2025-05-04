@@ -1,13 +1,15 @@
-from flask import render_template
-
 from config import app
 from flask import render_template, request
-
 from security.firewall import detect_attack
 
 
 @app.before_request
 def firewall():
+    """
+       Checks each request for an attack and renders the attack page if one is detected
+
+       :return: A render of the attack detected page.
+    """
     attack_type = detect_attack(request)
     if attack_type:
         return render_template('security/attack_detected.html', attack_type=attack_type), 403
@@ -16,6 +18,11 @@ def firewall():
 
 @app.route('/')
 def index():
+    """
+       This function is the route for displaying the index page.
+
+       :return: A render of the index page.
+    """
     return render_template('home/index.html')
 
 
