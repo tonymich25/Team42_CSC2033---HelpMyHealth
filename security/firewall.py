@@ -4,6 +4,14 @@ PATH_TRAVERSAL_INDICATORS = ["../", "..", "%2e%2e%2f", "%2e%2e/", "..%2f"]
 
 
 def detect_attack(request):
+    """
+    This function analyzes the request's query string and path to detect potential
+    security attacks in the query string or URL path.
+
+    :param request:
+    :return: A string indicating type of attack if an attack is detected.
+             None otherwise.
+    """
 
     query_string = request.query_string.decode('utf-8').lower()
     path = request.path.lower()

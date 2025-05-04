@@ -4,7 +4,8 @@
 * Variable names in kebab case
 
 **Comments and Documentation**
-* Classes and methods contain inline comments explaining purpose, parameters, and what is returned
+* Classes and functions include docstrings specifying function, parameters, and return
+* Inline comments used to explain purpose of specific lines of code
 
 **Version Control Workflow**
 * Separate Git branches created for each new feature, bugfix, documentation etc.

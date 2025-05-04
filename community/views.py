@@ -23,6 +23,12 @@ community_bp = Blueprint('community', __name__, template_folder='templates')
 @community_bp.route('/explore')
 @login_required
 def explore():
+    """
+    This function is the route for the explore communities feature. The explore section is
+    loaded with pre-made communities.
+
+    :return: A render of the communities page displaying list of communities.
+    """
     form_create = CommunityCreatorForm()
     form_filter = CommunityFilterForm()
 
@@ -129,6 +135,11 @@ def explore():
 
 @community_bp.route('/create_community', methods=['GET', 'POST'])
 def create_community():
+    """
+    This function is the route for creating a new community. The new community is added to the database.
+
+    :return: A render of the list of communities created by the current user.
+    """
     form_create = CommunityCreatorForm()
     form_filter = CommunityFilterForm()
     communities  = Community.query.filter_by(creatorid=current_user.get_id()).all()
@@ -176,7 +187,13 @@ def create_community():
 
 @community_bp.route('/filter', methods=['GET', 'POST'])
 def filter_communities():
+    """
+    This function is the route for filtering existing communities.
+    Users can filter communities by category or difficulty.
 
+    :return: A render of the filtered list of communities upon successful submission of filtering form.
+             A render of the list of all communities otherwise.
+    """
     form_filter = CommunityFilterForm()
     form_create = CommunityCreatorForm()
 
@@ -209,7 +226,12 @@ def filter_communities():
 
 @community_bp.route('/community/<int:community_id>', methods=['POST', 'GET'])
 def community(community_id):
+    """
+    This function is the route for an individual community. Each community contains a message board.
 
+    :param community_id:
+    :return: A render of the individual community page.
+    """
     # Declaring a method to decrypt a post's title to pass to the HTML
     def decrypt_title(post):
         key = scrypt(password=str(post.user.password).encode(), salt=str(post.user.salt).encode(), n=2048, r=8, p=1,
@@ -249,9 +271,16 @@ def community(community_id):
     )
 
 
-
 @community_bp.route('/community/join', methods=['POST', 'GET'])
 def join_community():
+    """
+    This function is the route for joining or leaving a community. If the user is
+    a member of the community, they can be removed unless they are the creator.
+
+    returns A render of the community join page.
+            An error message if the user is the creator.
+            An error message if the community does not exist.
+    """
 
     community_id = request.form.get('community_id')
 
@@ -284,10 +313,16 @@ def join_community():
 
     return render_template('partials/community_join.html', community=community, community_id=community_id)
 
+
 def in_community(community_id):
-    # Retrieving the required record from the linking table
+    """
+    This function retrieves the required record from the linking table
+
+    :param community_id:
+    :return: True if the user is in the community.
+             False otherwise.
+    """
     userCommunity = UserCommunity.query.filter_by(userid=current_user.get_id(), communityid=community_id).first()
-    # Returning true if the user is in the community and false if not
     if userCommunity:
         return True
     return False
@@ -297,6 +332,13 @@ def in_community(community_id):
 
 @community_bp.route('/create-post/<int:community_id>', methods=['POST', 'GET'])
 def create_post(community_id):
+    """
+    This function is the route for creating a post in the message board of a community.
+
+    :param community_id:
+    :return: A redirect to the community page upon successful post creation.
+             A render of the post template with state displayed otherwise.
+    """
     # Creating the posts form and validating it
     post_form = PostsForm()
     if post_form.validate_on_submit():
@@ -335,6 +377,13 @@ def create_post(community_id):
 
 @community_bp.route('/update-post/<int:post_id>', methods=['POST', 'GET'])
 def update_post(post_id):
+    """
+    This function is the route for updating a post in the message board of a community.
+
+    :param post_id:
+    :return: A redirect to the community page upon successful post update.
+             A render of the post template with state displayed otherwise.
+    """
     # Retrieving the post to be updated
     post = Post.query.filter_by(userid=current_user.get_id(), id=post_id).first()
     # Creating the posts form and validating it
@@ -366,8 +415,16 @@ def update_post(post_id):
     # Rendering the posts html with state 2 to show a post is being updated
     return render_template('communities/posts.html', post_form=post_form, state=2)
 
+
 @community_bp.route('/delete-post/<int:post_id>', methods=['POST', 'GET'])
 def delete_post(post_id):
+    """
+    This function is the route for deleting a post in the message board of a community.
+
+    :param post_id:
+    :return: A redirect to the community page upon successful post deletion.
+             A render of the post template with state displayed otherwise.
+    """
     # Storing the post's communityid and then deleting the post
     community_id = Post.query.filter_by(userid=current_user.get_id(), id=post_id).first().communityid
     Post.query.filter_by(userid=current_user.get_id(), id=post_id).delete()
