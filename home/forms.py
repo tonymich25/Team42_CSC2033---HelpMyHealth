@@ -4,8 +4,6 @@ from flask_wtf import FlaskForm
 from wtforms import StringField, SubmitField, HiddenField, SelectField
 from wtforms.validators import DataRequired
 
-from config import UserHabits
-
 
 class HabitCreatorForm(FlaskForm):
     """

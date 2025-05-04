@@ -11,7 +11,8 @@ information_bp = Blueprint('information', __name__, template_folder='templates')
 def information():
     """
     This function is the route for the information page.
-    The information page contains facts about UNSDG Goal 3.4 and the importance of maintaining health and fitness.
+    The information page contains facts about UNSDG Goal 3.4
+    and the importance of maintaining health and fitness.
 
     :return: A render of the information page.
     """
