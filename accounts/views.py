@@ -1,17 +1,15 @@
-import flask_login
+# pylint: disable=too-many-locals, too-many-statements
+
 import base64
 from io import BytesIO
 import matplotlib.pyplot as plt
 from flask import Blueprint, render_template, flash, redirect, url_for, session, request
 from flask_login import login_user, logout_user, login_required, current_user
-from sqlalchemy import Delete
-
 from argon2 import PasswordHasher
 from security.views import log_security_event
-from templates import accounts
 from accounts.forms import RegistrationForm, UpdatePasswordForm, DeleteAccountForm, CalculatorForm
 from accounts.forms import LoginForm
-from config import User, db, login_manager, Log, Post, UserProgress, UserCommunity, MealPlan, MealLog, WorkoutPlan, UserHabits, \
+from config import User, db, Log, Post, UserProgress, UserCommunity, MealPlan, MealLog, WorkoutPlan, UserHabits, \
     HabitLog, WaterLog, SecurityLog
 from datetime import datetime, timedelta
 
@@ -109,15 +107,17 @@ def login():
 
             flash('Login successful!', category='success')
             return redirect(url_for('accounts.account'))
-        else:
-            session['attempts'] += 1  # Increment attempts on failed login
-            log_security_event(current_user, "LOGIN", "Invalid Login Attempt", "WARNING")
-            flash(f'Invalid email or password. Attempt {session["attempts"]} of {max_attempts}.', category='danger')
 
-            if session['attempts'] >= max_attempts:
-                log_security_event(current_user, "LOGIN", "Maximum invalid login attempts reached", "WARNING")
-                flash('Your account has been locked due to too many failed login attempts.', category='danger')
-                return render_template('accounts/locked.html')
+        session['attempts'] += 1  # Increment attempts on failed login
+        log_security_event(current_user, "LOGIN", "Invalid Login Attempt", "WARNING")
+        flash(f'Invalid email or password. Attempt {session["attempts"]} of {max_attempts}.',
+                category='danger')
+
+        if session['attempts'] >= max_attempts:
+            log_security_event(current_user, "LOGIN", "Maximum invalid login attempts reached",
+                                "WARNING")
+            flash('Your account has been locked due to too many failed login attempts.', category='danger')
+            return render_template('accounts/locked.html')
 
     return render_template('accounts/login.html', form=form)
 
@@ -139,9 +139,8 @@ def logout():
         logout_user()
         flash('You have been logged out.', 'success')
         return redirect(url_for('accounts.login'))
-    else:
-        flash('You are not logged in', category="danger")
-        return redirect(url_for('accounts.login'))
+    flash('You are not logged in', category="danger")
+    return redirect(url_for('accounts.login'))
 
 
 @accounts_bp.route('/unlock', methods=['GET'])
@@ -174,9 +173,8 @@ def update_password():
             db.session.commit()
             flash("Password updated.", category='success')
             return redirect(url_for('accounts.account'))
-        else:
-            flash("Password incorrect.")
-            return redirect(url_for('accounts.update_password'))
+        flash("Password incorrect.")
+        return redirect(url_for('accounts.update_password'))
     return render_template('accounts/edit.html', form=form, action="Update")
 
 
@@ -209,9 +207,8 @@ def delete_account():
             db.session.commit()
             logout_user()
             return redirect(url_for('accounts.login'))
-        else:
-            flash("Password incorrect.")
-            return redirect(url_for('accounts.delete_account'))
+        flash("Password incorrect.")
+        return redirect(url_for('accounts.delete_account'))
     return render_template('accounts/edit.html', form=form, action="Delete")
 
 
@@ -311,9 +308,9 @@ def account():
         goal = data['goal']
 
     # Reuse data for user progress
-    currentUserProgress = UserProgress.query.filter_by(user_id=current_user.id, date=datetime.utcnow().date()).first()
-    if currentUserProgress:
-        currentUserProgress.weight = form.weight.data
+    current_user_progress = UserProgress.query.filter_by(user_id=current_user.id, date=datetime.utcnow().date()).first()
+    if current_user_progress:
+        current_user_progress.weight = form.weight.data
     else:
         userProgress = UserProgress(
             user_id=current_user.id,
