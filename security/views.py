@@ -80,60 +80,66 @@ def security_headers(response):
 
 
 @security_bp.app_errorhandler(400)
-def bad_request_error():
+def bad_request_error(error):
     """
     This function informs the user of a 400 Bad Request error.
 
+    :param error: The error object that contains details about the 400 error.
     :return: A tuple containing the rendered error page and the HTTP status code 400.
     """
     return render_template("errors/400.html"), 400
 
 
 @security_bp.app_errorhandler(401)
-def unauthorised_error():
+def unauthorised_error(error):
     """
     This function informs the user of a 401 Unauthorised error.
 
+    :param error: The error object that contains details about the 401 error.
     :return: A tuple containing the rendered error page and the HTTP status code 401.
     """
     return render_template("errors/401.html"), 401
 
 
 @security_bp.app_errorhandler(404)
-def not_found_error():
+def not_found_error(error):
     """
     This function informs the user of a 404 Not Found error.
 
+    :param error: The error object that contains details about the 404 error.
     :return: A tuple containing the rendered error page and the HTTP status code 404.
     """
     return render_template("errors/404.html"), 404
 
 
 @security_bp.app_errorhandler(429)
-def ratelimit_error():
+def ratelimit_error(error):
     """
     This function informs the user of a 429 Rate Limit error.
 
+    :param error: The error object that contains details about the 429 error.
     :return: A tuple containing the rendered error page and the HTTP status code 429.
     """
     return render_template("errors/429.html"), 429
 
 
 @security_bp.app_errorhandler(500)
-def internal_server_error():
+def internal_server_error(error):
     """
     This function informs the user of a 500 Internal Server error.
 
+    :param error: The error object that contains details about the 500 error.
     :return: A tuple containing the rendered error page and the HTTP status code 500.
     """
     return render_template("errors/500.html"), 500
 
 
 @security_bp.app_errorhandler(501)
-def not_implemented_error():
+def not_implemented_error(error):
     """
     This function informs the user of a 501 Not Implemented error.
 
+    :param error: The error object that contains details about the 501 error.
     :return: A tuple containing the rendered error page and the HTTP status code 501.
     """
     return render_template("errors/501.html"), 501

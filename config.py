@@ -160,7 +160,7 @@ class User(db.Model, UserMixin):
         self.current_water = 3000
 
     @login_manager.user_loader
-    def load_user(self, id):
+    def load_user(id):
         """
             Returns a user from the database.
 
