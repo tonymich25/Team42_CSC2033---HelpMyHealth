@@ -1,3 +1,11 @@
+"""
+    config.py
+
+    Declares the database and the classes for its objects to be made from.
+    This module provides functionality for each table of the database as well as registering
+    the blueprints of the other modules.
+"""
+
 # pylint: disable=too-few-public-methods, too-many-locals, too-many-statements
 # pylint: disable=too-many-instance-attributes, too-many-positional-arguments
 

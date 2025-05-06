@@ -29,6 +29,10 @@
 * Run manually during early development stages due to issues with HTMLHint and Jinja2 conflicting
 * HTMLHint and Stylelint integrated with CI/CD workflow via Github Actions
 
+**Tooling for BackEnd Development**
+* Pylint: Linter for Python
+* Docker used to containerise and run the app
+
 **Testing**
 
 **Security**

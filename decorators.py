@@ -1,3 +1,12 @@
+"""
+    decorators.py
+
+    Provides functionality for the decorator that enforces role based access.
+    This module provides a decorator that utilises a wrapper function in order to check if the
+    given role is part of the given list of roles and if it is then allows access to the provided
+    function.
+"""
+
 from functools import wraps
 from flask import flash, redirect, url_for
 from flask_login import current_user
@@ -26,7 +35,8 @@ def allow_roles(roles=None):
 
                 :parameter args: Positional arguments
                 :parameter kwargs: Keyword arguments
-                :returns: The given function if the role is allowed or the forbidden page if it is not
+                :returns: The given function if the role is
+                allowed or the forbidden page if it is not
             """
             user_role = getattr(current_user, "role", None)
 

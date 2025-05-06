@@ -1,7 +1,14 @@
+"""
+    views.py
+
+    Provides view functions for routes related to workouts.
+    This module provides functionality for accessing the workouts page as well as completing
+    or deleting a workout.
+"""
+
+
 from flask import Blueprint, render_template, redirect, url_for
-
 from workouts.forms import WorkoutReplaceForm
-
 from flask_login import current_user, login_required
 
 # Declaring the blueprint for the page

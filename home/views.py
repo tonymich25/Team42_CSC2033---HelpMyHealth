@@ -1,3 +1,13 @@
+"""
+    views.py
+
+    Provides view functions for routes related to home.
+    This module provides functionality for accessing the home page and
+    creating, editing, logging and deleting habits as well as functions
+    for encrypting and decrypting habit names.
+"""
+
+
 from datetime import datetime, timedelta
 from hashlib import scrypt
 import base64

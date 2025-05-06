@@ -1,3 +1,10 @@
+"""
+    firewall.py
+
+    Provides a firewall from potential attacks.
+    This module provides a method for detecting an attack and responding appropriately.
+"""
+
 SQL_INJECTION_INDICATORS = ["union", "select", "insert", "drop", "alter", ";", "`", "'"]
 XSS_INDICATORS = ["<script>", "<iframe>", "%3Cscript%3E", "%3Ciframe%3E"]
 PATH_TRAVERSAL_INDICATORS = ["../", "..", "%2e%2e%2f", "%2e%2e/", "..%2f"]

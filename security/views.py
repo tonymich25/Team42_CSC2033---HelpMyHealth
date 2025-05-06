@@ -1,6 +1,12 @@
+"""
+    views.py
+
+    Provides view functions for routes related to security.
+    This module provides functionality for the security page, each error handler, logging security
+    events and HTTP security headers.
+"""
+
 from flask import Blueprint, render_template, request
-from flask_limiter import RateLimitExceeded
-from flask_login import current_user
 from sqlalchemy import asc
 
 from config import db, SecurityLog, Log
@@ -19,14 +25,16 @@ def security():
     registration_logs = Log.query.order_by(asc('id')).all()
     sec_logs = SecurityLog.query.order_by(asc('id')).all()
 
-    return render_template('security/security.html', registration_logs=registration_logs,
+    return render_template('security/security.html',
+                           registration_logs=registration_logs,
                            sec_logs=sec_logs)
 
 
 def log_security_event(user, event_type, description, security_type):
     """
     This function is called every time a security log needs to be generated.
-    It logs a security-related event into the database every time a significant security event occurs,
+    It logs a security-related event into the database
+    every time a significant security event occurs,
     and stores information about the event
 
     :param user: user responsible
@@ -48,15 +56,16 @@ def log_security_event(user, event_type, description, security_type):
 
 def security_headers(response):
     """
-    This function adds HTTP security headers to the response to secure the content and interactions between
-    server and browser.
+    This function adds HTTP security headers to the response to secure
+    the content and interactions between server and browser.
 
     :param response: The HTTP response object.
     :return: The modified response object with added security headers.
     """
     response.headers['Content-Security-Policy'] = """
         default-src 'self'; 
-        script-src 'self' https://www.google.com/recaptcha/ https://www.gstatic.com https://cdn.jsdelivr.net; 
+        script-src 'self' https://www.google.com/recaptcha/ 
+        https://www.gstatic.com https://cdn.jsdelivr.net; 
         style-src 'self' https://fonts.googleapis.com https://cdn.jsdelivr.net; 
         font-src 'self' https://fonts.gstatic.com; 
         img-src 'self'; 

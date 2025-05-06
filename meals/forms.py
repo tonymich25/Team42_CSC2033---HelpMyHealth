@@ -1,3 +1,10 @@
+"""
+    forms.py
+
+    Provides meal related forms.
+    This module provides forms logging a meal.
+"""
+
 from flask_wtf import FlaskForm
 from wtforms import SelectField, DateField, SubmitField
 from wtforms.validators import DataRequired

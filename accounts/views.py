@@ -1,3 +1,11 @@
+"""
+    views.py
+
+    Provides view functions for routes related to accounts.
+    This module provides functionality for registration, login, logout, unlocking an account,
+    updating a password, deleting an account and the account page.
+"""
+
 # pylint: disable=too-many-locals, too-many-statements
 
 import base64
@@ -9,8 +17,8 @@ from argon2 import PasswordHasher
 from security.views import log_security_event
 from accounts.forms import RegistrationForm, UpdatePasswordForm, DeleteAccountForm, CalculatorForm
 from accounts.forms import LoginForm
-from config import User, db, Log, Post, UserProgress, UserCommunity, MealPlan, MealLog, WorkoutPlan, UserHabits, \
-    HabitLog, WaterLog, SecurityLog
+from config import (User, db, Log, Post, UserProgress, UserCommunity, MealPlan, MealLog,
+                    WorkoutPlan, UserHabits, HabitLog, WaterLog, SecurityLog)
 from datetime import datetime, timedelta
 
 accounts_bp = Blueprint('accounts', __name__, template_folder='templates')
@@ -48,7 +56,8 @@ def registration():
 
         new_user.generate_log()
 
-        log_security_event(new_user, "REGISTER", "Successful Registration", "INFO")
+        log_security_event(new_user, "REGISTER",
+                           "Successful Registration", "INFO")
 
         flash('Account Created Successfully', category='success')
 
@@ -73,7 +82,8 @@ def login():
     max_attempts = 3
 
     if session['attempts'] >= max_attempts:
-        flash('Your account has been locked due to too many failed login attempts. Click the link below to unlock.',
+        flash('Your account has been locked due to too many failed login attempts. ' +
+              'Click the link below to unlock.',
               category='danger')
         return render_template('accounts/locked.html')
 
@@ -91,7 +101,8 @@ def login():
             user.active = True
             # Saving the log changes.
             db.session.commit()
-            # If the user has only logged in once then they won't have a previous login to compare with.
+            # If the user has only logged in once then they won't have a
+            # previous login to compare with.
             if user.log.previouslogin is None:
                 user.current_streak = 0
             # Adding 1 to the streak if today is one more day than the last login
@@ -103,20 +114,25 @@ def login():
             # Saving the streak changes.
             db.session.commit()
 
-            log_security_event(current_user, "LOGIN", "Successful Login", "INFO")
+            log_security_event(current_user, "LOGIN",
+                               "Successful Login", "INFO")
 
             flash('Login successful!', category='success')
             return redirect(url_for('accounts.account'))
 
         session['attempts'] += 1  # Increment attempts on failed login
-        log_security_event(current_user, "LOGIN", "Invalid Login Attempt", "WARNING")
-        flash(f'Invalid email or password. Attempt {session["attempts"]} of {max_attempts}.',
-                category='danger')
+        log_security_event(current_user, "LOGIN", "Invalid Login Attempt",
+                           "WARNING")
+        flash(
+            f'Invalid email or password. Attempt {session["attempts"]} of {max_attempts}.',
+            category='danger')
 
         if session['attempts'] >= max_attempts:
-            log_security_event(current_user, "LOGIN", "Maximum invalid login attempts reached",
+            log_security_event(current_user,
+                            "LOGIN", "Maximum invalid login attempts reached",
                                 "WARNING")
-            flash('Your account has been locked due to too many failed login attempts.', category='danger')
+            flash('Your account has been locked due to too many failed login attempts.',
+                  category='danger')
             return render_template('accounts/locked.html')
 
     return render_template('accounts/login.html', form=form)
@@ -135,7 +151,8 @@ def logout():
     returns A redirect to the login page upon successful logout.
     """
     if current_user.is_authenticated:
-        log_security_event(current_user, "LOGOUT", "Successful Logout", "INFO")
+        log_security_event(current_user, "LOGOUT",
+                           "Successful Logout", "INFO")
         logout_user()
         flash('You have been logged out.', 'success')
         return redirect(url_for('accounts.login'))
@@ -308,7 +325,8 @@ def account():
         goal = data['goal']
 
     # Reuse data for user progress
-    current_user_progress = UserProgress.query.filter_by(user_id=current_user.id, date=datetime.utcnow().date()).first()
+    current_user_progress = UserProgress.query.filter_by(user_id=current_user.id,
+                                                         date=datetime.utcnow().date()).first()
     if current_user_progress:
         current_user_progress.weight = form.weight.data
     else:
