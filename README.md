@@ -4,9 +4,14 @@ Steps for accessing the app:
 1. Close the repository
 2. Make sure you have Docker installed, if not it can be downloaded from here:
 https://www.docker.com/
-3. Run these commands to create and run the Docker images:
+3. Run these commands to create and run the Docker images as well as the database:
 * docker build -t helpmyhealth .
 * docker compose up
+* In a separate terminal run docker ps to find the ID of the app container.
+* docker exec -it [container ID] bash
+* flask db init
+* flask db migrate
+* flask db upgrade
 4. Access the website at http://127.0.0.1:5001
 
 **Mapping Criteria to Codebase**
