@@ -1,6 +1,12 @@
+"""
+    views.py
+
+    Provides view functions for routes related to security.
+    This module provides functionality for the security page, each error handler, logging security
+    events and HTTP security headers.
+"""
+
 from flask import Blueprint, render_template, request
-from flask_limiter import RateLimitExceeded
-from flask_login import current_user
 from sqlalchemy import asc
 
 from config import db, SecurityLog, Log

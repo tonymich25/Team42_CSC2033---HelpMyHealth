@@ -1,3 +1,12 @@
+"""
+    decorators.py
+
+    Provides functionality for the decorator that enforces role based access.
+    This module provides a decorator that utilises a wrapper function in order to check if the
+    given role is part of the given list of roles and if it is then allows access to the provided
+    function.
+"""
+
 from functools import wraps
 from flask import flash, redirect, url_for
 from flask_login import current_user

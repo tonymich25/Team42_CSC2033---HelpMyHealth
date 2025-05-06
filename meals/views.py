@@ -1,6 +1,14 @@
+"""
+    views.py
+
+    Provides view functions for routes related to meals.
+    This module provides functionality for viewing the meals page, adding, deleting and logging
+    meals as well as setting water goals and adding water logs.
+"""
+
 from datetime import datetime, timedelta, date
 from flask import Blueprint, render_template, request, redirect, jsonify
-from flask_login import login_required, current_user
+from flask_login import current_user
 from sqlalchemy import asc
 
 from config import db, MealLog, Meal, WaterLog

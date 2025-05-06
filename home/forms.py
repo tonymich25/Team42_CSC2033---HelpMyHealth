@@ -1,3 +1,11 @@
+"""
+    forms.py
+
+    Provides home related forms.
+    This module provides forms for creating and editing habits.
+"""
+
+
 # pylint: disable=too-few-public-methods
 
 from flask_wtf import FlaskForm

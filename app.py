@@ -1,3 +1,10 @@
+"""
+    app.py
+
+    Provides primary functionality for the application.
+    This module provides functionality for the firewall, routes the index and runs the app.
+"""
+
 from config import app
 from flask import render_template, request
 from security.firewall import detect_attack

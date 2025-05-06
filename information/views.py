@@ -1,3 +1,10 @@
+"""
+    views.py
+
+    Provides view functions for routes related to the information page.
+    This module provides functionality for accessing the information page.
+"""
+
 # pylint: disable=too-few-public-methods
 
 from flask import Blueprint, render_template

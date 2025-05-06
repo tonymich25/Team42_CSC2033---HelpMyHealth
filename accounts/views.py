@@ -1,3 +1,11 @@
+"""
+    views.py
+
+    Provides view functions for routes related to accounts.
+    This module provides functionality for registration, login, logout, unlocking an account,
+    updating a password, deleting an account and the account page.
+"""
+
 # pylint: disable=too-many-locals, too-many-statements
 
 import base64

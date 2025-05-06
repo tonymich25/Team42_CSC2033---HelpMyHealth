@@ -1,3 +1,12 @@
+"""
+    forms.py
+
+    Provides account related forms.
+    This module provides forms for registration, login, logout, updating a password,
+    deleting an account and forms for the progress and fitness calculators.
+    There are also custom validators for password strength and valid phone numbers.
+"""
+
 # pylint: disable=too-few-public-methods
 
 import re
