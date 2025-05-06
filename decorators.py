@@ -26,7 +26,8 @@ def allow_roles(roles=None):
 
                 :parameter args: Positional arguments
                 :parameter kwargs: Keyword arguments
-                :returns: The given function if the role is allowed or the forbidden page if it is not
+                :returns: The given function if the role is
+                allowed or the forbidden page if it is not
             """
             user_role = getattr(current_user, "role", None)
 

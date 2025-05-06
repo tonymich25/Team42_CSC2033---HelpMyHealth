@@ -8,8 +8,10 @@ from wtforms.validators import DataRequired, EqualTo, ValidationError
 def strong_password(field):
     """
     This function is a custom validator for checking the strength of a password.
-    Passwords must meet the following criteria: 8 - 15 characters in length, contain at least one lowercase
-    letter, one uppercase letter, one numerical digit, and one special character. A validation error is raised
+    Passwords must meet the following criteria: 8 - 15 characters in length,
+    contain at least one lowercase
+    letter, one uppercase letter, one numerical digit, and one special character.
+    A validation error is raised
     if criteria are not met.
 
     :parameter field: The field containing the password value
@@ -39,7 +41,8 @@ def letters_or_hyphen(field):
 
 def uk_mobile(field):
     """
-    This function checks that a field contains a valid UK phone number. A validation error is raised if not.
+    This function checks that a field contains a valid UK phone number.
+    A validation error is raised if not.
 
     :parameter field: The field containing the phone number
     :returns none
@@ -53,7 +56,8 @@ class RegistrationForm(FlaskForm):
     """
     This class represents a form for user account registration.
 
-    parameter FlaskForm containing email, first name, last name, phone number, password, confirmation of password
+    parameter FlaskForm containing email, first name, last name, phone number,
+    password, confirmation of password
     returns none
     """
     email = EmailField(validators=[DataRequired()])
@@ -83,17 +87,18 @@ class UpdatePasswordForm(FlaskForm):
     """
     This class represents a form for updating account password.
 
-    parameter FlaskForm containing new password, new password confirmation, current password, current password confirmation
+    parameter FlaskForm containing new password, new password confirmation, current password,
+    current password confirmation
     returns none
     """
     new_password = PasswordField(validators=[DataRequired()])
     confirm_new_password = PasswordField(validators=[DataRequired(),
-                                                 EqualTo('new_password',
-                                                         message='Both new passwords must be equal!')])
+                                        EqualTo('new_password',
+                                        message='Both new passwords must be equal!')])
     password = PasswordField(validators=[DataRequired()])
     confirm_password = PasswordField(validators=[DataRequired(),
-                                                 EqualTo('password',
-                                                         message='Both password fields must be equal!')])
+                                    EqualTo('password',
+                                    message='Both password fields must be equal!')])
     submit = SubmitField()
 
 
@@ -106,8 +111,8 @@ class DeleteAccountForm(FlaskForm):
     """
     password = PasswordField(validators=[DataRequired()])
     confirm_password = PasswordField(validators=[DataRequired(),
-                                                 EqualTo('password',
-                                                         message='Both password fields must be equal!')])
+                                    EqualTo('password',
+                                    message='Both password fields must be equal!')])
     submit = SubmitField()
 
 
@@ -121,8 +126,10 @@ class CalculatorForm(FlaskForm):
     age = IntegerField('Age', validators=[DataRequired()])
     height = IntegerField('Height (cm)', validators=[DataRequired()])
     weight = IntegerField('Weight (kg)', validators=[DataRequired()])
-    gender = SelectField('Gender', choices=[('male', 'Male'), ('female', 'Female')], validators=[DataRequired()])
-    activity = SelectField('Activity Level', choices=[(1, 'Sedentary'), (2, 'Light'), (3, 'Moderate'),
+    gender = SelectField('Gender', choices=[('male', 'Male'), ('female', 'Female')],
+                         validators=[DataRequired()])
+    activity = SelectField('Activity Level', choices=[(1, 'Sedentary'),
+                            (2, 'Light'), (3, 'Moderate'),
                             (4, 'Active'), (5, 'Very Active')],
                             coerce=int, validators=[DataRequired()])
     goal = SelectField('Goal', choices=[('lose', 'Lose Weight'),
