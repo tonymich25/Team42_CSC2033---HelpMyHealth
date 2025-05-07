@@ -151,15 +151,22 @@
 
 {% for plan in meal_plans %}
         {% if plan.date == today %}
-
-          meals["{{ plan.meal_time }}"].items.push({name: "{{ plan.meal.name }}",
-          cal: "{{ plan.meal.calories }}"});
-           renderMeal("{{ plan.meal_time }}");
+             meals["{{ plan.meal_time }}"].items.push({name: "{{ plan.meal.name }}",
+             cal: parseInt("{{ plan.meal.calories }}", 10)});
+             renderMeal("{{ plan.meal_time }}");
         {% endif %}
 {% endfor %}
 
 
 
+   function updateHeader() {
+     const eaten = Object.values(meals)
+       .flatMap(m => m.items)
+       .reduce((sum,i) => sum + i.cal, 0);
+     const left = goalCalories - eaten;
+     document.getElementById('eaten').textContent = eaten + ' kcal';
+     document.getElementById('left').textContent = left + ' kcal';
+   }
 
    function renderMeal(mealType) {
      const card = document.querySelector(`.meal-card[data-meal="${mealType}"]`);
