@@ -1,6 +1,5 @@
 
 from urllib.parse import unquote
-=======
 """
     firewall.py
 

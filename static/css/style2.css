@@ -81,6 +81,9 @@ ul li {
     color: white;
 }
 
+.hidden {
+    display: none;
+}
 
 /* --------- Navigation Bar ---------- */
 
@@ -829,19 +832,16 @@ ul li {
 }
 
 .workouts .submit-btn {
-  width: 40%;
-  height: auto;
-  padding: 15px;
   background-color: var(--greenHighlight);
-  border: none;
   color: white;
-  font-size: 16px;
-  border-radius: 25px;
-  cursor: pointer;
-  display: block;
-  margin: 40px auto 0 auto;
-  text-align: center;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 6px;
   text-decoration: none;
+  align-items: center;
+  margin: 10px auto 0;
+  display: block;
+  width: auto;
 }
 
 .workouts .submit-btn:hover {
@@ -1128,6 +1128,18 @@ ul li {
     padding: 20px;
     margin-bottom: 20px;
     border-radius: 10px;
+}
+
+.community .btn-join {
+    background-color: var(--dark);
+    color: white;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+    margin-top: auto
 }
 
 @media (max-width: 768px) {

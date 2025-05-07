@@ -37,15 +37,19 @@
         </div>
 
         <!-- If user has not joined the community. -->
-        Community ID:
-        {{ community_id }}
+        <div class="hidden">
+            Community ID: {{ community_id }}
+        </div>
         {% if not in_community(community_id) %}
             <div class="community-join">
                 <h2>Click below to join {{ community.name }} today! </h2>
                 <button   hx-post="{{ url_for('community.join_community') }}"
-                          hx-vals="{'community_id': '{{ community_id }}'}"
-                          hx-swap="outerHTML"
-                          class="btn btn-secondary
+                          hx-vals='{"community_id": {{ community_id|int }}}'
+                          hx-trigger="click"
+                          hx-target="body"
+                          hx-swap="none"
+                          hx-on="htmx:afterRequest: window.location.reload();"
+                          class="btn btn-join
                           {% if community.user_is_joined(current_user.get_id(), community_id) %}
                             btn-success
                           {% endif %}">
@@ -73,6 +77,20 @@
                     </div>
                     {% endfor %}
                 </div>
+            </div>
+
+            <!-- Leave the community -->
+            <div class="community-unjoin">
+                <h2>Leave {{ community.name }}</h2>
+                <button hx-post="{{ url_for('community.join_community') }}"
+                        hx-vals='{"community_id": {{ community_id|int }}}'
+                        hx-trigger="click"
+                        hx-target="body"
+                        hx-swap="none"
+                        hx-on="htmx:afterRequest: window.location.reload();"
+                        class="btn btn-join">
+                    Leave Community
+                </button>
             </div>
 
         {% endif %}
