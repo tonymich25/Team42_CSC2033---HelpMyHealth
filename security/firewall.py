@@ -1,3 +1,6 @@
+
+from urllib.parse import unquote
+=======
 """
     firewall.py
 
@@ -20,8 +23,8 @@ def detect_attack(request):
              None otherwise.
     """
 
-    query_string = request.query_string.decode('utf-8').lower()
-    path = request.path.lower()
+    query_string = unquote(request.query_string.decode('utf-8')).lower()
+    path = unquote(request.path).lower()
 
     for indicator in SQL_INJECTION_INDICATORS:
         if indicator in query_string or indicator in path:
