@@ -294,6 +294,45 @@ ul li {
   display: block;
 }
 
+/* XP Box */
+.xp-box {
+  display: inline-flex;
+  align-items: center;
+  background: var(--greenHighlight);
+  color: var(--dark);
+  padding: 0.5rem 1rem;
+  border-radius: 1rem;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  animation: pulse 2s infinite;
+}
+
+.xp-icon {
+  font-size: 1.5rem;
+  margin-right: 0.5rem;
+}
+
+.xp-text {
+  font-weight: 600;
+  margin-right: 0.25rem;
+}
+
+.xp-count {
+  font-size: 1.25rem;
+  font-weight: bold;
+}
+
+/* Simple pulsing animation */
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  }
+  50% {
+    transform: scale(1.05);
+    box-shadow: 0 6px 14px rgba(0,0,0,0.15);
+  }
+}
+
 /* --------- Account Page ---------- */
 
 .account .account-info {
