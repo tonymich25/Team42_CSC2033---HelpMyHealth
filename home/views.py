@@ -13,7 +13,7 @@ from hashlib import scrypt
 import base64
 
 from flask import request, jsonify, Blueprint, render_template
-from flask_login import current_user
+from flask_login import current_user, login_required
 from sqlalchemy import asc
 from cryptography.fernet import Fernet
 
@@ -25,7 +25,7 @@ home_bp = Blueprint('home', __name__, template_folder='home')
 
 
 @home_bp.route('/home', methods=['GET', 'POST'])
-# @login_required
+@login_required
 def home():
     """
     This function is the route for the home page. Users can create, edit,
@@ -67,7 +67,7 @@ def home():
 @home_bp.route('/create_habit', methods=['POST', 'GET'], strict_slashes=False)
 @home_bp.route('/create_habit/', methods=['POST', 'GET'])
 @home_bp.route('/create_habit', methods=['POST', 'GET'])
-# @login_required
+@login_required
 def create_habit():
     """
     This function is the route for creating a habit trackers.
@@ -156,7 +156,7 @@ def create_habit():
 
 
 @home_bp.route('/edit_habit', methods=['POST', 'GET'])
-# @login_required
+@login_required
 def edit_habit():
     """
     This function is the route for editing a habit trackers.
@@ -251,7 +251,7 @@ def edit_habit():
 @home_bp.route('/delete_habit', methods=['POST', 'GET'], strict_slashes=False)
 @home_bp.route('/delete_habit/', methods=['POST', 'GET'])
 @home_bp.route('/delete_habit', methods=['POST'])
-# @login_required
+@login_required
 def delete_habit():
     """
     This function is the route for deleting a habit trackers.
@@ -295,7 +295,7 @@ def delete_habit():
 
 
 @home_bp.route('/log_habit', methods=['POST'])
-# @login_required
+@login_required
 def log_habit():
     """
     This function is the route for logging the completion status of a day on a habit tracker.

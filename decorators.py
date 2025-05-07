@@ -42,8 +42,6 @@ def allow_roles(roles=None):
 
             if roles and user_role not in roles:
 
-                #uncomment when the security stuff is made
-                #log_unauthorised_role_access(user=current_user, requested_url=request.url)
                 flash("You do not have permission to access this page.", category="danger")
                 return redirect(url_for('errors.forbidden'))
 
