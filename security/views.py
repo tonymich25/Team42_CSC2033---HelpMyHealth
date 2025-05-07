@@ -7,15 +7,18 @@
 """
 
 from flask import Blueprint, render_template, request
+from flask_login import login_required
 from sqlalchemy import asc
 
 from config import db, SecurityLog, Log
+from decorators import allow_roles
 
 security_bp = Blueprint('security', __name__)
 
 
 @security_bp.route('/security')
-#@roles_required('sec_admin')
+@allow_roles('sec_admin')
+@login_required
 def security():
     """
     This function loads all security logs and passes the logs onto the security page.

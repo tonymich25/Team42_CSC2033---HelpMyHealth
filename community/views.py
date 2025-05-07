@@ -148,6 +148,7 @@ def explore():
                            user_created_communities=user_created_communities,
                            form_create=form_create, form_filter=form_filter)
 
+
 @community_bp.route('/create_community', methods=['GET', 'POST'])
 @login_required
 def create_community():
@@ -263,7 +264,6 @@ def filter_communities():
                            communities=communities,
                            category="Failed",
                            difficulty="Failed")
-
 
 
 @community_bp.route('/community/<int:community_id>', methods=['POST', 'GET'])

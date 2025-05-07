@@ -108,6 +108,7 @@ def workouts():
                            days=days, form=form)
 
 # Declaring a method for completing a workout
+@login_required
 @workouts_bp.route('/<string:day>/<int:workout_id>/complete_workout')
 def complete_workout(day, workout_id):
     """
@@ -129,6 +130,7 @@ def complete_workout(day, workout_id):
 
 
 # Declaring a method for deleting a workout
+@login_required
 @workouts_bp.route('/<string:day>/<int:workout_id>/delete_workout')
 def delete_workout(day, workout_id):
     """
