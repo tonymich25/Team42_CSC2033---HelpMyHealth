@@ -149,15 +149,16 @@
      dinner:    { items: [] }
    };
 
+{% for plan in meal_plans %}
+        {% if plan.date == today %}
 
-   function updateHeader() {
-     const eaten = Object.values(meals)
-       .flatMap(m => m.items)
-       .reduce((sum,i) => sum + i.cal, 0);
-     const left = goalCalories - eaten;
-     document.getElementById('eaten').textContent = eaten + ' kcal';
-     document.getElementById('left').textContent = left + ' kcal';
-   }
+          meals["{{ plan.meal_time }}"].items.push({name: "{{ plan.meal.name }}",
+          cal: "{{ plan.meal.calories }}"});
+           renderMeal("{{ plan.meal_time }}");
+        {% endif %}
+{% endfor %}
+
+
 
 
    function renderMeal(mealType) {
@@ -214,12 +215,19 @@
          nameIn.value = '';
          calIn.value = '';
          form.style.display = 'none';
+
+         fetch('/add-meal', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ name : name , calories : cal , mealType : mealType})
+        })
        }
      };
      // initial render
      renderMeal(mealType);
    });
-
 
    // set goal display
    document.getElementById('goal').textContent = goalCalories + ' kcal';
@@ -294,6 +302,7 @@
      }
      updateWaterDisplay();
    }
+
 
 
    renderGlasses();

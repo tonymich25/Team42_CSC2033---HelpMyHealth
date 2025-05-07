@@ -427,52 +427,17 @@ class Meal(db.Model):
                 id              A unique identifier for the meal
                 name            The name of the meal
                 calories        The number of calories that the meal contains
-                ingredients     The ingredients used to make the meal
-                meal_plan_id    A foreign key to identify what plan the meal belongs to
         """
     __tablename__ = 'meals'
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), nullable=False)
     calories = db.Column(db.Integer, nullable=False)
-    ingredients = db.Column(db.Text, nullable=False)
-    meal_plan_id = db.Column(db.Integer, db.ForeignKey('mealPlans.id'), nullable=True)
-    meal_plan = db.relationship("MealPlan", back_populates="meals")
+    meal_plan = db.relationship("MealPlan", backref="mealPlans")
 
     # Declaring the constructor
-    def __init__(self, name, calories, ingredients):
+    def __init__(self, name, calories):
         self.name = name
         self.calories = calories
-        self.ingredients = ingredients
-
-
-class MealLog(db.Model):
-    """
-        Creates a MealLog in the app to be added to the database.
-
-        Attributes:
-            id              A unique identifier for the log
-            userid          A foreign key to identify the log's user
-            meal_id         A foreign key to identify the log's meal
-            calories        The number of calories logged
-            date            The date that the log is tracking for
-     """
-    __tablename__ = 'meal_logs'
-
-    id = db.Column(db.Integer, primary_key=True)
-    userid = db.Column(db.Integer, nullable=False)
-    meal_id = db.Column(db.Integer, db.ForeignKey('meals.id'), nullable=False)
-    calories = db.Column(db.Integer, nullable=False)
-    date = db.Column(db.Date, nullable=False)
-
-    meal = db.relationship("Meal", backref="logs")
-
-    def __init__(self, userid, meal_id, calories, date):
-        self.userid = userid
-        self.meal_id = meal_id
-        self.calories = calories
-        self.date = date
-
-
 
 
 class MealPlan(db.Model):
@@ -481,20 +446,26 @@ class MealPlan(db.Model):
 
         Attributes:
             id              A unique identifier for the meal plan
-            total_calories  The combined calories of all meals in the plan
-            user_id         A foreign key to identify the plan's user
+            meal_id         A foreign key to identify the plan
+            user_id         A foreign key to identify the user
+            meal_time       Identifies what meal of the day the meal is for.
+            date            The date for which the plan applies for.
     """
     __tablename__ = 'mealPlans'
     id = db.Column(db.Integer, primary_key=True)
-    total_calories = db.Column(db.Integer, nullable=False)
-    meals = db.relationship("Meal", back_populates="meal_plan")
+    meal_id = db.Column(db.Integer, db.ForeignKey('meals.id'))
+    meal = db.relationship("Meal", back_populates="meal_plan")
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'))
     user = db.relationship("User", back_populates="meal_plans")
+    meal_time = db.Column(db.String(100), nullable=False)
+    date = db.Column(db.Date, nullable=False)
 
-    def __init__(self, total_calories, meals, user):
-        self.total_calories = total_calories
-        self.meals = meals
-        self.user = user
+
+    def __init__(self, meal_id, user_id, meal_time, meal_date):
+        self.meal_id = meal_id
+        self.user_id = user_id
+        self.meal_time = meal_time
+        self.date = meal_date
 
 
 class Habit(db.Model):

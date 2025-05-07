@@ -17,7 +17,7 @@ from argon2 import PasswordHasher
 from security.views import log_security_event
 from accounts.forms import RegistrationForm, UpdatePasswordForm, DeleteAccountForm, CalculatorForm
 from accounts.forms import LoginForm
-from config import (User, db, Log, Post, UserProgress, UserCommunity, MealPlan, MealLog,
+from config import (User, db, Log, Post, UserProgress, UserCommunity, MealPlan,
                     WorkoutPlan, UserHabits, HabitLog, WaterLog, SecurityLog)
 from datetime import datetime, timedelta
 
@@ -212,7 +212,6 @@ def delete_account():
             Post.query.filter_by(userid=current_user.id).delete()
             UserCommunity.query.filter_by(userid=current_user.id).delete()
             MealPlan.query.filter_by(user_id=current_user.id).delete()
-            MealLog.query.filter_by(userid=current_user.id).delete()
             UserHabits.query.filter_by(userid=current_user.id).delete()
             HabitLog.query.filter_by(userid=current_user.id).delete()
             WorkoutPlan.query.filter_by(user_id=current_user.id).delete()
