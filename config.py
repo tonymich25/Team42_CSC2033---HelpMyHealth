@@ -17,8 +17,12 @@ from datetime import datetime
 
 from dotenv import load_dotenv
 import pyotp
-from flask import Flask
-from flask_login import LoginManager, UserMixin
+from flask import Flask, url_for, render_template, redirect
+from flask_login import LoginManager, UserMixin, current_user
+from flask_admin import  Admin
+from flask_admin import AdminIndexView
+from flask_admin.contrib.sqla import ModelView
+from flask_admin.menu import MenuLink
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from flask_migrate import Migrate
@@ -585,6 +589,70 @@ class WaterLog(db.Model):
         self.amount = amount
         self.date = date
 
+
+#from security.views import log_security_events
+# DATABASE ADMINISTRATOR
+class MainIndexLink(MenuLink):
+    def get_url(self):
+        return url_for('home.home')
+
+class ExtendedModelView(ModelView):
+    # Check if user role is db_admin
+    # If true then render post and user tables
+    def is_accessible(self):
+        return current_user.is_authenticated and current_user.role == 'db_admin'
+
+    # Otherwise render forbidden_access page
+    def inaccessible_callback(self, name, **kwargs):
+        if current_user.is_authenticated:
+            # Generate log for Unauthorised Role Access Attempt
+            #log_security_event(current_user, "ADMIN DB", "User tried to access DB Admin page" "WARNING")
+            return render_template('errors/forbidden.html')
+
+        return redirect(url_for('accounts.login'))
+
+
+class SecuredAdminIndexView(AdminIndexView):
+    def is_accessible(self):
+        return current_user.is_authenticated and current_user.role == 'db_admin'
+
+    def inaccessible_callback(self, name, **kwargs):
+        if current_user.is_authenticated:
+            return render_template('errors/forbidden.html')
+        return redirect(url_for('accounts.login'))
+
+
+class UserView(ExtendedModelView):
+    column_display_pk = True
+    column_hide_backrefs = False
+    column_list = ('id', 'email', 'password', 'firstname', 'lastname', 'phone', 'multifactorkey', 'multifactorkeyenabled', 'user_communities')
+    app.config['FLASK_ADMIN_FLUID_LAYOUT'] = True if os.getenv('FLASK_ADMIN_FLUID_LAYOUT') == 'True' else False
+
+class CommunityView(ExtendedModelView):
+    column_display_pk = True
+    column_hide_backrefs = False
+    column_list = ('id', 'name', 'description', 'daily_challenge', 'image_filename', 'difficulty', 'category', 'creator_id')
+    app.config['FLASK_ADMIN_FLUID_LAYOUT'] = True if os.getenv('FLASK_ADMIN_FLUID_LAYOUT') == 'True' else False
+
+    can_create = False
+    can_edit = True
+    can_delete = True
+
+class PostView(ExtendedModelView):
+    column_display_pk = True
+    column_hide_backrefs = False
+    column_list = ('id', 'userid', 'communityid', 'created', 'title', 'body')
+    can_create = False
+    can_edit = False
+    can_delete = True
+
+
+admin = Admin(app, name='DB Admin', template_mode='bootstrap4', index_view=SecuredAdminIndexView())
+admin._menu = admin._menu[1:]
+admin.add_link(MainIndexLink(name='Home Page'))
+admin.add_view(UserView(User, db.session, name='Users'))
+admin.add_view(CommunityView(Community, db.session, endpoint='admin_community', name='Communities'))
+admin.add_view(PostView(Post, db.session, name='Community Posts'))
 
 # IMPORT BLUEPRINTS
 from home.views import home_bp
