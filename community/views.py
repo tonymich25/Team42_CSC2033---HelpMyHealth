@@ -149,6 +149,7 @@ def explore():
                            form_create=form_create, form_filter=form_filter)
 
 @community_bp.route('/create_community', methods=['GET', 'POST'])
+@login_required
 def create_community():
     """
     This function is the route for creating a new community.
@@ -212,6 +213,7 @@ def create_community():
 
 
 @community_bp.route('/filter', methods=['GET', 'POST'])
+@login_required
 def filter_communities():
     """
     This function is the route for filtering existing communities.
@@ -265,6 +267,7 @@ def filter_communities():
 
 
 @community_bp.route('/community/<int:community_id>', methods=['POST', 'GET'])
+@login_required
 def community(community_id):
     """
     This function is the route for an individual community. Each community contains a message board.
@@ -314,6 +317,7 @@ def community(community_id):
 
 
 @community_bp.route('/community/join', methods=['POST', 'GET'])
+@login_required
 def join_community():
     """
     This function is the route for joining or leaving a community. If the user is
@@ -387,6 +391,7 @@ def in_community(community_id):
 #def posts():
 
 @community_bp.route('/create-post/<int:community_id>', methods=['POST', 'GET'])
+@login_required
 def create_post(community_id):
     """
     This function is the route for creating a post in the message board of a community.
@@ -434,6 +439,7 @@ def create_post(community_id):
 
 
 @community_bp.route('/update-post/<int:post_id>', methods=['POST', 'GET'])
+@login_required
 def update_post(post_id):
     """
     This function is the route for updating a post in the message board of a community.
@@ -476,6 +482,7 @@ def update_post(post_id):
 
 
 @community_bp.route('/delete-post/<int:post_id>', methods=['POST', 'GET'])
+@login_required
 def delete_post(post_id):
     """
     This function is the route for deleting a post in the message board of a community.
