@@ -11,11 +11,12 @@
 from datetime import datetime, timedelta
 from hashlib import scrypt
 import base64
+import binascii
 
 from flask import request, jsonify, Blueprint, render_template
 from flask_login import current_user
 from sqlalchemy import asc
-from cryptography.fernet import Fernet
+from cryptography.fernet import Fernet, InvalidToken
 
 from config import UserHabits, db, Habit, HabitLog
 from home.forms import HabitCreatorForm, HabitEditorForm
@@ -391,4 +392,9 @@ def decrypt_name(habit):
                  dklen=32)
     encoded_key = base64.b64encode(key)
     cipher = Fernet(encoded_key)
-    return (cipher.decrypt(habit.name)).decode()
+    try:
+        # If habit.name is a valid Fernet token, decrypt it
+        return cipher.decrypt(habit.name).decode()
+    except (InvalidToken, binascii.Error):
+        # Otherwise just return the raw name
+        return habit.name
