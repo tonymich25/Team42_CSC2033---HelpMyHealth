@@ -415,6 +415,7 @@ class WorkoutPlan(db.Model):
     day = db.Column(db.String(10), nullable=False)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     workout_id = db.Column(db.Integer, db.ForeignKey('workouts.id'), nullable=False)
+    completed = db.Column(db.Boolean, nullable=False, default=False)
     user = db.relationship("User", foreign_keys = user_id)
     workout = db.relationship('Workout', foreign_keys = workout_id)
 
