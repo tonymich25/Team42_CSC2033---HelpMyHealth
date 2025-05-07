@@ -31,19 +31,11 @@ def workouts():
     # Declaring the days
     days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 
-    # Checking if the user has an existing workout plan
-    user_workouts = []
-    # Retrieving the workouts stored in the plan
-    for day in range(7):
-        day_workout_plan = WorkoutPlan.query.filter_by(user_id=current_user.id,
-                                                       day=days[day]).first()
-        if day_workout_plan:
-            day_workout = Workout.query.filter_by(id=day_workout_plan.workout_id).first()
-            user_workouts.append(day_workout)
-        else:
-            user_workouts.append("No Workout")
-
-    # Declaring the form and retrieving the existing workouts
+    # Build a list of the user's plans (possibly completed)
+    workout_plans = []
+    for d in days:
+        plan = WorkoutPlan.query.filter_by(user_id=current_user.id, day=d).first()
+        workout_plans.append(plan)
     form = WorkoutReplaceForm()
     all_workouts = Workout.query.all()
     # If no workouts exist then new ones should be added with 3 difficulties for each
@@ -94,18 +86,19 @@ def workouts():
         plan = WorkoutPlan.query.filter_by(day=days[int(day)-1], user_id=current_user.id).first()
         if plan:
             plan.workout_id = selected_workout.id
+            plan.completed = False
             db.session.commit()
         else:
             new_plan = WorkoutPlan(user_id=current_user.id, day=days[int(day)-1],
                                    workout_id=selected_workout.id)
             db.session.add(new_plan)
-            db.session.commit()
+        new_plan.completed = False
+        db.session.commit()
         return redirect(url_for('workouts.workouts'))
 
 
     # Rendering the workouts page
-    return render_template('workouts/workouts.html', workouts=user_workouts,
-                           days=days, form=form)
+    return render_template('workouts/workouts.html', workout_plans=workout_plans,days=days, form=form)
 
 # Declaring a method for completing a workout
 @login_required
@@ -123,9 +116,12 @@ def complete_workout(day, workout_id):
 
     current_user.xp = current_user.xp + 50
     db.session.commit()
-    # Deleting the workout from the plan
-    WorkoutPlan.query.filter_by(user_id=current_user.id, day=day, workout_id=workout_id).delete()
-    db.session.commit()
+
+    # Instead of deleting, mark it completed
+    plan = WorkoutPlan.query.filter_by(user_id=current_user.id, day=day, workout_id=workout_id).first()
+    if plan:
+        plan.completed = True
+        db.session.commit() 
     return redirect(url_for('workouts.workouts'))
 
 
