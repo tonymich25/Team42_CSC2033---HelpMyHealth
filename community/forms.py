@@ -1,3 +1,10 @@
+"""
+    forms.py
+
+    Provides community related forms.
+    This module provides forms for community, community creator and a community post.
+"""
+
 from flask_wtf import FlaskForm
 from wtforms import StringField, TextAreaField, SubmitField, SelectField
 from wtforms.validators import DataRequired

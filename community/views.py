@@ -1,3 +1,11 @@
+"""
+    views.py
+
+    Provides view functions for routes related to communities.
+    This module provides functionality for exploring, joining, creating and filtering
+    communities as well as creating, updating and deleting posts.
+"""
+
 import base64
 from hashlib import scrypt
 
