@@ -74,6 +74,22 @@
          href="{{ url_for('accounts.login') }}">
         <span class="material-symbols-outlined">logout</span>
       </a>
+
+
+      {% if current_user.role == 'sec_admin' %}
+         <a class="nav-link{% if request.endpoint=='security.security' %} active{% endif %}"
+            href="{{ url_for('security.security') }}">
+            <span class="material-symbols-outlined">info</span>
+         </a>
+      {% endif %}
+
+      {% if current_user.role == 'db_admin' %}
+         <a class="nav-link{% if request.endpoint=='admin.index' %} active{% endif %}"
+            href="{{ url_for('admin.index') }}">
+            <span class="material-symbols-outlined">info</span>
+         </a>
+      {% endif %}
+
     </nav>
 
     <!-- Main content -->
