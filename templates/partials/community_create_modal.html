@@ -13,8 +13,10 @@
         <form
             hx-post="{{ url_for('community.create_community') }}"
             hx-target="#community-created-list-container"
-            hx-swap="outerHTML"
-            hx-on="htmx:afterRequest: window.location.href='#'">
+            hx-swap="innerHTML"
+            hx-trigger="submit"
+            hx-on="htmx:afterSwap: window.location.href = '#'"
+            >
             {{ form_create.csrf_token() }}
 
              <div class="form-group">
