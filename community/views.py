@@ -1,3 +1,11 @@
+"""
+    views.py
+
+    Provides view functions for routes related to communities.
+    This module provides functionality for exploring, joining, creating and filtering
+    communities as well as creating, updating and deleting posts.
+"""
+
 import base64
 from hashlib import scrypt
 
@@ -317,12 +325,18 @@ def join_community():
     """
 
     community_id = request.form.get('community_id')
-
     print(f"Received community ID: {community_id}")
-    community = Community.query.filter_by(id=community_id).first()
 
+    # Validating community_id
+    if community_id is None or not community_id.isdigit():
+        return "ERROR: INVALID COMMUNITY ID"
+
+    community_id = int(community_id)
+
+    # Fetching the community from the database
+    community = Community.query.filter_by(id=community_id).first()
     if not community:
-        return "ERROR COMMUNITY DOES NOT EXIST"
+        return "ERROR: COMMUNITY DOES NOT EXIST"
 
     # If they are already joined then remove them
     if community.user_is_joined(current_user.get_id(), community_id):
@@ -337,6 +351,7 @@ def join_community():
         UserCommunity.query.filter_by(userid=current_user.get_id(),
                                       communityid=community.id).delete()
         db.session.commit()
+
         return render_template('partials/community_join.html',
                                community=community,
                                community_id=community_id)

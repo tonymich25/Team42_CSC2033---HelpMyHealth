@@ -1,6 +1,14 @@
+"""
+    views.py
+
+    Provides view functions for routes related to meals.
+    This module provides functionality for viewing the meals page, adding, deleting and logging
+    meals as well as setting water goals and adding water logs.
+"""
+
 from datetime import datetime, timedelta, date
 from flask import Blueprint, render_template, request, redirect, jsonify
-from flask_login import login_required, current_user
+from flask_login import current_user
 from sqlalchemy import asc
 
 from config import db, MealLog, Meal, WaterLog
@@ -13,15 +21,18 @@ meals_bp = Blueprint('meals', __name__, template_folder='meals')
 #@login_required
 def meals():
     """
-    This function is the route for the meals page. Users can track their daily calorie and water intake.
+    This function is the route for the meals page.
+    Users can track their daily calorie and water intake.
 
     :return: A render of the meals page.
     """
     form = MealLogForm()
-    week_dates = [(datetime.today().date() - timedelta(days=i)).strftime('%Y-%m-%d') for i in range(7)]
+    week_dates = [(datetime.today().date() -
+                   timedelta(days=i)).strftime('%Y-%m-%d') for i in range(7)]
 
     meal_logs = MealLog.query.filter_by(userid=current_user.get_id()).order_by(asc('date')).all()
-    total_calories = sum(log.calories for log in meal_logs if log.date.strftime('%Y-%m-%d') in week_dates)
+    total_calories = sum(
+        log.calories for log in meal_logs if log.date.strftime('%Y-%m-%d') in week_dates)
 
     # Water tracking
     today = date.today()
@@ -43,7 +54,8 @@ def log_meal():
     """
     form = MealLogForm()
     if form.validate_on_submit():
-        new_meal = MealLog(userid=current_user.get_id(), meal=form.meal.data, calories=form.calories.data,
+        new_meal = MealLog(userid=current_user.get_id(), meal=form.meal.data,
+                           calories=form.calories.data,
                            date=form.date.data)
         db.session.add(new_meal)
         db.session.commit()

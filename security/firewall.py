@@ -1,3 +1,12 @@
+
+from urllib.parse import unquote
+"""
+    firewall.py
+
+    Provides a firewall from potential attacks.
+    This module provides a method for detecting an attack and responding appropriately.
+"""
+
 SQL_INJECTION_INDICATORS = ["union", "select", "insert", "drop", "alter", ";", "`", "'"]
 XSS_INDICATORS = ["<script>", "<iframe>", "%3Cscript%3E", "%3Ciframe%3E"]
 PATH_TRAVERSAL_INDICATORS = ["../", "..", "%2e%2e%2f", "%2e%2e/", "..%2f"]
@@ -13,8 +22,8 @@ def detect_attack(request):
              None otherwise.
     """
 
-    query_string = request.query_string.decode('utf-8').lower()
-    path = request.path.lower()
+    query_string = unquote(request.query_string.decode('utf-8')).lower()
+    path = unquote(request.path).lower()
 
     for indicator in SQL_INJECTION_INDICATORS:
         if indicator in query_string or indicator in path:
