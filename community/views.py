@@ -7,9 +7,6 @@
 """
 
 import base64
-from hashlib import scrypt
-
-from cryptography.fernet import Fernet
 from flask import Blueprint, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
@@ -354,23 +351,6 @@ def community(community_id):
     :param community_id:
     :return: A render of the individual community page.
     """
-    # Declaring a method to decrypt a post's title to pass to the HTML
-    def decrypt_title(post):
-        key = scrypt(password=str(post.user.password).encode(), salt=str(post.user.salt).encode(),
-                     n=2048, r=8, p=1,
-                     dklen=32)
-        encoded_key = base64.b64encode(key)
-        cipher = Fernet(encoded_key)
-        return (cipher.decrypt(post.title)).decode()
-
-    # Declaring a method to decrypt a post's body to pass to the HTML
-    def decrypt_body(post):
-        key = scrypt(password=str(post.user.password).encode(), salt=str(post.user.salt).encode(),
-                     n=2048, r=8, p=1,
-                     dklen=32)
-        encoded_key = base64.b64encode(key)
-        cipher = Fernet(encoded_key)
-        return (cipher.decrypt(post.body)).decode()
 
     # Retrieving the community from the database
     community = Community.query.filter_by(id=community_id).first()
@@ -393,8 +373,6 @@ def community(community_id):
         is_community_creator=is_community_creator,
         user=current_user,
         posts=posts,
-        decrypt_title=decrypt_title,
-        decrypt_body=decrypt_body,
         member_count=member_count,
         form_update=form_update
     )
@@ -499,32 +477,11 @@ def create_post(community_id):
     post_form = PostsForm()
     if post_form.validate_on_submit():
 
-        # Declaring values used for encrypting the body and title of the posts
-        key = scrypt(password=str(current_user.password).encode(),
-                     salt=str(current_user.salt).encode(), n=2048, r=8,
-                     p=1, dklen=32)
-        # Declaring the key and cipher for encrypting the post
-        encoded_key = base64.b64encode(key)
-        cipher = Fernet(encoded_key)
-
-        # Encrypting the title
-        title = post_form.title.data.encode()
-        encrypted_title = cipher.encrypt(title)
-        # The encrypted title needs to be decoded so it can be stored
-        encrypted_title_decoded = encrypted_title.decode()
-
-        # Encrypting the body
-        body = post_form.body.data.encode()
-        encrypted_body = cipher.encrypt(body)
-        # The encrypted body needs to be decoded so it can be stored
-        encrypted_body_decoded = encrypted_body.decode()
-
-
         # Creating the new post with the given details and adding it to the database
         new_post = Post(userid=current_user.id,
                         communityid=community_id,
-                        title=encrypted_title_decoded,
-                        body=encrypted_body_decoded)
+                        title=post_form.title,
+                        body=post_form.body)
         db.session.add(new_post)
         db.session.commit()
         return redirect(url_for('community.community', community_id=community_id))
@@ -550,25 +507,9 @@ def update_post(post_id):
     post_form = PostsForm()
     if post_form.validate_on_submit():
 
-        # Declaring values used for encrypting the body and title of the posts
-        key = scrypt(password=str(current_user.password).encode(),
-                     salt=str(current_user.salt).encode(), n=2048, r=8,
-                     p=1, dklen=32)
-
-        # Declaring the key and cipher for encrypting the post
-        encoded_key = base64.b64encode(key)
-        cipher = Fernet(encoded_key)
-
-        # Encrypting the title
-        title = post_form.title.data.encode()
-        encrypted_title = cipher.encrypt(title)
-        # Encrypting the body
-        body = post_form.body.data.encode()
-        encrypted_body = cipher.encrypt(body)
-
         # Updating the post's title and body
-        post.title = encrypted_title.decode()
-        post.body = encrypted_body.decode()
+        post.title = post_form.title
+        post.body = post_form.body
 
         db.session.commit()
         # Redirecting back to the community page to show the updated post
