@@ -670,3 +670,22 @@ ul li {
 #habiteditor:target {
   display: block;
 }
+
+
+/* Security page log table */
+
+.security table {
+  background: var(--grey);
+  border-radius: 12px;
+  overflow: hidden;
+  width: 100%;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+}
+
+.security .log-type-info {
+    color: #2196F3;
+}
+
+.security .log-type-warning {
+    color: firebrick;
+}
