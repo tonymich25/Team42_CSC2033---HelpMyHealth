@@ -7,7 +7,7 @@
     There are also custom validators for password strength and valid phone numbers.
 """
 
-# pylint: disable=too-few-public-methods
+# pylint: disable=too-few-public-methods, unused-argument
 
 import re
 from flask_wtf import FlaskForm, RecaptchaField

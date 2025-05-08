@@ -259,7 +259,8 @@ def update_community(community_id):
         else:
             return "ERROR: FIELDS NOT FILLED OUT PROPERLY"
 
-    return render_template('communities/update_community.html', form_update=form_update, community=community)
+    return render_template('communities/update_community.html',
+                           form_update=form_update, community=community)
 
 
 @community_bp.route('/delete-community/<int:community_id>', methods=['POST', 'GET'])
