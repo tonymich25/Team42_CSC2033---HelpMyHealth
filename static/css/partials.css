@@ -41,6 +41,10 @@ root {
     margin-top: 20px;
 }
 
+.btn-primary:hover {
+    background-color: var(--greenHighlight);
+}
+
 .form-group {
      margin-top: 10px;
 }
