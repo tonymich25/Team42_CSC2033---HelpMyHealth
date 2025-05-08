@@ -42,27 +42,10 @@ def meals():
 
     return render_template('meals/meals.html', form=form, meal_plans=meal_plans,
                            week_dates=week_dates, total_calories=total_calories,
-                           water_amount=water_amount, today=today)
+                           water_amount=water_amount, today=today, delete_meal=delete_meal)
 
 
-@meals_bp.route('/log_meal', methods=['POST'])
-@login_required
-def log_meal():
-    """
-    This function is the route for logging a meal.
-
-    :return: A redirect to the updated meals page.
-    """
-    form = MealLogForm()
-    if form.validate_on_submit():
-        new_meal = MealLog(userid=current_user.get_id(), meal_id=form.meal.data.id,
-                           date=form.date.data)
-        db.session.add(new_meal)
-        db.session.commit()
-    return redirect('/meals')
-
-
-@meals_bp.route('/delete_meal', methods=['POST'])
+@meals_bp.route('/delete-meal', methods=['POST'])
 @login_required
 def delete_meal():
     """
@@ -70,12 +53,16 @@ def delete_meal():
 
     :return: A redirect to the updated meals page.
     """
-    meal_id = request.form.get('meal_id')
-    meal_to_delete = MealLog.query.get(meal_id)
+    data = request.get_json()
+    meal_id = data['meal_id']
+    meal_to_delete = Meal.query.filter_by(id=meal_id).first()
     if meal_to_delete:
+        for plan in MealPlan.query.filter_by(meal_id=meal_to_delete.id).all():
+            db.session.delete(plan)
         db.session.delete(meal_to_delete)
         db.session.commit()
-    return redirect('/meals')
+    return jsonify(success=True)
+
 
 @meals_bp.route('/add-meal', methods=['POST'])
 @login_required
@@ -97,7 +84,7 @@ def add_meal():
     db.session.add(new_plan)
     db.session.commit()
 
-    return jsonify(success=True)
+    return jsonify(id=new_meal.id, success=True)
 
 
 @meals_bp.route('/set-water-goal', methods=['POST'])

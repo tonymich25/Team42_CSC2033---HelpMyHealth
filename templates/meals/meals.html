@@ -155,8 +155,11 @@
 
 {% for plan in meal_plans %}
         {% if plan.date == today %}
-             meals["{{ plan.meal_time }}"].items.push({name: "{{ plan.meal.name }}",
-             cal: parseInt("{{ plan.meal.calories }}", 10)});
+             meals["{{ plan.meal_time }}"].items.push({
+                    name: "{{ plan.meal.name }}",
+                    cal: parseInt("{{ plan.meal.calories }}", 10),
+                    id: parseInt("{{ plan.meal.id }}", 10)
+            });
              renderMeal("{{ plan.meal_time }}");
         {% endif %}
 {% endfor %}
@@ -185,11 +188,21 @@
          <span>${it.name}</span>
          <span>${it.cal} kcal <span class="material-icons" title="Remove" style="font-size:16px;cursor:pointer">delete</span></span>
        `;
+
        // remove handler
        li.querySelector('.material-icons').onclick = () => {
+        fetch('/delete-meal', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ meal_id: it.id  })
+        })
+
          meals[mealType].items.splice(idx,1);
          renderMeal(mealType);
          updateHeader();
+
        };
        list.appendChild(li);
      });
@@ -220,19 +233,21 @@
        const name = nameIn.value.trim();
        const cal  = parseInt(calIn.value,10);
        if (name && !isNaN(cal)) {
-         meals[mealType].items.push({ name, cal });
-         renderMeal(mealType);
-         updateHeader();
-         nameIn.value = '';
-         calIn.value = '';
-         form.style.display = 'none';
-
-         fetch('/add-meal', {
+       fetch('/add-meal', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
             },
             body: JSON.stringify({ name : name , calories : cal , mealType : mealType})
+        })
+        .then(response => response.json())
+        .then(data => {
+         meals[mealType].items.push({ name, cal, id: data.id});
+         renderMeal(mealType);
+         updateHeader();
+         nameIn.value = '';
+         calIn.value = '';
+         form.style.display = 'none';
         })
        }
      };
