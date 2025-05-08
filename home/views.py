@@ -19,6 +19,8 @@ from config import UserHabits, db, Habit, HabitLog
 from home.forms import HabitCreatorForm, HabitEditorForm
 
 PALETTE = ["#1A7352", "#358C4B", "#3FA64E", "#AED914"]
+
+# Declaring the home blueprint
 home_bp = Blueprint('home', __name__, template_folder='home')
 
 
@@ -158,15 +160,18 @@ def edit_habit():
 
     returns A render of the edited habit tracker.
     """
+    # Creating the necessary forms
     form_create = HabitCreatorForm()
     form_edit = HabitEditorForm()
 
     if not form_edit.validate_on_submit():
         return ("", 400)
 
+    # Retrieving the habit's ID and the habit
     habit_id = int(form_edit.habits.data)
     habit = Habit.query.get_or_404(habit_id)
 
+    # Retrieving the habit's name and image
     habit.name = form_edit.name.data
     habit.image_filename = form_edit.image_filename.data
 

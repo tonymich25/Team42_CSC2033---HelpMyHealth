@@ -14,6 +14,7 @@ from sqlalchemy import asc
 from config import db, Meal, WaterLog, MealPlan
 from meals.forms import MealLogForm
 
+# Declaring the meals page blueprint
 meals_bp = Blueprint('meals', __name__, template_folder='meals')
 
 
@@ -27,10 +28,14 @@ def meals():
     :return: A render of the meals page.
     """
     form = MealLogForm()
+
+    # Calculating the dates of the week
     week_dates = [(datetime.today().date() -
                    timedelta(days=i)).strftime('%Y-%m-%d') for i in range(7)]
+    # Retrieving the meal plans
+    meal_plans  = MealPlan.query.filter_by(user_id=current_user.get_id()).order_by(asc('date')).all()
 
-    meal_plans = MealPlan.query.filter_by(user_id=current_user.get_id()).order_by(asc('date')).all()
+    # Working out the total calories
     total_calories = 0
     sum(
         plan.meal.calories for plan in meal_plans if plan.date.strftime('%Y-%m-%d') in week_dates)
@@ -53,8 +58,11 @@ def delete_meal():
 
     :return: A redirect to the updated meals page.
     """
+    # Retrieving the JavaScript data
     data = request.get_json()
     meal_id = data['meal_id']
+
+    # Deleting the meal
     meal_to_delete = Meal.query.filter_by(id=meal_id).first()
     if meal_to_delete:
         for plan in MealPlan.query.filter_by(meal_id=meal_to_delete.id).all():
@@ -72,10 +80,12 @@ def add_meal():
 
     :return: A JSON response indicating whether the meal was successfully added.
     """
+    # Retrieving the JavaScript data
     data = request.get_json()
     name = data['name']
     calories = int(data['calories'])
     meal_type = str(data['mealType'])
+    # Adding the meal
     new_meal = Meal(name=name, calories=calories)
     db.session.add(new_meal)
     db.session.commit()
@@ -95,8 +105,10 @@ def set_water_goal():
 
     :return: A JSON response indicating whether the goal was successfully set.
     """
+    # Retrieving the JavaScript data
     data = request.get_json()
     goal = data.get('goal')
+    # Setting the goal
     current_user.current_water = goal
     db.session.commit()
     return jsonify(success=True)
@@ -110,9 +122,10 @@ def add_water_log():
 
     :return: A JSON response indicating whether the entry was successfully logged.
     """
-
+    # Retrieving the JavaScript data
     data = request.get_json()
     water_today = data.get('water_level')
+    # Updating or creating the water log
     db_water = WaterLog.query.filter_by(userid=current_user.get_id(), date=date.today()).first()
     if db_water:
         db_water.amount = water_today
