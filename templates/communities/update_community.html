@@ -3,18 +3,19 @@
      update a community if they are the creator.                                        -->
 <!-- ================================================================================== -->
 
-<div id="communitycreator" class="communitycreator">
+{% extends "base2.html" %}
 
-    <div class="communitycreator-content">
+{% block title %}Update Community{% endblock %}
 
-        <span class="close" onclick="window.location.href = '#'">x</span>
-        <h5>Update Your Community</h5>
+{% block body_class %}update-community{% endblock %}
 
-        <form
-            hx-post="{{ url_for('community.update_community', community_id=community.id) }}"
-            hx-trigger="submit"
-            hx-on="htmx:afterRequest: window.location.reload();"
-        >
+{% block content %}
+
+    <div class="update-community">
+
+        <h2>Update Community Details</h2>
+
+        <form method="POST">
             {{ form_update.csrf_token() }}
 
              <div class="form-group">
@@ -47,8 +48,8 @@
                 {{ form_update.daily_challenge(class="form-control") }}
              </div>
 
-
-            <button type="submit" class="btn btn-primary">Update Community</button>
+            <button type="submit" class="btn">Update Community</button>
         </form>
+
     </div>
-</div>
+{% endblock %}
