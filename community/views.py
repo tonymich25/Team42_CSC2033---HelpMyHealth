@@ -242,25 +242,27 @@ def update_community(community_id):
         form_update.daily_challenge.data = community.daily_challenge
 
     # Updating the community information
-    elif form_update.validate_on_submit():
-        community.name = form_update.name.data
-        community.description = form_update.description.data
-        community.image_filename = form_update.image_filename.data
-        community.category = form_update.category.data
-        community.difficulty = form_update.difficulty.data
-        community.daily_challenge = form_update.daily_challenge.data
+    elif request.method == 'POST':
+        if form_update.validate_on_submit():
+            community.name = form_update.name.data
+            community.description = form_update.description.data
+            community.image_filename = form_update.image_filename.data
+            community.category = form_update.category.data
+            community.difficulty = form_update.difficulty.data
+            community.daily_challenge = form_update.daily_challenge.data
 
-        db.session.commit()
+            db.session.commit()
 
-        log_security_event(current_user, "COMMUNITY",
-                           "Successfully updated community with ID: "
-                           + str(community.id), "INFO")
+            log_security_event(current_user, "COMMUNITY",
+                               "Successfully updated community with ID: "
+                               + str(community.id), "INFO")
 
-        return redirect(url_for('community.community', community_id=community_id))
+            return redirect(url_for('community.community', community_id=community_id))
 
-    return render_template('partials/community_update_modal.html',
-                           form_update=form_update,
-                           community=community)
+        else:
+            return "ERROR: FIELDS NOT FILLED OUT PROPERLY"
+
+    return render_template('communities/update_community.html', form_update=form_update, community=community)
 
 
 @community_bp.route('/delete-community/<int:community_id>', methods=['POST', 'GET'])
@@ -526,6 +528,7 @@ def create_post(community_id):
         db.session.add(new_post)
         db.session.commit()
         return redirect(url_for('community.community', community_id=community_id))
+
     # Rendering the posts html with state 1 to show a post is being added
     return render_template('communities/posts.html',
                            post_form=post_form, state = 1)
@@ -570,6 +573,7 @@ def update_post(post_id):
         db.session.commit()
         # Redirecting back to the community page to show the updated post
         return redirect(url_for('community.community', community_id=post.communityid))
+
     # Rendering the posts html with state 2 to show a post is being updated
     return render_template('communities/posts.html', post_form=post_form, state=2)
 
