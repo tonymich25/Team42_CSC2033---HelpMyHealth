@@ -154,6 +154,9 @@ class User(db.Model, UserMixin):
     # User posts
     posts = db.relationship("Post", back_populates="user")
 
+    # Security Logs
+    security_logs = db.relationship('SecurityLog', backref='user', passive_deletes=True)
+
     # Declaring a constructor
     def __init__(self, email, firstname, lastname, phone, password):
         self.email = email
@@ -230,7 +233,7 @@ class Log(db.Model):
 
     # Declaring the fields for the log table
     id = db.Column(db.Integer, primary_key=True)
-    userid = db.Column(db.Integer, db.ForeignKey('users.id'))
+    userid = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True)
     registration = db.Column(db.DateTime, nullable=False)
     latestlogin = db.Column(db.DateTime, nullable=True)
     previouslogin = db.Column(db.DateTime, nullable=True)
@@ -260,13 +263,13 @@ class SecurityLog(db.Model):
     __tablename__ = 'security_logs'
 
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True)
     event_type = db.Column(db.String(50), nullable=False)
     description = db.Column(db.String(100), nullable=False)
     ip_address = db.Column(db.String(100), nullable=False)
     timestamp = db.Column(db.DateTime, default=datetime.now, nullable=False)
     type =  db.Column(db.String(20), nullable=False, default='INFO')
-    user = db.relationship("User", backref="security_logs")
+
 
 
 class Post(db.Model):
@@ -284,7 +287,7 @@ class Post(db.Model):
     __tablename__ = 'posts'
     # Declaring the fields for the posts table
     id = db.Column(db.Integer, primary_key=True)
-    userid = db.Column(db.Integer, db.ForeignKey('users.id'))
+    userid = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True)
     communityid = db.Column(db.Integer, db.ForeignKey('communities.id'))
     created = db.Column(db.DateTime, nullable=False)
     title = db.Column(db.Text, nullable=False)
@@ -361,7 +364,7 @@ class UserCommunity(db.Model):
             communityid          A foreign key to identify the community
     """
     __tablename__ = 'userCommunity'
-    userid = db.Column(db.Integer, db.ForeignKey('users.id'), primary_key=True)
+    userid = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), primary_key=True)
     communityid = db.Column(db.Integer, db.ForeignKey('communities.id'), primary_key=True)
 
     # Relationships
@@ -382,7 +385,7 @@ class UserProgress(db.Model):
     __tablename__ = "UserProgress"
 
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True)
     date = db.Column(db.Date, default=datetime.utcnow().date(), nullable=False)
     weight = db.Column(db.Float)
 
@@ -463,7 +466,7 @@ class MealLog(db.Model):
     __tablename__ = 'meal_logs'
 
     id = db.Column(db.Integer, primary_key=True)
-    userid = db.Column(db.Integer, nullable=False)
+    userid = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True)
     meal_id = db.Column(db.Integer, db.ForeignKey('meals.id'), nullable=False)
     calories = db.Column(db.Integer, nullable=False)
     date = db.Column(db.Date, nullable=False)
@@ -492,7 +495,7 @@ class MealPlan(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     total_calories = db.Column(db.Integer, nullable=False)
     meals = db.relationship("Meal", back_populates="meal_plan")
-    user_id = db.Column(db.Integer, db.ForeignKey('users.id'))
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True)
     user = db.relationship("User", back_populates="meal_plans")
 
     def __init__(self, total_calories, meals, user):
@@ -531,7 +534,7 @@ class UserHabits(db.Model):
     __tablename__ = 'userHabits'
 
     id = db.Column(db.Integer, primary_key=True)
-    userid = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    userid = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), nullable=False)
     habitid = db.Column(db.Integer, db.ForeignKey('habits.id'), nullable=False)
     habit = db.relationship("Habit")
 
@@ -561,7 +564,7 @@ class HabitLog(db.Model):
     __tablename__ = 'habitLogs'
 
     id = db.Column(db.Integer, primary_key=True)
-    userid = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    userid = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True)
     habitid = db.Column(db.Integer, db.ForeignKey('habits.id'), nullable=False)
     date = db.Column(db.Date, nullable=False)
     completed = db.Column(db.Boolean, nullable=False, default=False)
@@ -579,7 +582,7 @@ class WaterLog(db.Model):
     __tablename__ = 'water_logs'
 
     id = db.Column(db.Integer, primary_key=True)
-    userid = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    userid = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True)
     amount = db.Column(db.Float, nullable=False)
     date = db.Column(db.Date, nullable=False)
 
@@ -624,7 +627,7 @@ class SecuredAdminIndexView(AdminIndexView):
 class UserView(ExtendedModelView):
     column_display_pk = True
     column_hide_backrefs = False
-    column_list = ('id', 'email', 'password', 'firstname', 'lastname', 'phone', 'multifactorkey', 'multifactorkeyenabled', 'user_communities')
+    column_list = ('id', 'email', 'role', 'password', 'firstname', 'lastname', 'phone', 'multifactorkey', 'multifactorenabled')
     app.config['FLASK_ADMIN_FLUID_LAYOUT'] = True if os.getenv('FLASK_ADMIN_FLUID_LAYOUT') == 'True' else False
 
 class CommunityView(ExtendedModelView):
