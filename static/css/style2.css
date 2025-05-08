@@ -1136,12 +1136,28 @@ ul li {
     font-weight: bold;
 }
 
-.community .messages .card {
+.community .messages .post {
     background-color: white;
     color: var(--dark);
     padding: 20px;
     margin-bottom: 20px;
     border-radius: 10px;
+}
+
+.community .post-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 20px;
+}
+
+.community .btn-edit{
+    display: inline-block;
+    padding: 10px 16px;
+    border-radius: 8px;
+    text-decoration: none;
+    background-color: var(--greenSecondary);
+    color: white;
+    margin-left: 10px;
 }
 
 .community .btn-join {
@@ -1171,6 +1187,10 @@ ul li {
         width: auto;
         overflow-x: auto;
     }
+}
+
+.posts .btn-success{
+    margin-top: 10px;
 }
 
 
