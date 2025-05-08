@@ -627,13 +627,13 @@ class SecuredAdminIndexView(AdminIndexView):
 class UserView(ExtendedModelView):
     column_display_pk = True
     column_hide_backrefs = False
-    column_list = ('id', 'email', 'role', 'password', 'firstname', 'lastname', 'phone', 'multifactorkey', 'multifactorenabled')
+    column_list = ('id', 'email', 'role', 'user_communities', 'password', 'firstname', 'lastname', 'phone', 'multifactorkey', 'multifactorenabled')
     app.config['FLASK_ADMIN_FLUID_LAYOUT'] = True if os.getenv('FLASK_ADMIN_FLUID_LAYOUT') == 'True' else False
 
 class CommunityView(ExtendedModelView):
     column_display_pk = True
     column_hide_backrefs = False
-    column_list = ('id', 'name', 'description', 'daily_challenge', 'image_filename', 'difficulty', 'category', 'creator_id')
+    column_list = ('id', 'name', 'description', 'daily_challenge', 'image_filename', 'difficulty', 'category', 'creatorid')
     app.config['FLASK_ADMIN_FLUID_LAYOUT'] = True if os.getenv('FLASK_ADMIN_FLUID_LAYOUT') == 'True' else False
 
     can_create = False
