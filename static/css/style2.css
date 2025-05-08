@@ -1,6 +1,6 @@
 /* This is the CSS stylesheet for pages shown to logged-in users. */
 
-/* --------- General styles ---------- */
+/* --------- General Styles ---------- */
 :root {
     --white: #FFF;
     --grey: #EFEFEF;
@@ -298,7 +298,11 @@ ul li {
   display: block;
 }
 
-/* XP Box */
+.home btn-success:hover {
+  background-color: var(--greenHighlight);
+}
+
+/*-- XP Box --*/
 .xp-box {
   display: inline-flex;
   align-items: center;
@@ -325,7 +329,7 @@ ul li {
   font-weight: bold;
 }
 
-/* Simple pulsing animation */
+/*-- Simple pulsing animation --*/
 @keyframes pulse {
   0%, 100% {
     transform: scale(1);
@@ -701,6 +705,11 @@ ul li {
   font-weight: bold;
   cursor: pointer;
   transition: background-color 0.2s ease;
+}
+
+.edit-account-settings .btn-back {
+    background-color: var(--dark);
+    color: white;
 }
 
 .edit-account-settings .btn:hover {
