@@ -6,7 +6,6 @@
     communities as well as creating, updating and deleting posts.
 """
 
-import base64
 from flask import Blueprint, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
@@ -14,7 +13,7 @@ from community.forms import CommunityCreatorForm, CommunityFilterForm, PostsForm
 from config import Community, Post, User, UserCommunity, db
 from security.views import log_security_event
 
-
+# Declaring the community blueprint
 community_bp = Blueprint('community', __name__, template_folder='templates')
 
 
@@ -27,9 +26,11 @@ def explore():
 
     :return: A render of the communities page displaying list of communities.
     """
+    # Creating the necessary forms to retrieve information
     form_create = CommunityCreatorForm()
     form_filter = CommunityFilterForm()
 
+    # Creating a user to own the pre-loaded communities
     test_user = User.query.filter_by(firstname='Test').first()
     if not test_user:
         test_user = User(
@@ -47,6 +48,7 @@ def explore():
         db.session.add(test_user)
         db.session.commit()
 
+    # Pre-loading communities
     if Community.query.count() == 0:
         db.session.add(Community(
             name="Body Improvement Club",
@@ -140,6 +142,7 @@ def explore():
 
     print(f"User ID: {current_user.get_id()}")
 
+    # Rendering the communities page, passing the necessary data
     return render_template('communities/explore.html', communities=communities,
                            joined_communities=joined_communities,
                            user_created_communities=user_created_communities,
@@ -155,12 +158,14 @@ def create_community():
 
     :return: A render of the list of communities created by the current user.
     """
+    # Creating the necessary forms
     form_create = CommunityCreatorForm()
     form_filter = CommunityFilterForm()
+    # Retrieving all communities
     communities  = Community.query.filter_by(creatorid=current_user.get_id()).all()
 
     if form_create.validate_on_submit():
-
+        # Creating the new community
         new_community = Community.query.filter_by(name=form_create.name.data,
                                   difficulty=form_create.difficulty.data,
                                   category=form_create.category.data).first()
@@ -183,17 +188,18 @@ def create_community():
                                   creatorid=current_user.get_id())
 
 
-
+        # Adding the new community to the database
         db.session.add(new_community)
         db.session.commit()
 
+        # Logging the event
         log_security_event(current_user, "COMMUNITY",
                            "Successfully created community with ID: "
                            + str(new_community.id), "INFO")
-
+        # Creating the linking table
         user_community = UserCommunity(userid = current_user.get_id(),
                                        communityid = new_community.id)
-
+        # Adding the linking table to the database
         db.session.add(user_community)
         db.session.commit()
 
@@ -227,6 +233,7 @@ def update_community(community_id):
     if not community:
         return "ERROR: COMMUNITY NOT FOUND"
 
+    # Creating the necessary form
     form_update = CommunityCreatorForm()
 
     # Pre-filling the form with current information
@@ -248,8 +255,10 @@ def update_community(community_id):
             community.difficulty = form_update.difficulty.data
             community.daily_challenge = form_update.daily_challenge.data
 
+            # Saving the changes
             db.session.commit()
 
+            # Logging the update event
             log_security_event(current_user, "COMMUNITY",
                                "Successfully updated community with ID: "
                                + str(community.id), "INFO")
@@ -272,17 +281,22 @@ def delete_community(community_id):
 
     :return: A render of the explore communities page upon successful deletion.
     """
+
+    # Retrieving the community to be deleted
     community = Community.query.filter_by(id=community_id, creatorid=current_user.get_id()).first()
 
     if not community:
         return "ERROR: COMMUNITY NOT FOUND"
 
+    # Deleting the community's posts
     Post.query.filter_by(communityid=community_id).delete()
+    # Deleting the community's linking tables
     UserCommunity.query.filter_by(communityid=community_id).delete()
-
+    # Deleting the community
     db.session.delete(community)
+    # Saving the changes
     db.session.commit()
-
+    # Logging the event
     log_security_event(current_user, "COMMUNITY",
                        "Successfully deleted community with ID: "
                        + str(community.id), "INFO")
@@ -301,9 +315,11 @@ def filter_communities():
              upon successful submission of filtering form.
              A render of the list of all communities otherwise.
     """
+    # Creating the necessary forms
     form_filter = CommunityFilterForm()
     form_create = CommunityCreatorForm()
 
+    # Retrieving the communities
     communities = Community.query.filter(Community.creatorid !=
                                          current_user.get_id()).filter(Community.id.notin_
                                          (db.session.query(UserCommunity.communityid).
@@ -423,10 +439,11 @@ def join_community():
                                community=community,
                                community_id=community_id)
 
-
+    # Logging the event
     log_security_event(current_user, "COMMUNITY", "User joined community with ID: "
                        + str(community_id), "INFO")
 
+    # Retrieving the linking table
     user_community = UserCommunity(userid=current_user.get_id(), communityid=community.id)
     db.session.add(user_community)
     db.session.commit()
@@ -444,6 +461,7 @@ def in_community(community_id):
     :return: True if the user is in the community.
              False otherwise.
     """
+    # Finding the linking table with the user and the community
     user_community = UserCommunity.query.filter_by(userid=current_user.get_id(),
                                                   communityid=community_id).first()
     if user_community:
@@ -458,6 +476,7 @@ def is_community_creator(community_id):
     :return: True if the user is the community creator.
              False otherwise.
     """
+    # Finding the community
     community = Community.query.filter_by(id=community_id, creatorid=current_user.get_id()).first()
 
     return community is not None

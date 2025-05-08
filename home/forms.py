@@ -20,6 +20,7 @@ class HabitCreatorForm(FlaskForm):
     parameter FlaskForm containing habit name, habit icon
     returns none
     """
+    # Declaring the form's fields
     name = StringField(validators=[DataRequired()])
     image_filename = SelectField("Emoji",choices=[
        ("🍎", "🍎"),
@@ -28,6 +29,7 @@ class HabitCreatorForm(FlaskForm):
        ("🏃‍♂️", "🏃‍♂️"),
        ("💧", "💧"),
     ],validators=[DataRequired()])
+    # Declaring the submit field to submit the data
     submit = SubmitField()
 
 
@@ -40,6 +42,7 @@ class HabitEditorForm(FlaskForm):
     parameter FlaskForm containing habit name, habit icon
     returns none
     """
+    # Declaring the form's fields
     habits = HiddenField('Habit ID', validators=[DataRequired()])
     name = StringField(validators=[DataRequired()])
     image_filename = SelectField("Emoji",choices=[
@@ -49,4 +52,5 @@ class HabitEditorForm(FlaskForm):
        ("🏃‍♂️", "🏃‍♂️"),
        ("💧", "💧"),
     ],validators=[DataRequired()])
+    # Declaring the submit field to submit the data
     submit = SubmitField()

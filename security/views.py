@@ -15,6 +15,7 @@ from sqlalchemy import asc
 from config import db, SecurityLog, Log
 from decorators import allow_roles
 
+# Declaring the security page blueprint
 security_bp = Blueprint('security', __name__)
 
 
