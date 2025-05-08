@@ -19,15 +19,15 @@ https://www.docker.com/
 
 **Mapping Criteria to Codebase**
 
-| **Criteria** | **Where to Find It (File Paths, Links, or Explanations)**                              |
-|--------------|----------------------------------------------------------------------------------------|
-| **Team Standards: Cohesion**                 | (your text here)                                                                       |
-| **Team Standards: Documentation**            | (your text here)                                                                       |
-| **Team Standards: Version Control Workflow** | (your text here)                                                                       |
-| **Design & Structure**                       | (your text here)                                                                       |
-| **GUI: Clever and Interesting Design**       | (your text here)                                                                       |
-| **Testing Documentation**                    | Pytests can be found in testing, manual tests can be found in documentation/testing.md |
-| **Functionality and Features**               | (your text here)                                                                       |
+| **Criteria** | **Where to Find It (File Paths, Links, or Explanations)**                                                         |
+|--------------|-------------------------------------------------------------------------------------------------------------------|
+| **Team Standards: Cohesion**                 | documentation/standards_document.md                                                                               |
+| **Team Standards: Documentation**            | documentation/standards_document.md<br/><br/>Docstrings and inline comments are included for classes and methods. |
+| **Team Standards: Version Control Workflow** | documentation/standards_document.md<br/><br/>Github repository CSC2033_Team42_24-25.                              |
+| **Design & Structure**                       | documentation/standards_document.md                                                                               |
+| **GUI: Clever and Interesting Design**       | documentation/GUI.zip                                                                                             |
+| **Testing Documentation**                    | Pytests can be found in testing folder<br/><br/>Manual tests can be found in documentation/testing.md             |
+| **Functionality and Features**               | documentation/functionality_and_features.md                                                                       |
 
 
 **Contribution Matrix (Create, Modifty, Test, Review**

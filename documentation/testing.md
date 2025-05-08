@@ -1,6 +1,7 @@
 **Testing Methodologies**
 * Pytest
 * Manual testing done near the end of development.
+* Google Lighthouse for user interface testing
 
 
 **Index Page**
@@ -122,3 +123,18 @@
 | **Test Description** | **Expected Outcome**                   | **Test Data**       | **Actual Outcome**     | **Justification**                                    |
 |----------------------|----------------------------------------|---------------------|------------------------|------------------------------------------------------|
 | **Logging out.**     | User is unloaded and login page shown. | N/A                 | As expected.           | This is essential incase a new user wants to log in. |
+
+
+**User Interface Testing Using Google Lighthosue**
+
+| **Page**        | **Performance** | **Accessibility** | **Best Practices** | **SEO** |
+|-----------------|-----------------|-------------------|--------------------|---------|
+| **Index**       | 100             | 91                | 100                | 91      |
+| **Register**    | 100             | 93                | 100                | 91      |
+| **Login**       | 99              | 94                | 78                 | 91      |
+| **Home**        | 99              | 77                | 100                | 90      | 
+| **Account**     | 100             | 86                | 100                | 91      |
+| **Workout**     | 100             | 84                | 78                 | 90      | 
+| **Communities** | 100             | 78                | 100                | 82      | 
+| **Meals**       | 98              | 84                | 100                | 90      |
+| **Information** | 100             | 91                | 100                | 91      |
