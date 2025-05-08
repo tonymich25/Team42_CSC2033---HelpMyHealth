@@ -86,9 +86,24 @@
 | **Updating a community.** | Community details are updated with new details.                             | Changed name to "New Name"             | As expected.                                                                       | User should be able to update the community details.         |
 | **Deleting a community.** | Community should no longer show up in the explore page.                     | N/A                                    | As expected.                                                                       | User should be able to delete the community.                 |
 
+**Meals Page**
 
+| **Test Description**       | **Expected Outcome**                                                                                                  | **Test Data**       | **Actual Outcome**     | **Justification**                                                                  |
+|----------------------------|-----------------------------------------------------------------------------------------------------------------------|---------------------|------------------------|------------------------------------------------------------------------------------|
+| **Viewing page.**          | Page should display calorie data matching the account page, meal plans and water intake.                              | N/A                 | As expected.           | User should be able to see their stored calorie data, meal plans and water intake. |
+| **Add meal.**              | Meal shows with correct details on the correct day, calories added to calories eaten and deducted from calories left. | "Toast" and 5 kcal. | As expected.           | The user should be able to track their meals and the header should update.         |
+| **Deleting meal.**         | Meal no longer shows on the page and calories go back to what they were before adding.                                | N/A                 | As expected.           | User should be able to delete meals incase of a mistake.                           |
+| **Setting water goal.**    | Water display updates so that the glasses match the value and new goal saves to database.                             | 5 litre goal.       | As expected.           | The glasses should correctly correspond to the value and round up if needed.       |
+| **Updating water intake.** | Glasses turn blue and value saves to database.                                                                        | 3500ml              | As expected.           | The goals need to correctly fill and the value needs to match.                     |
 
+**Information Page**
 
+| **Test Description**       | **Expected Outcome**                                                         | **Test Data**       | **Actual Outcome**     | **Justification**                                                           |
+|----------------------------|------------------------------------------------------------------------------|---------------------|------------------------|-----------------------------------------------------------------------------|
+| **Viewing page.**          | Page should display information about the website's purpose and the UN goal. | N/A                 | As expected.           | This information is very important and so it must be ensured that it shows. |
 
+**Logging out**
 
-
+| **Test Description** | **Expected Outcome**                   | **Test Data**       | **Actual Outcome**     | **Justification**                                    |
+|----------------------|----------------------------------------|---------------------|------------------------|------------------------------------------------------|
+| **Logging out.**     | User is unloaded and login page shown. | N/A                 | As expected.           | This is essential incase a new user wants to log in. |

@@ -1,5 +1,8 @@
 **dock# CSC2033_Team42_24-25**
 
+Repository:
+https://github.com/newcastleuniversity-computing/CSC2033_Team42_24-25
+
 Steps for accessing the app:
 1. Close the repository
 2. Make sure you have Docker installed, if not it can be downloaded from here:
@@ -16,15 +19,15 @@ https://www.docker.com/
 
 **Mapping Criteria to Codebase**
 
-| **Criteria** | **Where to Find It (File Paths, Links, or Explanations)** |
-|--------------|-----------------------------------------------------------|
-| **Team Standards: Cohesion**                 | (your text here)          |
-| **Team Standards: Documentation**            | (your text here)          |
-| **Team Standards: Version Control Workflow** | (your text here)          |
-| **Design & Structure**                       | (your text here)          |
-| **GUI: Clever and Interesting Design**       | (your text here)          |
-| **Testing Documentation**                    | (your text here)          |
-| **Functionality and Features**               | (your text here)          |
+| **Criteria** | **Where to Find It (File Paths, Links, or Explanations)**                              |
+|--------------|----------------------------------------------------------------------------------------|
+| **Team Standards: Cohesion**                 | (your text here)                                                                       |
+| **Team Standards: Documentation**            | (your text here)                                                                       |
+| **Team Standards: Version Control Workflow** | (your text here)                                                                       |
+| **Design & Structure**                       | (your text here)                                                                       |
+| **GUI: Clever and Interesting Design**       | (your text here)                                                                       |
+| **Testing Documentation**                    | Pytests can be found in testing, manual tests can be found in documentation/testing.md |
+| **Functionality and Features**               | (your text here)                                                                       |
 
 
 **Contribution Matrix (Create, Modifty, Test, Review**
