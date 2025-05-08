@@ -567,8 +567,8 @@ def update_post(post_id):
         encrypted_body = cipher.encrypt(body)
 
         # Updating the post's title and body
-        post.title = encrypted_title
-        post.body = encrypted_body
+        post.title = encrypted_title.decode()
+        post.body = encrypted_body.decode()
 
         db.session.commit()
         # Redirecting back to the community page to show the updated post
