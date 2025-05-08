@@ -83,7 +83,7 @@
 
             {% if is_community_creator(community_id) %}
                 <!-- Creator Options -->
-                <div class="community-admin">
+                <div class="community-creator-actions">
                     <h2>You are the creator of {{ community.name }}</h2>
                     <a class="btn btn-edit" href="{{ url_for('community.update_community', community_id=community.id) }}">Update Community</a>
                     <a class="btn btn-danger" href="{{ url_for('community.delete_community', community_id=community.id) }}">Delete Community</a>

@@ -1,6 +1,6 @@
 /* This is the CSS stylesheet for partials. */
 
-/* --------- General styles ---------- */
+/* --------- General Styles ---------- */
 :root {
     --white: #FFF;
     --primary: #4CA851;
@@ -136,6 +136,7 @@ p {
     width: 150px;
 }
 
+/*-- Register/Login Form --*/
 .input-field {
     width: 100%;
     margin-bottom: 15px;
@@ -176,7 +177,7 @@ p {
     background-color: var(--primaryDark);
 }
 
-/*-- Social sign-up buttons section --*/
+/*-- Social Sign-Up Buttons Section --*/
 .or-sign-up {
     text-align: center;
     margin-top: 20px;
