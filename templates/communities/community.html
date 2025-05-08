@@ -12,10 +12,6 @@
 
 {% block body_class %}community{% endblock %}
 
-{% block extra_styles %}
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/partials.css') }}">
-{% endblock %}
-
 {% block content %}
 
     <div class="container">
@@ -90,7 +86,6 @@
                 <div class="community-admin">
                     <h2>You are the creator of {{ community.name }}</h2>
                     <a class="btn btn-edit" href="{{ url_for('community.update_community', community_id=community.id) }}">Update Community</a>
-                    {% include "partials/community_update_modal.html" %}
                     <a class="btn btn-danger" href="{{ url_for('community.delete_community', community_id=community.id) }}">Delete Community</a>
                 </div>
             {% else %}
