@@ -14,7 +14,7 @@ from flask_wtf import FlaskForm, RecaptchaField
 from wtforms import StringField, PasswordField, SubmitField, EmailField, IntegerField, SelectField
 from wtforms.validators import DataRequired, EqualTo, ValidationError
 
-def strong_password(field):
+def strong_password(form, field):
     """
     This function is a custom validator for checking the strength of a password.
     Passwords must meet the following criteria: 8 - 15 characters in length,
@@ -37,7 +37,7 @@ def strong_password(field):
     if not re.search(r"[^A-Za-z0-9]", field.data):
         raise ValidationError('Password must contain at least 1 special character')
 
-def letters_or_hyphen(field):
+def letters_or_hyphen(form, field):
     """
     This function checks that a field contains only letters or hyphens. A validation error is raised
     if criteria are not met.
@@ -48,7 +48,7 @@ def letters_or_hyphen(field):
     if not re.search(r"^[a-zA-Z-]+$", field.data):
         raise ValidationError('String must contain only Letters or Hyphens')
 
-def uk_mobile(field):
+def uk_mobile(form, field):
     """
     This function checks that a field contains a valid UK phone number.
     A validation error is raised if not.
