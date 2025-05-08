@@ -1,79 +1,121 @@
 {% extends "base2.html" %}
 
+{% block title %}Sec Admin{% endblock %}
+
 {% block content %}
-    <div class="container">
+    <div class="security" style="text-align: center">
+        <h1>Security Log Panel</h1>
 
-        <div class="p-2 bg-light border border-primary" style="text-align: left">
-
-
-            <table class="table">
-                <thead class="thead-dark">
+        <h2>User Security Activity</h2>
+        <table class="table">
+            <thead class="thead-dark">
+            <tr>
+                <th scope="col">User ID</th>
+                <th scope="col">Email</th>
+                <th scope="col">Role</th>
+                <th scope="col">Registered</th>
+                <th scope="col">Latest Login</th>
+                <th scope="col">Previous Login</th>
+                <th scope="col">Latest IP</th>
+                <th scope="col">Previous IP</th>
+            </tr>
+            </thead>
+            {% for log in registration_logs.items %}
+                <tbody>
                 <tr>
-                    <th scope="col">Account#</th>
-                    <th scope="col">Username</th>
-                    <th scope="col">Role</th>
-                    <th scope="col">Registered</th>
-                    <th scope="col">Latest Login</th>
-                    <th scope="col">Previous Login</th>
-                    <th scope="col">Latest IP</th>
-                    <th scope="col">Previous IP</th>
+                    <td>{{ log.userid }}</td>
+                    <td>{{ log.user.email }}</td>
+                    <td>{{ log.user.role }}</td>
+                    {% if log.registration == None %}
+                        <td>{{ log.registration }}</td>
+                    {% else %}
+                        <td>{{ log.registration.strftime('%b %d, %Y - %I:%M %p') }}</td>
+                    {% endif %}
+                    {% if log.latestlogin == None %}
+                        <td>{{ log.latestlogin }}</td>
+                    {% else %}
+                        <td>{{ log.latestlogin.strftime('%b %d, %Y - %I:%M %p') }}</td>
+                    {% endif %}
+                    {% if log.previouslogin == None %}
+                        <td>{{ log.previouslogin }}</td>
+                    {% else %}
+                        <td>{{ log.previouslogin.strftime('%b %d, %Y - %I:%M %p') }}</td>
+                    {% endif %}
+                    <td>{{ log.latestIP }}</td>
+                    <td>{{ log.previousIP }}</td>
                 </tr>
-                </thead>
-                {% for log in registration_logs %}
-                    <tbody>
-                    <tr>
-                        <td>{{ log.userid }}</td>
-                        <td>{{ log.user.email }}</td>
-                        <td>{{ log.user.role }}</td>
-                        {% if log.registration == None %}
-                            <td>{{ log.registration }}</td>
-                        {% else %}
-                            <td>{{ log.registration.strftime('%Y-%m-%d %H:%M:%S') }}</td>
-                        {% endif %}
-                        {% if log.latestlogin == None %}
-                            <td>{{ log.latestlogin }}</td>
-                        {% else %}
-                            <td>{{ log.latestlogin.strftime('%Y-%m-%d %H:%M:%S') }}</td>
-                        {% endif %}
-                        {% if log.previouslogin == None %}
-                            <td>{{ log.previouslogin }}</td>
-                        {% else %}
-                            <td>{{ log.previouslogin.strftime('%Y-%m-%d %H:%M:%S') }}</td>
-                        {% endif %}
-                        <td>{{ log.latestIP }}</td>
-                        <td>{{ log.previousIP }}</td>
-                    </tr>
-                    </tbody>
-                {% endfor %}
-            </table>
+                </tbody>
+            {% endfor %}
+        </table>
 
 
-            <table class="table">
-                <thead class="thead-dark">
+        <div class="pagination">
+            {% if registration_logs.has_prev %}
+                <a href="{{ url_for('security.security', reg_page=registration_logs.prev_num, sec_page=sec_page) }}">&laquo; Previous</a>
+            {% endif %}
+            {% for page_num in registration_logs.iter_pages() %}
+                {% if page_num != 0 %}
+                    {% if page_num == registration_logs.page %}
+                        <strong>{{ page_num }}</strong>
+                    {% else %}
+                        <a href="{{ url_for('security.security', reg_page=page_num, sec_page=sec_page) }}">{{ page_num }}</a>
+                    {% endif %}
+                {% else %}
+                    <span>...</span>
+                {% endif %}
+            {% endfor %}
+            {% if registration_logs.has_next %}
+                <a href="{{ url_for('security.security', reg_page=registration_logs.next_num, sec_page=sec_page) }}">Next &raquo;</a>
+            {% endif %}
+        </div>
+
+        <h2>User Activity Logs</h2>
+        <table class="table">
+            <thead class="thead-dark">
+            <tr>
+                <th scope="col">User ID & Role</th>
+                <th scope="col">Event Type</th>
+                <th scope="col">Description</th>
+                <th scope="col">Incident IP</th>
+                <th scope="col">Date & Time</th>
+                <th scope="col">Log Type</th>
+            </tr>
+            </thead>
+            {% for log in sec_logs.items %}
+                <tbody>
                 <tr>
-                    <th scope="col">Account#</th>
-                    <th scope="col">Role</th>
-                    <th scope="col">Event Type</th>
-                    <th scope="col">Description</th>
-                    <th scope="col">Incident IP</th>
-                    <th scope="col">Date & Time</th>
-                    <th scope="col">Log Type</th>
+                    <td>{{ log.user_id }} - {{ log.user.role }}</td>
+                    <td>{{ log.event_type }}</td>
+                    <td>{{ log.description }}</td>
+                    <td>{{ log.ip_address }}</td>
+                    <td>{{ log.timestamp.strftime('%b %d, %Y - %I:%M %p') }}</td>
+                    <td class="{% if log.type == 'INFO' %}log-type-info{% elif log.type == 'WARNING' %}log-type-warning{% endif %}">
+                        {{ log.type }}
+                    </td>
                 </tr>
-                </thead>
-                {% for log in sec_logs %}
-                    <tbody>
-                    <tr>
-                        <td>{{ log.user_id }}</td>
-                        <td>{{ log.user.role }}</td>
-                        <td>{{ log.event_type }}</td>
-                        <td>{{ log.description }}</td>
-                        <td>{{ log.ip_address }}</td>
-                        <td>{{ log.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
-                        <td>{{ log.type }}</td>
-                    </tr>
-                    </tbody>
-                {% endfor %}
-            </table>
+                </tbody>
+            {% endfor %}
+        </table>
+
+
+        <div class="pagination">
+            {% if sec_logs.has_prev %}
+                <a href="{{ url_for('security.security', sec_page=sec_logs.prev_num, reg_page=reg_page) }}">Previous</a>
+            {% endif %}
+            {% for page_num in sec_logs.iter_pages() %}
+                {% if page_num != 0 %}
+                    {% if page_num == sec_logs.page %}
+                        <strong>{{ page_num }}</strong>
+                    {% else %}
+                        <a href="{{ url_for('security.security', sec_page=page_num, reg_page=reg_page) }}">{{ page_num }}</a>
+                    {% endif %}
+                {% else %}
+                    <span>...</span>
+                {% endif %}
+            {% endfor %}
+            {% if sec_logs.has_next %}
+                <a href="{{ url_for('security.security', sec_page=sec_logs.next_num, reg_page=reg_page) }}">Next</a>
+            {% endif %}
         </div>
     </div>
 
