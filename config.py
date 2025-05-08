@@ -9,7 +9,6 @@
 # pylint: disable=too-few-public-methods, too-many-locals, too-many-statements
 # pylint: disable=too-many-instance-attributes, too-many-positional-arguments
 
-
 import base64
 import os
 import secrets
@@ -19,7 +18,7 @@ from dotenv import load_dotenv
 import pyotp
 from flask import Flask, url_for, render_template, redirect
 from flask_login import LoginManager, UserMixin, current_user
-from flask_admin import  Admin
+from flask_admin import Admin
 from flask_admin import AdminIndexView
 from flask_admin.contrib.sqla import ModelView
 from flask_admin.menu import MenuLink
@@ -28,6 +27,7 @@ from flask_limiter.util import get_remote_address
 from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import MetaData
+
 
 # Loading the env file
 load_dotenv()
@@ -580,7 +580,8 @@ class ExtendedModelView(ModelView):
     def inaccessible_callback(self, name, **kwargs):
         if current_user.is_authenticated:
             # Generate log for Unauthorised Role Access Attempt
-            #log_security_event(current_user, "ADMIN DB", "User tried to access DB Admin page" "WARNING")
+            #log_security_event(current_user,
+            # "ADMIN DB", "User tried to access DB Admin page" "WARNING")
             return render_template('errors/forbidden.html')
 
         return redirect(url_for('accounts.login'))
@@ -599,14 +600,18 @@ class SecuredAdminIndexView(AdminIndexView):
 class UserView(ExtendedModelView):
     column_display_pk = True
     column_hide_backrefs = False
-    column_list = ('id', 'email', 'role', 'user_communities', 'password', 'firstname', 'lastname', 'phone', 'multifactorkey', 'multifactorenabled')
-    app.config['FLASK_ADMIN_FLUID_LAYOUT'] = True if os.getenv('FLASK_ADMIN_FLUID_LAYOUT') == 'True' else False
+    column_list = ('id', 'email', 'role', 'user_communities', 'password',
+                   'firstname', 'lastname', 'phone', 'multifactorkey', 'multifactorenabled')
+    app.config['FLASK_ADMIN_FLUID_LAYOUT'] \
+        = True if os.getenv('FLASK_ADMIN_FLUID_LAYOUT') == 'True' else False
 
 class CommunityView(ExtendedModelView):
     column_display_pk = True
     column_hide_backrefs = False
-    column_list = ('id', 'name', 'description', 'daily_challenge', 'image_filename', 'difficulty', 'category', 'creatorid')
-    app.config['FLASK_ADMIN_FLUID_LAYOUT'] = True if os.getenv('FLASK_ADMIN_FLUID_LAYOUT') == 'True' else False
+    column_list = ('id', 'name', 'description', 'daily_challenge',
+                   'image_filename', 'difficulty', 'category', 'creatorid')
+    app.config['FLASK_ADMIN_FLUID_LAYOUT'] \
+        = True if os.getenv('FLASK_ADMIN_FLUID_LAYOUT') == 'True' else False
 
     can_create = False
     can_edit = True

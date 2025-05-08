@@ -1,3 +1,9 @@
+"""
+    firewall_test.py
+
+    Provides tests for the firewall.
+"""
+
 from types import SimpleNamespace
 import pytest
 from security.firewall import detect_attack

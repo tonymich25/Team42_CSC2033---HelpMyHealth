@@ -3,25 +3,24 @@
 
     Provides view functions for routes related to home.
     This module provides functionality for accessing the home page and
-    creating, editing, logging and deleting habits as well as functions
-    for encrypting and decrypting habit names.
+    creating, editing, logging and deleting habits.
 """
 
 
 from datetime import datetime, timedelta
-from hashlib import scrypt
 import base64
 import binascii
 
 from flask import request, jsonify, Blueprint, render_template
 from flask_login import current_user, login_required
 from sqlalchemy import asc
-from cryptography.fernet import Fernet, InvalidToken
 
 from config import UserHabits, db, Habit, HabitLog
 from home.forms import HabitCreatorForm, HabitEditorForm
 
 PALETTE = ["#1A7352", "#358C4B", "#3FA64E", "#AED914"]
+
+# Declaring the home blueprint
 home_bp = Blueprint('home', __name__, template_folder='home')
 
 
@@ -45,7 +44,7 @@ def home():
                   filter_by(userid=current_user.get_id()).all())
     # This is to pass all the users habits to the edit list for them to be able to be edited
     form_edit.habits.choices = [(habits.habit.id,
-                                 decrypt_name(habits.habit)) for habits in all_habits]
+                                 habits.habit.name) for habits in all_habits]
 
     print(f"All Habits: {len(all_habits)}")
 
@@ -61,8 +60,7 @@ def home():
     return render_template('home/home.html',
                            form_create=form_create, form_edit=form_edit,
                            habits=all_habits, habits_num=habits_num, week_dates=week_dates,
-                           streak=current_user.current_streak, xp=current_user.xp,
-                           decrypt_name=decrypt_name)
+                           streak=current_user.current_streak, xp=current_user.xp)
 
 
 @home_bp.route('/create_habit', methods=['POST', 'GET'], strict_slashes=False)
@@ -95,7 +93,7 @@ def create_habit():
     if form_create.validate_on_submit():
 
         # See if a Habit with this name already exists
-        habit = Habit.query.filter_by(name=encrypt_name(form_create.name.data)).first()
+        habit = Habit.query.filter_by(name=form_create.name.data).first()
 
         if habit:
             # Link existing habit if not already linked
@@ -112,7 +110,7 @@ def create_habit():
 
             # Create the new Habit
             habit = Habit(
-                name=encrypt_name(form_create.name.data),
+                name=form_create.name.data,
                 color=next_color,
                 image_filename=form_create.image_filename.data
             )
@@ -139,8 +137,7 @@ def create_habit():
             habits=all_habits,
             habits_num=habits_num,
             week_dates=week_dates,
-            xp=current_user.xp,
-            decrypt_name=decrypt_name
+            xp=current_user.xp
         )
 
     # On initial GET or validation failure, just render the list
@@ -151,8 +148,7 @@ def create_habit():
         habits=all_habits,
         habits_num=habits_num,
         week_dates=week_dates,
-        xp=current_user.xp,
-        decrypt_name=decrypt_name
+        xp=current_user.xp
     )
 
 
@@ -164,16 +160,19 @@ def edit_habit():
 
     returns A render of the edited habit tracker.
     """
+    # Creating the necessary forms
     form_create = HabitCreatorForm()
     form_edit = HabitEditorForm()
 
     if not form_edit.validate_on_submit():
         return ("", 400)
 
+    # Retrieving the habit's ID and the habit
     habit_id = int(form_edit.habits.data)
     habit = Habit.query.get_or_404(habit_id)
 
-    habit.name = encrypt_name(form_edit.name.data)
+    # Retrieving the habit's name and image
+    habit.name = form_edit.name.data
     habit.image_filename = form_edit.image_filename.data
 
     HabitLog.query \
@@ -205,10 +204,9 @@ def edit_habit():
         habits=user_habits,
         habits_num=habits_num,
         week_dates=week_dates,
-        xp = current_user.xp,
-        decrypt_name=decrypt_name
+        xp = current_user.xp
     )
-    # form_edit.habits.choices = [(habits.habit.id, decrypt_name(habit)) for habits in user_habits]
+    # form_edit.habits.choices = [(habits.habit.id, habit) for habits in user_habits]
 
     # habits_num = len(user_habits)
 
@@ -236,7 +234,7 @@ def edit_habit():
 
     #     user_habits = UserHabits.query.order_by(asc('id')).
     #     filter_by(userid=current_user.get_id()).all()
-    #               form_edit.habits.choices = [(habits.habit.id, decrypt_name(habit))
+    #               form_edit.habits.choices = [(habits.habit.id, habit)
     #               for habits in user_habits]
 
     #     habits_num = len(user_habits)
@@ -287,12 +285,12 @@ def delete_habit():
     user_habits = UserHabits.query.order_by(asc('id')).filter_by(userid=current_user.get_id()).all()
     habits_num = len(user_habits)
 
-    form_edit.habits.choices = [(h.habit.id, decrypt_name(h.habit)) for h in user_habits]
+    form_edit.habits.choices = [(h.habit.id, h.habit.name) for h in user_habits]
 
     return render_template('partials/habit_list.html',
                            form_create=form_create, form_edit=form_edit,
                            habits=user_habits, habits_num=habits_num, week_dates=week_dates,
-                           xp=current_user.xp, decrypt_name=decrypt_name)
+                           xp=current_user.xp)
 
 
 @home_bp.route('/log_habit', methods=['POST'])
@@ -354,47 +352,3 @@ def log_habit():
     return render_template('partials/habit_logger.html',
                            habitid=habitid, date=log_date,
                            completed=completed, xp=current_user.xp)
-
-
-def encrypt_name(name):
-    """
-    This function encrypts a habit name using a key derived from the user's password and salt.
-
-    :param name: The habit name.
-    :return: The encrypted habit name.
-    """
-    # Declaring values used for encrypting the habit name
-    key = scrypt(password=str(current_user.password).encode(),
-                 salt=str(current_user.salt).encode(), n=2048, r=8,
-                 p=1, dklen=32)
-    # Declaring the key and cipher for encrypting
-    encoded_key = base64.b64encode(key)
-    cipher = Fernet(encoded_key)
-
-    # Encrypting the name
-    encoded_name = name.encode()
-    encrypted_name = cipher.encrypt(encoded_name)
-    # The encrypted name needs to be decoded so it can be stored
-    encrypted_name_decoded = encrypted_name.decode()
-    return encrypted_name_decoded
-
-
-# Declaring a method to decrypt a habit's name
-def decrypt_name(habit):
-    """
-    This function decrypts a previously encrypted habit name
-
-    :param habit: The habit object.
-    :return: The decrypted habit name.
-    """
-    key = scrypt(password=str(current_user.password).encode(),
-                 salt=str(current_user.salt).encode(), n=2048, r=8, p=1,
-                 dklen=32)
-    encoded_key = base64.b64encode(key)
-    cipher = Fernet(encoded_key)
-    try:
-        # If habit.name is a valid Fernet token, decrypt it
-        return cipher.decrypt(habit.name).decode()
-    except (InvalidToken, binascii.Error):
-        # Otherwise just return the raw name
-        return habit.name

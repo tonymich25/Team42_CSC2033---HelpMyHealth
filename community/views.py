@@ -6,10 +6,6 @@
     communities as well as creating, updating and deleting posts.
 """
 
-import base64
-from hashlib import scrypt
-
-from cryptography.fernet import Fernet
 from flask import Blueprint, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
@@ -17,7 +13,7 @@ from community.forms import CommunityCreatorForm, CommunityFilterForm, PostsForm
 from config import Community, Post, User, UserCommunity, db
 from security.views import log_security_event
 
-
+# Declaring the community blueprint
 community_bp = Blueprint('community', __name__, template_folder='templates')
 
 
@@ -30,9 +26,11 @@ def explore():
 
     :return: A render of the communities page displaying list of communities.
     """
+    # Creating the necessary forms to retrieve information
     form_create = CommunityCreatorForm()
     form_filter = CommunityFilterForm()
 
+    # Creating a user to own the pre-loaded communities
     test_user = User.query.filter_by(firstname='Test').first()
     if not test_user:
         test_user = User(
@@ -50,6 +48,7 @@ def explore():
         db.session.add(test_user)
         db.session.commit()
 
+    # Pre-loading communities
     if Community.query.count() == 0:
         db.session.add(Community(
             name="Body Improvement Club",
@@ -143,6 +142,7 @@ def explore():
 
     print(f"User ID: {current_user.get_id()}")
 
+    # Rendering the communities page, passing the necessary data
     return render_template('communities/explore.html', communities=communities,
                            joined_communities=joined_communities,
                            user_created_communities=user_created_communities,
@@ -158,12 +158,14 @@ def create_community():
 
     :return: A render of the list of communities created by the current user.
     """
+    # Creating the necessary forms
     form_create = CommunityCreatorForm()
     form_filter = CommunityFilterForm()
+    # Retrieving all communities
     communities  = Community.query.filter_by(creatorid=current_user.get_id()).all()
 
     if form_create.validate_on_submit():
-
+        # Creating the new community
         new_community = Community.query.filter_by(name=form_create.name.data,
                                   difficulty=form_create.difficulty.data,
                                   category=form_create.category.data).first()
@@ -186,17 +188,18 @@ def create_community():
                                   creatorid=current_user.get_id())
 
 
-
+        # Adding the new community to the database
         db.session.add(new_community)
         db.session.commit()
 
+        # Logging the event
         log_security_event(current_user, "COMMUNITY",
                            "Successfully created community with ID: "
                            + str(new_community.id), "INFO")
-
+        # Creating the linking table
         user_community = UserCommunity(userid = current_user.get_id(),
                                        communityid = new_community.id)
-
+        # Adding the linking table to the database
         db.session.add(user_community)
         db.session.commit()
 
@@ -230,6 +233,7 @@ def update_community(community_id):
     if not community:
         return "ERROR: COMMUNITY NOT FOUND"
 
+    # Creating the necessary form
     form_update = CommunityCreatorForm()
 
     # Pre-filling the form with current information
@@ -251,8 +255,10 @@ def update_community(community_id):
             community.difficulty = form_update.difficulty.data
             community.daily_challenge = form_update.daily_challenge.data
 
+            # Saving the changes
             db.session.commit()
 
+            # Logging the update event
             log_security_event(current_user, "COMMUNITY",
                                "Successfully updated community with ID: "
                                + str(community.id), "INFO")
@@ -262,7 +268,8 @@ def update_community(community_id):
         else:
             return "ERROR: FIELDS NOT FILLED OUT PROPERLY"
 
-    return render_template('communities/update_community.html', form_update=form_update, community=community)
+    return render_template('communities/update_community.html',
+                           form_update=form_update, community=community)
 
 
 @community_bp.route('/delete-community/<int:community_id>', methods=['POST', 'GET'])
@@ -274,17 +281,22 @@ def delete_community(community_id):
 
     :return: A render of the explore communities page upon successful deletion.
     """
+
+    # Retrieving the community to be deleted
     community = Community.query.filter_by(id=community_id, creatorid=current_user.get_id()).first()
 
     if not community:
         return "ERROR: COMMUNITY NOT FOUND"
 
+    # Deleting the community's posts
     Post.query.filter_by(communityid=community_id).delete()
+    # Deleting the community's linking tables
     UserCommunity.query.filter_by(communityid=community_id).delete()
-
+    # Deleting the community
     db.session.delete(community)
+    # Saving the changes
     db.session.commit()
-
+    # Logging the event
     log_security_event(current_user, "COMMUNITY",
                        "Successfully deleted community with ID: "
                        + str(community.id), "INFO")
@@ -303,9 +315,11 @@ def filter_communities():
              upon successful submission of filtering form.
              A render of the list of all communities otherwise.
     """
+    # Creating the necessary forms
     form_filter = CommunityFilterForm()
     form_create = CommunityCreatorForm()
 
+    # Retrieving the communities
     communities = Community.query.filter(Community.creatorid !=
                                          current_user.get_id()).filter(Community.id.notin_
                                          (db.session.query(UserCommunity.communityid).
@@ -354,23 +368,6 @@ def community(community_id):
     :param community_id:
     :return: A render of the individual community page.
     """
-    # Declaring a method to decrypt a post's title to pass to the HTML
-    def decrypt_title(post):
-        key = scrypt(password=str(post.user.password).encode(), salt=str(post.user.salt).encode(),
-                     n=2048, r=8, p=1,
-                     dklen=32)
-        encoded_key = base64.b64encode(key)
-        cipher = Fernet(encoded_key)
-        return (cipher.decrypt(post.title)).decode()
-
-    # Declaring a method to decrypt a post's body to pass to the HTML
-    def decrypt_body(post):
-        key = scrypt(password=str(post.user.password).encode(), salt=str(post.user.salt).encode(),
-                     n=2048, r=8, p=1,
-                     dklen=32)
-        encoded_key = base64.b64encode(key)
-        cipher = Fernet(encoded_key)
-        return (cipher.decrypt(post.body)).decode()
 
     # Retrieving the community from the database
     community = Community.query.filter_by(id=community_id).first()
@@ -393,8 +390,6 @@ def community(community_id):
         is_community_creator=is_community_creator,
         user=current_user,
         posts=posts,
-        decrypt_title=decrypt_title,
-        decrypt_body=decrypt_body,
         member_count=member_count,
         form_update=form_update
     )
@@ -444,10 +439,11 @@ def join_community():
                                community=community,
                                community_id=community_id)
 
-
+    # Logging the event
     log_security_event(current_user, "COMMUNITY", "User joined community with ID: "
                        + str(community_id), "INFO")
 
+    # Retrieving the linking table
     user_community = UserCommunity(userid=current_user.get_id(), communityid=community.id)
     db.session.add(user_community)
     db.session.commit()
@@ -465,6 +461,7 @@ def in_community(community_id):
     :return: True if the user is in the community.
              False otherwise.
     """
+    # Finding the linking table with the user and the community
     user_community = UserCommunity.query.filter_by(userid=current_user.get_id(),
                                                   communityid=community_id).first()
     if user_community:
@@ -479,6 +476,7 @@ def is_community_creator(community_id):
     :return: True if the user is the community creator.
              False otherwise.
     """
+    # Finding the community
     community = Community.query.filter_by(id=community_id, creatorid=current_user.get_id()).first()
 
     return community is not None
@@ -499,32 +497,11 @@ def create_post(community_id):
     post_form = PostsForm()
     if post_form.validate_on_submit():
 
-        # Declaring values used for encrypting the body and title of the posts
-        key = scrypt(password=str(current_user.password).encode(),
-                     salt=str(current_user.salt).encode(), n=2048, r=8,
-                     p=1, dklen=32)
-        # Declaring the key and cipher for encrypting the post
-        encoded_key = base64.b64encode(key)
-        cipher = Fernet(encoded_key)
-
-        # Encrypting the title
-        title = post_form.title.data.encode()
-        encrypted_title = cipher.encrypt(title)
-        # The encrypted title needs to be decoded so it can be stored
-        encrypted_title_decoded = encrypted_title.decode()
-
-        # Encrypting the body
-        body = post_form.body.data.encode()
-        encrypted_body = cipher.encrypt(body)
-        # The encrypted body needs to be decoded so it can be stored
-        encrypted_body_decoded = encrypted_body.decode()
-
-
         # Creating the new post with the given details and adding it to the database
         new_post = Post(userid=current_user.id,
                         communityid=community_id,
-                        title=encrypted_title_decoded,
-                        body=encrypted_body_decoded)
+                        title=post_form.title,
+                        body=post_form.body)
         db.session.add(new_post)
         db.session.commit()
         return redirect(url_for('community.community', community_id=community_id))
@@ -550,25 +527,9 @@ def update_post(post_id):
     post_form = PostsForm()
     if post_form.validate_on_submit():
 
-        # Declaring values used for encrypting the body and title of the posts
-        key = scrypt(password=str(current_user.password).encode(),
-                     salt=str(current_user.salt).encode(), n=2048, r=8,
-                     p=1, dklen=32)
-
-        # Declaring the key and cipher for encrypting the post
-        encoded_key = base64.b64encode(key)
-        cipher = Fernet(encoded_key)
-
-        # Encrypting the title
-        title = post_form.title.data.encode()
-        encrypted_title = cipher.encrypt(title)
-        # Encrypting the body
-        body = post_form.body.data.encode()
-        encrypted_body = cipher.encrypt(body)
-
         # Updating the post's title and body
-        post.title = encrypted_title.decode()
-        post.body = encrypted_body.decode()
+        post.title = post_form.title
+        post.body = post_form.body
 
         db.session.commit()
         # Redirecting back to the community page to show the updated post
