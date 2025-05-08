@@ -8,7 +8,7 @@
 
 from flask import Blueprint, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
-
+from accounts.views import passwordHasher
 from community.forms import CommunityCreatorForm, CommunityFilterForm, PostsForm
 from config import Community, Post, User, UserCommunity, db
 from security.views import log_security_event
@@ -37,7 +37,7 @@ def explore():
             email='test@user.com',
             firstname='Test',
             lastname='User',
-            password='Password123!',
+            password=passwordHasher.hash('Password123!'),
             phone='995123001',
         )
 
@@ -46,7 +46,7 @@ def explore():
             email='db@admin.com',
             firstname='DB',
             lastname='Admin',
-            password='password123',
+            password=passwordHasher.hash('Password123!'),
             phone='9951234002',
         )
 
@@ -54,7 +54,7 @@ def explore():
             email='sec@admin.com',
             firstname='Sec',
             lastname='Admin',
-            password='Password123!',
+            password=passwordHasher.hash('Password123!'),
             phone='9951234003',
         )
 
