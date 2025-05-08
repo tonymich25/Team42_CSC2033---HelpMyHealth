@@ -45,8 +45,13 @@
                 {{ form.confirm_password(class="input-field", placeholder="Confirm Password") }}
             </div>
 
-            <button type="submit" class="btn">Confirm</button>
+            <div class="edit-account-actions">
+                <a href="{{ url_for('accounts.account') }}" class="btn btn-back">Back to Account</a>
+                <button type="submit" class="btn">Confirm</button>
+            </div>
+
         </form>
+
     </div>
 
 {% endblock %}

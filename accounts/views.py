@@ -127,9 +127,6 @@ def login():
             category='danger')
 
         if session['attempts'] >= max_attempts:
-            log_security_event(current_user,
-                            "LOGIN", "Maximum invalid login attempts reached",
-                                "WARNING")
             flash('Your account has been locked due to too many failed login attempts.',
                   category='danger')
             return render_template('accounts/locked.html')

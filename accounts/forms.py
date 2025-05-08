@@ -100,7 +100,7 @@ class UpdatePasswordForm(FlaskForm):
     current password confirmation
     returns none
     """
-    new_password = PasswordField(validators=[DataRequired()])
+    new_password = PasswordField(validators=[DataRequired(), strong_password])
     confirm_new_password = PasswordField(validators=[DataRequired(),
                                         EqualTo('new_password',
                                         message='Both new passwords must be equal!')])

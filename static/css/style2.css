@@ -1,6 +1,6 @@
 /* This is the CSS stylesheet for pages shown to logged-in users. */
 
-/* --------- General styles ---------- */
+/* --------- General Styles ---------- */
 :root {
     --white: #FFF;
     --grey: #EFEFEF;
@@ -298,7 +298,11 @@ ul li {
   display: block;
 }
 
-/* XP Box */
+.home btn-success:hover {
+  background-color: var(--greenHighlight);
+}
+
+/*-- XP Box --*/
 .xp-box {
   display: inline-flex;
   align-items: center;
@@ -325,7 +329,7 @@ ul li {
   font-weight: bold;
 }
 
-/* Simple pulsing animation */
+/*-- Simple pulsing animation --*/
 @keyframes pulse {
   0%, 100% {
     transform: scale(1);
@@ -703,6 +707,11 @@ ul li {
   transition: background-color 0.2s ease;
 }
 
+.edit-account-settings .btn-back {
+    background-color: var(--dark);
+    color: white;
+}
+
 .edit-account-settings .btn:hover {
   background-color: var(--greenHighlight);
 }
@@ -879,6 +888,21 @@ ul li {
   from { opacity: 0; transform: translateY(-5px); }
   to   { opacity: 1; transform: translateY(0); }
 }
+
+/* Undo‐button styling */
+.workouts .undo {
+  color: #155724;
+  border: 1px solid #155724;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.25rem;
+  text-decoration: none;
+  margin-right: 0.5rem;
+}
+.workouts .undo:hover {
+  background: #155724;
+  color: #fff;
+}
+
 
 
 /* --------- Explore Communities Page ---------- */
