@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template, request
 from flask_limiter import RateLimitExceeded
-from flask_login import current_user
+from flask_login import current_user, login_required
 from sqlalchemy import asc
 
 from config import db, SecurityLog, Log
@@ -9,13 +9,19 @@ security_bp = Blueprint('security', __name__)
 
 
 @security_bp.route('/security')
+@login_required
 #@roles_required('sec_admin')
 def security():
-    # Load all logs and pass onto sec page
-    registration_logs = Log.query.order_by(asc('id')).all()
-    sec_logs = SecurityLog.query.order_by(asc('id')).all()
+    # Get current page numbers
+    reg_page = request.args.get('reg_page', 1, type=int)
+    sec_page = request.args.get('sec_page', 1, type=int)
+    # Entries per page
+    per_page = 25
+    # Paginate both logs
+    registration_logs = Log.query.order_by(asc('id')).paginate(page=reg_page, per_page=per_page, error_out=False)
+    sec_logs = SecurityLog.query.order_by(asc('id')).paginate(page=sec_page, per_page=per_page, error_out=False)
 
-    return render_template('security/security.html', registration_logs=registration_logs, sec_logs=sec_logs)
+    return render_template('security/security.html', registration_logs=registration_logs, sec_logs=sec_logs, reg_page=reg_page, sec_page=sec_page)
 
 
 # Method is called everytime a security log needs to be generated
