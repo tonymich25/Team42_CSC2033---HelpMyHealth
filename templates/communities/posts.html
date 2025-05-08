@@ -5,6 +5,10 @@
 
 {% extends "base2.html" %}
 
+{% block title %}Post{% endblock %}
+
+{% block body_class %}posts{% endblock %}
+
 {% block content %}
     <div class="edit-post">
         {% if state == 1 %}
