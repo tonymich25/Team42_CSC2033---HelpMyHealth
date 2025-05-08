@@ -39,7 +39,7 @@ https://www.docker.com/
 | **Access Control**                  | -                  | -              | -                 | -                | C                    | C              | -                |
 | **Register and Login**              | M                  | M              | C                 | M                | -                    | M              | M                |
 | **Home Page and Features**          | M                  | M              | M                 | -                | C                    | -              | R                |
-| **Account Page and Features**       | M                  | -              | -                 | M                | -                    | -              | -                |
+| **Account Page and Features**       | C                  | -              | -                 | M                | -                    | -              | -                |
 | **Workout Page and Features**       | M                  | C              | -                 | M                | -                    | -              | M                |
 | **Community Page and Features**     | -                  | M              | -                 | M                | C                    | -              | M                |
 | **Meal Page and Features**          | C                  | M              | M                 | -                | -                    | -              | M                |

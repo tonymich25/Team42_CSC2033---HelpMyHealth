@@ -889,6 +889,21 @@ ul li {
   to   { opacity: 1; transform: translateY(0); }
 }
 
+/* Undo‐button styling */
+.workouts .undo {
+  color: #155724;
+  border: 1px solid #155724;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.25rem;
+  text-decoration: none;
+  margin-right: 0.5rem;
+}
+.workouts .undo:hover {
+  background: #155724;
+  color: #fff;
+}
+
+
 
 /* --------- Explore Communities Page ---------- */
 
