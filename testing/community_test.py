@@ -1,3 +1,11 @@
+"""
+    community_test.py
+
+    Provides tests for the community page.
+"""
+
+# pylint: disable=redefined-outer-name
+
 import pytest
 from flask import url_for
 from flask_login import FlaskLoginClient
@@ -17,7 +25,8 @@ def client():
 @pytest.fixture
 def test_user():
     """Creates a test user in the database."""
-    user = User(email='test@example.com', password='password', firstname='Test', lastname='User', phone='1234567890')
+    user = User(email='test@example.com', password='password', firstname='Test',
+                lastname='User', phone='1234567890')
     with app.app_context():
         db.session.add(user)
         db.session.commit()
@@ -35,15 +44,24 @@ def initial_workouts():
     with app.app_context():
         if not Workout.query.all():
             db.session.add_all([
-                Workout(name="Sit Ups", difficulties="Beginner", description="Do 10 Sit Ups"),
-                Workout(name="Sit Ups", difficulties="Intermediate", description="Do 20 Sit Ups"),
-                Workout(name="Sit Ups", difficulties="Hard", description="Do 30 Sit Ups"),
-                Workout(name="Plank", difficulties="Beginner", description="Do a 30 second long plank"),
-                Workout(name="Plank", difficulties="Intermediate", description="Do a minute long plank"),
-                Workout(name="Plank", difficulties="Hard", description="Do a 2 minute long plank"),
-                Workout(name="Bench Press", difficulties="Beginner", description="10 reps of 50kg bench press"),
-                Workout(name="Bench Press", difficulties="Intermediate", description="10 reps of 80kg bench press"),
-                Workout(name="Bench Press", difficulties="Hard", description="10 reps of 100kg bench press"),
+                Workout(name="Sit Ups", difficulties="Beginner",
+                        description="Do 10 Sit Ups"),
+                Workout(name="Sit Ups", difficulties="Intermediate",
+                        description="Do 20 Sit Ups"),
+                Workout(name="Sit Ups", difficulties="Hard",
+                        description="Do 30 Sit Ups"),
+                Workout(name="Plank", difficulties="Beginner",
+                        description="Do a 30 second long plank"),
+                Workout(name="Plank", difficulties="Intermediate",
+                        description="Do a minute long plank"),
+                Workout(name="Plank", difficulties="Hard",
+                        description="Do a 2 minute long plank"),
+                Workout(name="Bench Press", difficulties="Beginner",
+                        description="10 reps of 50kg bench press"),
+                Workout(name="Bench Press", difficulties="Intermediate",
+                        description="10 reps of 80kg bench press"),
+                Workout(name="Bench Press", difficulties="Hard",
+                        description="10 reps of 100kg bench press"),
             ])
             db.session.commit()
 
@@ -78,7 +96,8 @@ def test_workouts_page_logged_in(logged_in_client, initial_workouts):
     assert ('Plank', 'Plank') in response.form.workout.choices
     assert ('Bench Press', 'Bench Press') in response.form.workout.choices
 
-def test_workouts_page_displays_existing_workouts(logged_in_client, existing_workout_plan, initial_workouts):
+def test_workouts_page_displays_existing_workouts(logged_in_client, existing_workout_plan,
+                                                  initial_workouts):
     """Tests that existing workouts are displayed on the workouts page."""
     response = logged_in_client.get(url_for('workouts.workouts'))
     assert response.status_code == 200
@@ -124,7 +143,8 @@ def test_complete_workout(logged_in_client, test_user, existing_workout_plan):
         workout_id = workout_plan.workout_id
         initial_plan_count = WorkoutPlan.query.filter_by(user_id=test_user).count()
 
-    response = logged_in_client.get(url_for('workouts.complete_workout', day="Monday", workout_id=workout_id), follow_redirects=True)
+    response = logged_in_client.get(url_for('workouts.complete_workout', day="Monday",
+                                            workout_id=workout_id), follow_redirects=True)
     assert response.status_code == 200
     assert b"Your Workout Plan" in response.data
     assert b"No Workout" in response.data  # Monday should now show no workout
@@ -143,7 +163,8 @@ def test_delete_workout(logged_in_client, test_user, existing_workout_plan):
         workout_id = workout_plan.workout_id
         initial_plan_count = WorkoutPlan.query.filter_by(user_id=test_user).count()
 
-    response = logged_in_client.get(url_for('workouts.delete_workout', day="Monday", workout_id=workout_id), follow_redirects=True)
+    response = logged_in_client.get(url_for('workouts.delete_workout', day="Monday",
+                                            workout_id=workout_id), follow_redirects=True)
     assert response.status_code == 200
     assert b"Your Workout Plan" in response.data
     assert b"No Workout" in response.data  # Monday should now show no workout

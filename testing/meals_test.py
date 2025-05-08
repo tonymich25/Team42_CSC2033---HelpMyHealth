@@ -1,7 +1,15 @@
-import pytest
+"""
+    meals_test.py
+
+    Provides tests for the meal page.
+"""
+
+# pylint: disable=unused-argument
+
 from datetime import date
+import pytest
 from app import app as flask_app
-from config import User, MealLog, Meal, WaterLog, db
+from config import User, Meal, WaterLog, db
 
 @pytest.fixture
 def app():

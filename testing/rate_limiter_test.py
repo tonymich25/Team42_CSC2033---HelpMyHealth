@@ -1,3 +1,9 @@
+"""
+    rate_limiter_test.py
+
+    Provides tests for the rate limiter.
+"""
+
 import os
 import pytest
 from flask.testing import FlaskClient
@@ -40,4 +46,3 @@ def test_login_rate_limit_daily(rate_limit_client: FlaskClient):
         # Should work again
         response = simulate_login(rate_limit_client)
         assert response.status_code != 429
-
