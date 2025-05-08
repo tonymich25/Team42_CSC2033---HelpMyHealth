@@ -144,3 +144,21 @@ def delete_workout(day, workout_id):
     WorkoutPlan.query.filter_by(user_id=current_user.id, day=day, workout_id=workout_id).delete()
     db.session.commit()
     return redirect(url_for('workouts.workouts'))
+
+
+@workouts_bp.route('/<string:day>/<int:workout_id>/undo_workout')
+def undo_workout(day, workout_id):
+    """Revert a completed workout back to “pending.”"""
+    from config import WorkoutPlan, db
+
+    plan = WorkoutPlan.query.filter_by(
+        user_id=current_user.id,
+        day=day,
+        workout_id=workout_id
+    ).first()
+
+    if plan:
+        plan.completed = False
+        db.session.commit()
+
+    return redirect(url_for('workouts.workouts'))

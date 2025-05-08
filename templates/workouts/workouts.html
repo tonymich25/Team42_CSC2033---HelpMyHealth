@@ -19,66 +19,81 @@
                 {% for i in range(7) %}
                   {# grab the plan object so we can test .completed #}
                   {% set plan = workout_plans[i] %}
-              
-                  <div class="card{% if plan and plan.completed %} completed-card{% endif %}">
+
+                  <div class="card{% if plan and plan.completed %} completed-card{% endif %}"> 
                     <h2><b>{{ days[i] }}</b></h2>
-              
+
                     {% if not plan %}
                       <div class="card-content">
                         <h2>No workout for this day</h2>
                       </div>
-              
+
                     {% else %}
                       <div class="card-content">
-              
+
                         {% if plan.completed %}
-                          <h2>✅ Workout Completed!</h2>
+                          <h2>✅ Workout Completed!</h2> 
                         {% else %}
                           <h2>Workout: {{ plan.workout.name }}</h2>
                         {% endif %}
-              
+
                         <div class="card-body"><b>Difficulty</b>: {{ plan.workout.difficulties }}</div>
                         <div class="card-body"><b>Description</b>: {{ plan.workout.description }}</div>
-              
-                        {% if not plan.completed %}
-                          <div class="card-actions">
-                            <a class="complete" href="{{ url_for('workouts.complete_workout', day=days[i], workout_id=plan.workout.id) }}"> Mark as Completed </a>
-                            <a class="delete" href="{{ url_for('workouts.delete_workout', day=days[i], workout_id=plan.workout.id) }}"> Delete This Workout </a>
-                          </div>
-                        {% endif %}
-              
+
+                        <div class="card-actions">
+                          {% if not plan.completed %}
+                            <a class="complete"
+                               href="{{ url_for('workouts.complete_workout',
+                                                day=days[i],
+                                                workout_id=plan.workout.id) }}">
+                              Mark as Completed
+                            </a>
+                          {% else %}
+                            <a class="undo"
+                               href="{{ url_for('workouts.undo_workout',
+                                                day=days[i],
+                                                workout_id=plan.workout.id) }}">Undo</a>
+                          {% endif %}
+                          <a class="delete"
+                             href="{{ url_for('workouts.delete_workout',
+                                              day=days[i],
+                                              workout_id=plan.workout.id) }}">
+                            {% if plan.completed %}Delete{% else %}Delete This Workout{% endif %}
+                          </a>
+                        </div>
+
                       </div>
                     {% endif %}
                   </div>
                 {% endfor %}
-              </div>              
+            </div>
         </div>
 
         <div class="right-section">
 
             <h2>Set Today's Workout</h2>
-                <div class="set-container">
-                    <form method="POST">
-                        <div class="workout-form">
-                            {{ form.csrf_token() }}
-                            <div class="form-group">
-                                {{ form.day.label(class="form-label") }}
-                                {{ form.day(class="form-control") }}
-                            </div>
-                            <div class="form-group">
-                                {{ form.workout.label(class="form-label") }}
-                                {{ form.workout(class="form-control") }}
-                            </div>
-                            <div class="form-group">
-                                {{ form.difficulty.label(class="form-label") }}
-                                {{ form.difficulty(class="form-control") }}
-                            </div>
-                            <div class="form-group">
-                                {{ form.submit(class="submit-btn") }}
-                            </div>
+            <div class="set-container">
+                <form method="POST">
+                    <div class="workout-form">
+                        {{ form.csrf_token() }}
+                        <div class="form-group">
+                            {{ form.day.label(class="form-label") }}
+                            {{ form.day(class="form-control") }}
                         </div>
-                    </form>
-                </div>
+                        <div class="form-group">
+                            {{ form.workout.label(class="form-label") }}
+                            {{ form.workout(class="form-control") }}
+                        </div>
+                        <div class="form-group">
+                            {{ form.difficulty.label(class="form-label") }}
+                            {{ form.difficulty(class="form-control") }}
+                        </div>
+                        <div class="form-group">
+                            {{ form.submit(class="submit-btn") }}
+                        </div>
+                    </div>
+                </form>
+            </div>
 
             <h2>Find a Gym</h2>
             <div class="map-container">
