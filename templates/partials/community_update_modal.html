@@ -1,0 +1,54 @@
+<!-- ================================================================================== -->
+<!-- This is the frontend for the Update Community form, which allows a user to
+     update a community if they are the creator.                                        -->
+<!-- ================================================================================== -->
+
+<div id="communitycreator" class="communitycreator">
+
+    <div class="communitycreator-content">
+
+        <span class="close" onclick="window.location.href = '#'">x</span>
+        <h5>Update Your Community</h5>
+
+        <form
+            hx-post="{{ url_for('community.update_community', community_id=community.id) }}"
+            hx-trigger="submit"
+            hx-on="htmx:afterRequest: window.location.reload();"
+        >
+            {{ update_form.csrf_token() }}
+
+             <div class="form-group">
+                 {{ update_form.name.label }}<span class="text-danger">*</span>
+                 {{ update_form.name(class="form-control") }}
+             </div>
+
+            <div class="form-group">
+                 {{ update_form.description.label }}<span class="text-danger">*</span>
+                 {{ update_form.description(class="form-control") }}
+             </div>
+
+            <div class="form-group">
+                 {{ update_form.image_filename.label }}
+                 {{ update_form.image_filename(class="form-control") }}
+             </div>
+
+            <div class="form-group">
+                 {{ update_form.category.label }}<span class="text-danger">*</span>
+                 {{ update_form.category(class="form-control") }}
+             </div>
+
+            <div class="form-group">
+                 {{ update_form.difficulty.label }}<span class="text-danger">*</span>
+                 {{ update_form.difficulty(class="form-control") }}
+             </div>
+
+            <div class="form-group">
+                {{ update_form.daily_challenge.label }}
+                {{ update_form.daily_challenge(class="form-control") }}
+             </div>
+
+
+            <button type="submit" class="btn btn-primary">Update Community</button>
+        </form>
+    </div>
+</div>

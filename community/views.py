@@ -213,6 +213,81 @@ def create_community():
                            form_filter=form_filter)
 
 
+@community_bp.route('/update-community/<int:community_id>', methods=['GET', 'POST'])
+@login_required
+def update_community(community_id):
+    """
+    This function is the route for updating a community.
+    Creators of a community can update the community's information.
+
+    :return: A render of the update community form.
+             A render of the community page upon successful update.
+    """
+
+    # Retrieving the community to be updated
+    community = Community.query.filter_by(id=community_id, creatorid=current_user.get_id()).first()
+
+    if not community:
+        return "ERROR: COMMUNITY NOT FOUND"
+
+    update_form = CommunityCreatorForm()
+
+    # Pre-filling the form with current information
+    if request.method == 'GET':
+        update_form.name.data = community.name
+        update_form.description.data = community.description
+        update_form.image_filename.data = community.image_filename
+        update_form.category.data = community.category
+        update_form.difficulty.data = community.difficulty
+        update_form.daily_challenge.data = community.daily_challenge
+
+    # Updating the community information
+    elif update_form.validate_on_submit():
+        community.name = update_form.name.data
+        community.description = update_form.description.data
+        community.image_filename = update_form.image_filename.data
+        community.category = update_form.category.data
+        community.difficulty = update_form.difficulty.data
+        community.daily_challenge = update_form.daily_challenge.data
+
+        db.session.commit()
+
+        log_security_event(current_user, "COMMUNITY",
+                           f"Updated community with ID: {community_id}", "INFO")
+
+        return redirect(url_for('community.community', community_id=community_id))
+
+    return render_template('partials/community_update_modal.html',
+                           update_form=update_form,
+                           community=community)
+
+
+@community_bp.route('/delete-community/<int:community_id>', methods=['POST', 'GET'])
+@login_required
+def delete_community(community_id):
+    """
+    This function is the route for deleting a community.
+    Creators of a community can delete a community.
+
+    :return: A render of the explore communities page upon successful deletion.
+    """
+    community = Community.query.filter_by(id=community_id, creatorid=current_user.get_id()).first()
+
+    if not community:
+        return "ERROR: COMMUNITY NOT FOUND"
+
+    Post.query.filter_by(communityid=community_id).delete()
+    UserCommunity.query.filter_by(communityid=community_id).delete()
+
+    db.session.delete(community)
+    db.session.commit()
+
+    log_security_event(current_user, "COMMUNITY",
+                       f"Deleted community with ID: {community_id}", "INFO")
+
+    return redirect(url_for('community.explore'))
+
+
 @community_bp.route('/filter', methods=['GET', 'POST'])
 @login_required
 def filter_communities():
@@ -302,17 +377,22 @@ def community(community_id):
     # Retrieve number of users in the community
     member_count = UserCommunity.query.filter_by(communityid=community_id).count()
 
+    # Retrieve form for updating community
+    update_form = CommunityCreatorForm()
+
     # Rendering the community template and passing the required variables
     return render_template(
         'communities/community.html',
         community_id=community_id,
         community=community,
         in_community=in_community,
+        is_community_creator=is_community_creator,
         user=current_user,
         posts=posts,
         decrypt_title=decrypt_title,
         decrypt_body=decrypt_body,
-        member_count=member_count
+        member_count=member_count,
+        update_form=update_form
     )
 
 
@@ -387,6 +467,17 @@ def in_community(community_id):
         return True
     return False
 
+def is_community_creator(community_id):
+    """
+    This function checks if the current user is the creator of the given community.
+
+    :param community_id:
+    :return: True if the user is the community creator.
+             False otherwise.
+    """
+    community = Community.query.filter_by(id=community_id, creatorid=current_user.get_id()).first()
+
+    return community is not None
 
 #def posts():
 
@@ -499,7 +590,3 @@ def delete_post(post_id):
     # Redirecting to the community page so that it can be updated
     return redirect(url_for('community.community', community_id=community_id))
 
-
-#def update():
-
-#def delete():

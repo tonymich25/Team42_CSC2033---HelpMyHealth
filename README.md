@@ -25,3 +25,21 @@ https://www.docker.com/
 | **GUI: Clever and Interesting Design**       | (your text here)          |
 | **Testing Documentation**                    | (your text here)          |
 | **Functionality and Features**               | (your text here)          |
+
+
+**Contribution Matrix (Create, Modifty, Test, Review**
+
+| **Criteria**                        | **Lojen Al Abbas** | **Carl Andre** | **Angath Gujral** | **Jake Johnson** | **Anthony Mikhaiel** | **Jamie Todd** | **Claudia Wong** |
+|-------------------------------------|--------------------|----------------|-------------------|------------------|----------------------|----------------|------------------|
+| **Database**                        | -                  | C              | -                 | M                | -                    | M              | -                |
+| **Security and Errors**             | -                  | -              | -                 | -                | M                    | C, T           | -                |
+| **Access Control**                  | -                  | -              | -                 | -                | C                    | C              | -                |
+| **Register and Login**              | M                  | M              | C                 | M                | -                    | M              | M                |
+| **Home Page and Features**          | M                  | M              | M                 | -                | C                    | -              | R                |
+| **Account Page and Features**       | M                  | -              | -                 | M                | -                    | -              | -                |
+| **Workout Page and Features**       | M                  | C              | -                 | M                | -                    | -              | M                |
+| **Community Page and Features**     | -                  | M              | -                 | M                | C                    | -              | M                |
+| **Meal Page and Features**          | C                  | M              | M                 | -                | -                    | -              | M                |
+| **Information Page**                | -                  | -              | -                 | -                | -                    | M              | C                |
+| **GUI, Design**                     | C                  | -              | -                 | -                | -                    | -              | M                |
+| **Testing and Automated Workflows** | -                  | C              | C                 | -                | -                    | C              | M                |

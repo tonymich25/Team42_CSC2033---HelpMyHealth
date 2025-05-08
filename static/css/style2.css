@@ -13,6 +13,7 @@
     --gray-border: #E0E0E0;
     --blue: #2196F3;
     --gray-icon: #CCCCCC;
+    --red: #DC4C64;
     --topperFontSize: clamp(0.8125rem, 1.6vw, 1rem);
     --headerFontSize: clamp(1.9375rem, 3.9vw, 3.0625rem);
     --sectionPadding: clamp(3.75rem, 7.82vw, 6.25rem) 1rem;
@@ -911,7 +912,7 @@ ul li {
 }
 
 .communities .btn-create:hover {
-    color: var(--greenHighlight);
+    background-color: var(--greenHighlight);
 }
 
 .communities .joined-section {
@@ -1170,6 +1171,16 @@ ul li {
     text-decoration: none;
     display: inline-block;
     margin-top: auto
+}
+
+.community .btn-danger{
+    display: inline-block;
+    padding: 10px 16px;
+    border-radius: 8px;
+    text-decoration: none;
+    background-color: var(--red);
+    color: white;
+    margin-left: 10px;
 }
 
 @media (max-width: 768px) {
