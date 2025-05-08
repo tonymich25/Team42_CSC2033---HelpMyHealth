@@ -102,7 +102,22 @@
 |----------------------------|------------------------------------------------------------------------------|---------------------|------------------------|-----------------------------------------------------------------------------|
 | **Viewing page.**          | Page should display information about the website's purpose and the UN goal. | N/A                 | As expected.           | This information is very important and so it must be ensured that it shows. |
 
-**Logging out**
+**Security Page**
+
+| **Test Description**                                    | **Expected Outcome**                           | **Test Data** | **Actual Outcome** | **Justification**                          |
+|---------------------------------------------------------|------------------------------------------------|---------------|--------------------|--------------------------------------------|
+| **Only a security user can access the security page.**  | Security user can view event information.      | N/A           | As expected.       | Security page could hold sensitive data.   |
+| **Non-security users cannot access the security page.** | Accessing security page by url is not allowed. | N/A           | As expected.       | Security page could hold sensitive data.   |
+
+**Admin Page**
+
+| **Test Description**                              | **Expected Outcome**                                   | **Test Data**       | **Actual Outcome**     | **Justification**                                                       |
+|---------------------------------------------------|--------------------------------------------------------|---------------------|------------------------|-------------------------------------------------------------------------|
+| **Admin user can access the admin page.**         | Admin user can view and edit the database information. | N/A                 | As expected.           | This is essential for security as only admins should have this ability. |
+| **Non-admin users cannot access the admin page.** | Accessing admin page by url is not allowed.            | N/A                 | As expected.           | This is essential for security as only admins should have this ability. |
+
+
+**Logging Out**
 
 | **Test Description** | **Expected Outcome**                   | **Test Data**       | **Actual Outcome**     | **Justification**                                    |
 |----------------------|----------------------------------------|---------------------|------------------------|------------------------------------------------------|
