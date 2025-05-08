@@ -26,7 +26,7 @@
             <h2>My Created Communities</h2>
             {% if not user_created_communities %}
                 <p>You have not created any communities.</p>
-            {% else %}
+            {% endif %}
                 <div id="community-created-list-container" class="community-cards">
                     {% for community in user_created_communities %}
                         <div class="card">
@@ -38,7 +38,6 @@
                         </div>
                     {% endfor %}
                 </div>
-            {% endif %}
             <a href="#communitycreator" class="btn btn-create">
                 Create New Community
             </a>
