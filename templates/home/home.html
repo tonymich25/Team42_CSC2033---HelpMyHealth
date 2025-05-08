@@ -25,8 +25,12 @@
          <div class="col-lg-9 px-0">
            <div class="habit-wrapper">
             <h2 style="color: #0B1717;" class="mb-4">Weekly Habits</h2>
-                <p style="color: #1A7352">Your XP: <span id="xp-count">{{ xp }}</span></p>
-            <div id="habit-list-container" class="habit-list habit-frame-container">
+              <div class="xp-box mb-4">
+                <i class="bi bi-lightning-charge-fill xp-icon"></i>
+                <span class="xp-text">Your XP:</span>
+                <span id="xp-count" class="xp-count">{{ xp }}</span>
+              </div>                        
+              <div id="habit-list-container" class="habit-list habit-frame-container">
               {% for habit in habits %}
                <div class="habit-card">
                 <div class="habit-header">

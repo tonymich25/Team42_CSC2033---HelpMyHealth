@@ -121,8 +121,7 @@ def login():
             return redirect(url_for('accounts.account'))
 
         session['attempts'] += 1  # Increment attempts on failed login
-        log_security_event(current_user, "LOGIN", "Invalid Login Attempt",
-                           "WARNING")
+
         flash(
             f'Invalid email or password. Attempt {session["attempts"]} of {max_attempts}.',
             category='danger')

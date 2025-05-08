@@ -17,26 +17,41 @@
             <h2>My Workout Plan</h2>
             <div class="days">
                 {% for i in range(7) %}
-                    <div class="card">
-                        <h2><b>{{ days[i] }}</b></h2>
-                        {% if workouts[i]=="No Workout" %}
-                            <div class="card-content">
-                                <h2>No workout for this day</h2>
-                            </div>
+                  {# grab the plan object so we can test .completed #}
+                  {% set plan = workout_plans[i] %}
+              
+                  <div class="card{% if plan and plan.completed %} completed-card{% endif %}">
+                    <h2><b>{{ days[i] }}</b></h2>
+              
+                    {% if not plan %}
+                      <div class="card-content">
+                        <h2>No workout for this day</h2>
+                      </div>
+              
+                    {% else %}
+                      <div class="card-content">
+              
+                        {% if plan.completed %}
+                          <h2>✅ Workout Completed!</h2>
                         {% else %}
-                            <div class="card-content">
-                                <h2>Workout: {{ workouts[i].name }}</h2>
-                                <div class="card-body"><b>Difficulty</b>: {{workouts[i].difficulties }}</div>
-                                <div class="card-body"><b>Description</b>: {{workouts[i].description }}</div>
-                                <div class="card-actions">
-                                    <a class="complete" href="{{ url_for('workouts.complete_workout', day=(days[i]), workout_id=workouts[i].id) }}">Workout Completed!</a>
-                                    <a class="delete" href="{{ url_for('workouts.delete_workout', day=(days[i]), workout_id=workouts[i].id) }}">Delete This Workout</a>
-                                </div>
-                            </div>
+                          <h2>Workout: {{ plan.workout.name }}</h2>
                         {% endif %}
-                    </div>
+              
+                        <div class="card-body"><b>Difficulty</b>: {{ plan.workout.difficulties }}</div>
+                        <div class="card-body"><b>Description</b>: {{ plan.workout.description }}</div>
+              
+                        {% if not plan.completed %}
+                          <div class="card-actions">
+                            <a class="complete" href="{{ url_for('workouts.complete_workout', day=days[i], workout_id=plan.workout.id) }}"> Mark as Completed </a>
+                            <a class="delete" href="{{ url_for('workouts.delete_workout', day=days[i], workout_id=plan.workout.id) }}"> Delete This Workout </a>
+                          </div>
+                        {% endif %}
+              
+                      </div>
+                    {% endif %}
+                  </div>
                 {% endfor %}
-            </div>
+              </div>              
         </div>
 
         <div class="right-section">

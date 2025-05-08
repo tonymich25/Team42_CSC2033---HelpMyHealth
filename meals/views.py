@@ -8,7 +8,7 @@
 
 from datetime import datetime, timedelta, date
 from flask import Blueprint, render_template, request, redirect, jsonify
-from flask_login import current_user
+from flask_login import current_user, login_required
 from sqlalchemy import asc
 
 from config import db, Meal, WaterLog, MealPlan
@@ -18,7 +18,7 @@ meals_bp = Blueprint('meals', __name__, template_folder='meals')
 
 
 @meals_bp.route('/meals', methods=['GET', 'POST'])
-#@login_required
+@login_required
 def meals():
     """
     This function is the route for the meals page.
@@ -46,7 +46,7 @@ def meals():
 
 
 @meals_bp.route('/log_meal', methods=['POST'])
-#@login_required
+@login_required
 def log_meal():
     """
     This function is the route for logging a meal.
@@ -63,7 +63,7 @@ def log_meal():
 
 
 @meals_bp.route('/delete_meal', methods=['POST'])
-#@login_required
+@login_required
 def delete_meal():
     """
     This function is the route for deleting a meal.
@@ -78,7 +78,7 @@ def delete_meal():
     return redirect('/meals')
 
 @meals_bp.route('/add-meal', methods=['POST'])
-#@login_required
+@login_required
 def add_meal():
     """
     This function is the route for adding a new meal.
@@ -101,7 +101,7 @@ def add_meal():
 
 
 @meals_bp.route('/set-water-goal', methods=['POST'])
-#@login_required
+@login_required
 def set_water_goal():
     """
     This function is the route for setting a daily water intake goal.
@@ -116,7 +116,7 @@ def set_water_goal():
 
 
 @meals_bp.route('/add-water-log', methods=['POST'])
-#@login_required
+@login_required
 def add_water_log():
     """
     This function is the route for logging water intake.
