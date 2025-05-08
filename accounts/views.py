@@ -297,6 +297,11 @@ def account():
             tdee += 500
         calories = tdee
 
+        # Storing the calorie goal in the database
+        user = User.query.filter_by(id=current_user.id).first()
+        user.calorie_goal = calories
+        db.session.commit()
+
         # store in session so it sticks when user navigate away
         session['calc'] = {
             'age': age,

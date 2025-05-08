@@ -1,12 +1,11 @@
-
-from urllib.parse import unquote
-=======
 """
     firewall.py
 
     Provides a firewall from potential attacks.
     This module provides a method for detecting an attack and responding appropriately.
 """
+
+from urllib.parse import unquote
 
 SQL_INJECTION_INDICATORS = ["union", "select", "insert", "drop", "alter", ";", "`", "'"]
 XSS_INDICATORS = ["<script>", "<iframe>", "%3Cscript%3E", "%3Ciframe%3E"]

@@ -142,7 +142,11 @@
 
 
    // --- calorie tracker ---
-   const goalCalories = 1500;
+   {% if current_user.calorie_goal %}
+     const goalCalories = parseInt({{ current_user.calorie_goal }}, 10);
+   {% else %}
+     const goalCalories = 1500;
+   {% endif %}
    const meals = {
      breakfast: { items: [] },
      lunch:     { items: [] },
