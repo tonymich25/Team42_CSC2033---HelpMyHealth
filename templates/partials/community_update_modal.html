@@ -15,36 +15,36 @@
             hx-trigger="submit"
             hx-on="htmx:afterRequest: window.location.reload();"
         >
-            {{ update_form.csrf_token() }}
+            {{ form_update.csrf_token() }}
 
              <div class="form-group">
-                 {{ update_form.name.label }}<span class="text-danger">*</span>
-                 {{ update_form.name(class="form-control") }}
+                 {{ form_update.name.label }}<span class="text-danger">*</span>
+                 {{ form_update.name(class="form-control") }}
              </div>
 
             <div class="form-group">
-                 {{ update_form.description.label }}<span class="text-danger">*</span>
-                 {{ update_form.description(class="form-control") }}
+                 {{ form_update.description.label }}<span class="text-danger">*</span>
+                 {{ form_update.description(class="form-control") }}
              </div>
 
             <div class="form-group">
-                 {{ update_form.image_filename.label }}
-                 {{ update_form.image_filename(class="form-control") }}
+                 {{ form_update.image_filename.label }}
+                 {{ form_update.image_filename(class="form-control") }}
              </div>
 
             <div class="form-group">
-                 {{ update_form.category.label }}<span class="text-danger">*</span>
-                 {{ update_form.category(class="form-control") }}
+                 {{ form_update.category.label }}<span class="text-danger">*</span>
+                 {{ form_update.category(class="form-control") }}
              </div>
 
             <div class="form-group">
-                 {{ update_form.difficulty.label }}<span class="text-danger">*</span>
-                 {{ update_form.difficulty(class="form-control") }}
+                 {{ form_update.difficulty.label }}<span class="text-danger">*</span>
+                 {{ form_update.difficulty(class="form-control") }}
              </div>
 
             <div class="form-group">
-                {{ update_form.daily_challenge.label }}
-                {{ update_form.daily_challenge(class="form-control") }}
+                {{ form_update.daily_challenge.label }}
+                {{ form_update.daily_challenge(class="form-control") }}
              </div>
 
 
