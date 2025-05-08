@@ -230,35 +230,36 @@ def update_community(community_id):
     if not community:
         return "ERROR: COMMUNITY NOT FOUND"
 
-    update_form = CommunityCreatorForm()
+    form_update = CommunityCreatorForm()
 
     # Pre-filling the form with current information
     if request.method == 'GET':
-        update_form.name.data = community.name
-        update_form.description.data = community.description
-        update_form.image_filename.data = community.image_filename
-        update_form.category.data = community.category
-        update_form.difficulty.data = community.difficulty
-        update_form.daily_challenge.data = community.daily_challenge
+        form_update.name.data = community.name
+        form_update.description.data = community.description
+        form_update.image_filename.data = community.image_filename
+        form_update.category.data = community.category
+        form_update.difficulty.data = community.difficulty
+        form_update.daily_challenge.data = community.daily_challenge
 
     # Updating the community information
-    elif update_form.validate_on_submit():
-        community.name = update_form.name.data
-        community.description = update_form.description.data
-        community.image_filename = update_form.image_filename.data
-        community.category = update_form.category.data
-        community.difficulty = update_form.difficulty.data
-        community.daily_challenge = update_form.daily_challenge.data
+    elif form_update.validate_on_submit():
+        community.name = form_update.name.data
+        community.description = form_update.description.data
+        community.image_filename = form_update.image_filename.data
+        community.category = form_update.category.data
+        community.difficulty = form_update.difficulty.data
+        community.daily_challenge = form_update.daily_challenge.data
 
         db.session.commit()
 
         log_security_event(current_user, "COMMUNITY",
-                           f"Updated community with ID: {community_id}", "INFO")
+                           "Successfully updated community with ID: "
+                           + str(community.id), "INFO")
 
         return redirect(url_for('community.community', community_id=community_id))
 
     return render_template('partials/community_update_modal.html',
-                           update_form=update_form,
+                           form_update=form_update,
                            community=community)
 
 
@@ -283,7 +284,8 @@ def delete_community(community_id):
     db.session.commit()
 
     log_security_event(current_user, "COMMUNITY",
-                       f"Deleted community with ID: {community_id}", "INFO")
+                       "Successfully deleted community with ID: "
+                       + str(community.id), "INFO")
 
     return redirect(url_for('community.explore'))
 
@@ -378,7 +380,7 @@ def community(community_id):
     member_count = UserCommunity.query.filter_by(communityid=community_id).count()
 
     # Retrieve form for updating community
-    update_form = CommunityCreatorForm()
+    form_update = CommunityCreatorForm()
 
     # Rendering the community template and passing the required variables
     return render_template(
@@ -392,7 +394,7 @@ def community(community_id):
         decrypt_title=decrypt_title,
         decrypt_body=decrypt_body,
         member_count=member_count,
-        update_form=update_form
+        form_update=form_update
     )
 
 
