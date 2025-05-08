@@ -6,23 +6,23 @@ Flask-SQLAlchemy
 Flask-Limiter
 Flask-WTF
 Flask-Admin
-WTForms~=3.1.2
-python-dotenv~=1.0.1
+WTForms
+python-dotenv
 pyotp~=2.9.0
 psycopg2-binary
 flask_limiter
 argon2-cffi
-cryptography~=44.0.3
-matplotlib~=3.9.4
-pytest~=8.3.5
+cryptography
+matplotlib
+pytest
 
 # Flask Framework Packages
 click
-Flask~=3.1.0
+Flask
 itsdangerous
 Jinja2
 MarkupSafe
 Werkzeug
 
-sqlalchemy~=2.0.40
-freezegun~=1.5.1
+sqlalchemy
+freezegun
