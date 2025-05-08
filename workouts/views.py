@@ -7,7 +7,7 @@
 """
 
 
-from flask import Blueprint, render_template, redirect, url_for
+from flask import Blueprint, render_template, redirect, url_for, flash
 from workouts.forms import WorkoutReplaceForm
 from flask_login import current_user, login_required
 
@@ -76,23 +76,24 @@ def workouts():
         selected_difficulty = form.difficulty.data
         day = form.day.data
         # Finding the workout ID to add to the plan
-        selected_workout = Workout.query.filter_by(name=selected_workout_name,
-                                                   difficulties=selected_difficulty).first()
+        selected_workout = Workout.query.filter_by(name=selected_workout_name, difficulties=selected_difficulty).first()
         # Ensuring the selected workout exists
         if not selected_workout:
-            print('Workout does not exist.')
+            flash('That workout doesn’t exist.','warning')
             return redirect(url_for('workouts.workouts'))
         # Finding out if a workout plan for that day already exists
         plan = WorkoutPlan.query.filter_by(day=days[int(day)-1], user_id=current_user.id).first()
+
+        if plan and plan.workout_id == selected_workout.id:
+            flash('You already have that exact workout scheduled for this day.','warning')
+            return redirect(url_for('workouts.workouts'))
+
         if plan:
             plan.workout_id = selected_workout.id
-            plan.completed = False
-            db.session.commit()
         else:
             new_plan = WorkoutPlan(user_id=current_user.id, day=days[int(day)-1],
                                    workout_id=selected_workout.id)
             db.session.add(new_plan)
-        new_plan.completed = False
         db.session.commit()
         return redirect(url_for('workouts.workouts'))
 

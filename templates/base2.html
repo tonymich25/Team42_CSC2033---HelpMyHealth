@@ -79,14 +79,14 @@
       {% if current_user.role == 'sec_admin' %}
          <a class="nav-link{% if request.endpoint=='security.security' %} active{% endif %}"
             href="{{ url_for('security.security') }}">
-            <span class="material-symbols-outlined">info</span>
+            <span class="material-symbols-outlined">admin_panel_settings</span>
          </a>
       {% endif %}
 
       {% if current_user.role == 'db_admin' %}
          <a class="nav-link{% if request.endpoint=='admin.index' %} active{% endif %}"
             href="{{ url_for('admin.index') }}">
-            <span class="material-symbols-outlined">info</span>
+            <span class="material-symbols-outlined">admin_panel_settings</span>
          </a>
       {% endif %}
 
