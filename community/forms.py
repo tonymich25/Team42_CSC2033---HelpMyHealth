@@ -89,7 +89,7 @@ class PostsForm(FlaskForm):
     returns none
     """
     # Declaring the required fields for the form
-    title = StringField(validators=[DataRequired()])
-    body = TextAreaField(validators=[DataRequired()])
+    title = StringField('Title', validators=[DataRequired()])
+    body = TextAreaField('Body', validators=[DataRequired()])
     # Declaring the submit field for submitting the data
-    submit = SubmitField()
+    submit = SubmitField('Submit')
