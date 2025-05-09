@@ -1185,6 +1185,16 @@ ul li {
     margin-left: 10px;
 }
 
+.community .btn-back{
+    display: inline-block;
+    padding: 10px 16px;
+    border-radius: 8px;
+    text-decoration: none;
+    background-color: var(--dark);
+    color: white;
+    margin-left: 10px;
+}
+
 .community .btn-join {
     background-color: var(--dark);
     color: white;
@@ -1195,6 +1205,10 @@ ul li {
     text-decoration: none;
     display: inline-block;
     margin-top: auto
+}
+
+.community .btn-join:hover {
+  background-color: var(--greenHighlight);
 }
 
 .community .btn-danger{
@@ -1258,8 +1272,32 @@ ul li {
   background-color: var(--greenHighlight);
 }
 
+.update-community .btn-back {
+  background-color: var(--dark);
+  margin-top: 10px;
+}
+
 .posts .btn-success{
     margin-top: 10px;
+}
+
+.posts .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.posts .form-label {
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+
+.posts .input-field {
+  padding: 8px 10px;
+  font-size: 14px;
+  border: 1px solid var(--grey);
+  border-radius: 4px;
 }
 
 

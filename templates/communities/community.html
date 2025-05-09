@@ -55,6 +55,7 @@
                           {% endif %}">
                     Join Community
                 </button>
+                <a href="{{ url_for('community.explore') }}" class="btn btn-join">Back to Explore</a>
             </div>
 
         <!-- If user has joined the community. -->
@@ -87,6 +88,7 @@
                     <h2>You are the creator of {{ community.name }}</h2>
                     <a class="btn btn-edit" href="{{ url_for('community.update_community', community_id=community.id) }}">Update Community</a>
                     <a class="btn btn-danger" href="{{ url_for('community.delete_community', community_id=community.id) }}">Delete Community</a>
+                    <a href="{{ url_for('community.explore') }}" class="btn btn-join">Back to Explore</a>
                 </div>
             {% else %}
                 <!-- Leave the community -->
@@ -101,6 +103,7 @@
                             class="btn btn-danger">
                         Leave Community
                     </button>
+                    <a href="{{ url_for('community.explore') }}" class="btn btn-join">Back to Explore</a>
                 </div>
             {% endif %}
 
