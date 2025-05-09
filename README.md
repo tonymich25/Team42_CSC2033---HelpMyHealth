@@ -25,12 +25,12 @@ https://www.docker.com/
 | **Team Standards: Documentation**            | documentation/standards_document.md<br/><br/>Docstrings and inline comments are included for classes and methods. |
 | **Team Standards: Version Control Workflow** | documentation/standards_document.md<br/><br/>Github repository CSC2033_Team42_24-25.                              |
 | **Design & Structure**                       | documentation/standards_document.md                                                                               |
-| **GUI: Clever and Interesting Design**       | documentation/GUI.zip                                                                                             |
+| **GUI: Clever and Interesting Design**       | GUI screenshots folder                                                                                            |
 | **Testing Documentation**                    | Pytests can be found in testing folder<br/><br/>Manual tests can be found in documentation/testing.md             |
 | **Functionality and Features**               | documentation/functionality_and_features.md                                                                       |
 
 
-**Contribution Matrix (Create, Modifty, Test, Review**
+**Contribution Matrix**
 
 | **Criteria**                        | **Lojen Al Abbas** | **Carl Andre** | **Angath Gujral** | **Jake Johnson** | **Anthony Mikhaiel** | **Jamie Todd** | **Claudia Wong** |
 |-------------------------------------|--------------------|----------------|-------------------|------------------|----------------------|----------------|------------------|
