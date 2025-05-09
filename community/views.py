@@ -500,8 +500,9 @@ def create_post(community_id):
         # Creating the new post with the given details and adding it to the database
         new_post = Post(userid=current_user.id,
                         communityid=community_id,
-                        title=post_form.title,
-                        body=post_form.body)
+                        title=post_form.title.data,
+                        body=post_form.body.data)
+
         db.session.add(new_post)
         db.session.commit()
         return redirect(url_for('community.community', community_id=community_id))
@@ -524,12 +525,13 @@ def update_post(post_id):
     # Retrieving the post to be updated
     post = Post.query.filter_by(userid=current_user.get_id(), id=post_id).first()
     # Creating the posts form and validating it
-    post_form = PostsForm()
+    post_form = PostsForm(obj=post)
+
     if post_form.validate_on_submit():
 
         # Updating the post's title and body
-        post.title = post_form.title
-        post.body = post_form.body
+        post.title = post_form.title.data
+        post.body = post_form.body.data
 
         db.session.commit()
         # Redirecting back to the community page to show the updated post
