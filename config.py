@@ -39,6 +39,8 @@ app.url_map.strict_slashes = False
 app.config['SECRET_KEY'] = os.getenv('SECRET_KEY')
 app.config['RECAPTCHA_PRIVATE_KEY'] = os.getenv('RECAPTCHA_PRIVATE_KEY')
 app.config['RECAPTCHA_PUBLIC_KEY'] = os.getenv('RECAPTCHA_PUBLIC_KEY')
+app.config['DEBUG'] = True
+app.config['SQLALCHEMY_ECHO'] = True
 
 # Initialising Login Manager
 login_manager = LoginManager()
@@ -149,7 +151,7 @@ class User(db.Model, UserMixin):
     calorie_goal = db.Column(db.Integer, nullable=True)
     meal_plans = db.relationship("MealPlan", back_populates="user",
                                  foreign_keys="MealPlan.user_id")
-    workout_plans = db.relationship("WorkoutPlan", back_populates="user")
+    workout_plans = db.relationship("WorkoutPlan", back_populates="user", cascade='all, delete-orphan')
 
     # User posts
     posts = db.relationship("Post", back_populates="user")
@@ -322,7 +324,7 @@ class Community(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.Text, nullable=False)
     description = db.Column(db.Text, nullable=False)
-    user_communities = db.relationship('UserCommunity', back_populates='community')
+    user_communities = db.relationship('UserCommunity', back_populates='community', cascade='all, delete-orphan')
     posts = db.relationship("Post", order_by=Post.id, back_populates="community")
     daily_challenge = db.Column(db.Text, nullable=True)
     image_filename = db.Column(db.Text, nullable=False, default="default_community_banner.png")
@@ -365,7 +367,7 @@ class UserCommunity(db.Model):
     """
     __tablename__ = 'userCommunity'
     userid = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), primary_key=True)
-    communityid = db.Column(db.Integer, db.ForeignKey('communities.id'), primary_key=True)
+    communityid = db.Column(db.Integer, db.ForeignKey('communities.id', ondelete='CASCADE'), primary_key=True)
 
     # Relationships
     user = db.relationship('User', back_populates='user_communities')
@@ -420,7 +422,7 @@ class WorkoutPlan(db.Model):
     # Declaring the fields for the workout plans table
     id = db.Column(db.Integer, primary_key=True)
     day = db.Column(db.String(10), nullable=False)
-    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), nullable=False)
     workout_id = db.Column(db.Integer, db.ForeignKey('workouts.id'), nullable=False)
     user = db.relationship("User", foreign_keys = user_id)
     workout = db.relationship('Workout', foreign_keys = workout_id)
