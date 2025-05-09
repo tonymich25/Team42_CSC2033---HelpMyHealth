@@ -134,7 +134,7 @@ class User(db.Model, UserMixin):
     active = db.Column(db.Boolean, nullable=False, default=True)
 
     # List of the user's communities
-    user_communities = db.relationship('UserCommunity', back_populates='user')
+    user_communities = db.relationship('UserCommunity', back_populates='user', passive_deletes=True)
 
     xp = db.Column(db.Integer, nullable=False)
     current_water = db.Column(db.Integer, nullable=False)
@@ -322,7 +322,7 @@ class Community(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.Text, nullable=False)
     description = db.Column(db.Text, nullable=False)
-    user_communities = db.relationship('UserCommunity', back_populates='community', cascade='all, delete-orphan')
+    user_communities = db.relationship('UserCommunity', back_populates='community')
     posts = db.relationship("Post", order_by=Post.id, back_populates="community")
     daily_challenge = db.Column(db.Text, nullable=True)
     image_filename = db.Column(db.Text, nullable=False, default="default_community_banner.png")
