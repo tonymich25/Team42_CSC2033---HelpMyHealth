@@ -632,6 +632,17 @@ class UserView(ExtendedModelView):
     column_list = ('id', 'email', 'role', 'user_communities', 'password', 'firstname', 'lastname', 'phone', 'multifactorkey', 'multifactorenabled')
     app.config['FLASK_ADMIN_FLUID_LAYOUT'] = True if os.getenv('FLASK_ADMIN_FLUID_LAYOUT') == 'True' else False
 
+    def on_model_change(self, form, model, is_created):
+        # Only hash and update if a new password was entered
+        if form.password.data:
+            # Hash only if the password is not already hashed (optional: check length or prefix)
+            model.password = passwordHasher.hash(form.password.data)
+        else:
+            # Don't change the password if left blank
+            # Remove from form so it doesn't overwrite with empty string
+            del form.password
+
+
 class CommunityView(ExtendedModelView):
     column_display_pk = True
     column_hide_backrefs = False
