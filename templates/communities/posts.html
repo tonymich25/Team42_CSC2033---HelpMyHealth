@@ -32,5 +32,7 @@
                 {{ post_form.submit(class="btn btn-success") }}
             </div>
         </form>
+
+        <a href="{{ url_for('community.community', community_id=community.id) }}" class="btn btn-back">Back to Community</a>
     </div>
 {% endblock %}
