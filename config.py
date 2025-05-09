@@ -134,7 +134,7 @@ class User(db.Model, UserMixin):
     active = db.Column(db.Boolean, nullable=False, default=True)
 
     # List of the user's communities
-    user_communities = db.relationship('UserCommunity', back_populates='user', cascade='all, delete-orphan', passive_deletes=True)
+    user_communities = db.relationship('UserCommunity', back_populates='user')
 
     xp = db.Column(db.Integer, nullable=False)
     current_water = db.Column(db.Integer, nullable=False)
@@ -149,7 +149,7 @@ class User(db.Model, UserMixin):
     calorie_goal = db.Column(db.Integer, nullable=True)
     meal_plans = db.relationship("MealPlan", back_populates="user",
                                  foreign_keys="MealPlan.user_id")
-    workout_plans = db.relationship("WorkoutPlan", back_populates="user")
+    workout_plans = db.relationship("WorkoutPlan", back_populates="user", cascade='all, delete-orphan')
 
     # User posts
     posts = db.relationship("Post", back_populates="user")
@@ -322,7 +322,7 @@ class Community(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.Text, nullable=False)
     description = db.Column(db.Text, nullable=False)
-    user_communities = db.relationship('UserCommunity', back_populates='community', cascade='all, delete-orphan', passive_deletes=True)
+    user_communities = db.relationship('UserCommunity', back_populates='community', cascade='all, delete-orphan')
     posts = db.relationship("Post", order_by=Post.id, back_populates="community")
     daily_challenge = db.Column(db.Text, nullable=True)
     image_filename = db.Column(db.Text, nullable=False, default="default_community_banner.png")
@@ -420,7 +420,7 @@ class WorkoutPlan(db.Model):
     # Declaring the fields for the workout plans table
     id = db.Column(db.Integer, primary_key=True)
     day = db.Column(db.String(10), nullable=False)
-    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), nullable=False)
     workout_id = db.Column(db.Integer, db.ForeignKey('workouts.id'), nullable=False)
     completed = db.Column(db.Boolean, nullable=False, default=False)
     user = db.relationship("User", foreign_keys = user_id)
@@ -601,9 +601,20 @@ class UserView(ExtendedModelView):
     column_display_pk = True
     column_hide_backrefs = False
     column_list = ('id', 'email', 'role', 'user_communities', 'password',
-                   'firstname', 'lastname', 'phone', 'multifactorkey', 'multifactorenabled')
+                   'firstname', 'lastname', 'phone')
     app.config['FLASK_ADMIN_FLUID_LAYOUT'] \
         = True if os.getenv('FLASK_ADMIN_FLUID_LAYOUT') == 'True' else False
+
+    def on_model_change(self, form, model, is_created):
+        # Only hash and update if a new password was entered
+        if form.password.data:
+            # Hash only if the password is not already hashed (optional: check length or prefix)
+            model.password = passwordHasher.hash(form.password.data)
+        else:
+            # Don't change the password if left blank
+            # Remove from form so it doesn't overwrite with empty string
+            del form.password
+
 
 class CommunityView(ExtendedModelView):
     column_display_pk = True
@@ -629,9 +640,9 @@ class PostView(ExtendedModelView):
 admin = Admin(app, name='DB Admin', template_mode='bootstrap4', index_view=SecuredAdminIndexView())
 admin._menu = admin._menu[1:]
 admin.add_link(MainIndexLink(name='Home Page'))
-admin.add_view(UserView(User, db.session, name='Users'))
-admin.add_view(CommunityView(Community, db.session, endpoint='admin_community', name='Communities'))
-admin.add_view(PostView(Post, db.session, name='Community Posts'))
+admin.add_view(UserView(User, db.session, endpoint='user-panel', name='Users'))
+admin.add_view(CommunityView(Community, db.session, endpoint='community-panel', name='Communities'))
+admin.add_view(PostView(Post, db.session, endpoint='community-posts-panel', name='Community Posts'))
 
 # IMPORT BLUEPRINTS
 from home.views import home_bp
