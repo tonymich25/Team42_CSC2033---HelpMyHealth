@@ -22,7 +22,7 @@ community_bp = Blueprint('community', __name__, template_folder='templates')
 def explore():
     """
     This function is the route for the explore communities feature. The explore section is
-    loaded with pre-made communities.
+    loaded with pre-made communities. It also loads a Database and Security admin
 
     :return: A render of the communities page displaying list of communities.
     """
@@ -34,18 +34,37 @@ def explore():
     test_user = User.query.filter_by(firstname='Test').first()
     if not test_user:
         test_user = User(
-            email='testuser@example.com',
+            email='test@user.com',
             firstname='Test',
             lastname='User',
-            password='password123',
-            phone='9951234567',
-            #height=175,
-            #weight=70,
-            #age=20,
-            #gender='Male'
+            password='Password123!',
+            phone='995123001',
         )
 
+        # Preload Security and Database admins
+        db_admin = User(
+            email='db@admin.com',
+            firstname='DB',
+            lastname='Admin',
+            password='password123',
+            phone='9951234002',
+        )
+
+        sec_admin = User(
+            email='sec@admin.com',
+            firstname='Sec',
+            lastname='Admin',
+            password='Password123!',
+            phone='9951234003',
+        )
+
+        db.session.add(db_admin)
+        db.session.add(sec_admin)
         db.session.add(test_user)
+        db.session.commit()
+
+        db_admin.role = 'db_admin'
+        sec_admin.role = 'sec_admin'
         db.session.commit()
 
     # Pre-loading communities
