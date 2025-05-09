@@ -603,7 +603,7 @@ class UserView(ExtendedModelView):
     column_display_pk = True
     column_hide_backrefs = False
     column_list = ('id', 'email', 'role', 'user_communities', 'password',
-                   'firstname', 'lastname', 'phone', 'multifactorkey', 'multifactorenabled')
+                   'firstname', 'lastname', 'phone')
     app.config['FLASK_ADMIN_FLUID_LAYOUT'] \
         = True if os.getenv('FLASK_ADMIN_FLUID_LAYOUT') == 'True' else False
 
@@ -642,9 +642,9 @@ class PostView(ExtendedModelView):
 admin = Admin(app, name='DB Admin', template_mode='bootstrap4', index_view=SecuredAdminIndexView())
 admin._menu = admin._menu[1:]
 admin.add_link(MainIndexLink(name='Home Page'))
-admin.add_view(UserView(User, db.session, name='Users'))
-admin.add_view(CommunityView(Community, db.session, endpoint='admin_community', name='Communities'))
-admin.add_view(PostView(Post, db.session, name='Community Posts'))
+admin.add_view(UserView(User, db.session, endpoint='user-panel', name='Users'))
+admin.add_view(CommunityView(Community, db.session, endpoint='community-panel', name='Communities'))
+admin.add_view(PostView(Post, db.session, endpoint='community-posts-panel', name='Community Posts'))
 
 # IMPORT BLUEPRINTS
 from home.views import home_bp
