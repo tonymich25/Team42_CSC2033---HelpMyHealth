@@ -6,28 +6,37 @@
     events and HTTP security headers.
 """
 
+# pylint: disable=unused-argument
+
 from flask import Blueprint, render_template, request
+from flask_login import login_required
 from sqlalchemy import asc
 
 from config import db, SecurityLog, Log
+from decorators import allow_roles
 
+# Declaring the security page blueprint
 security_bp = Blueprint('security', __name__)
 
 
 @security_bp.route('/security')
-#@roles_required('sec_admin')
+@allow_roles('sec_admin')
+@login_required
 def security():
-    """
-    This function loads all security logs and passes the logs onto the security page.
-
-    :return: A render of the security page.
-    """
-    registration_logs = Log.query.order_by(asc('id')).all()
-    sec_logs = SecurityLog.query.order_by(asc('id')).all()
+    # Get current page numbers
+    reg_page = request.args.get('reg_page', 1, type=int)
+    sec_page = request.args.get('sec_page', 1, type=int)
+    # Entries per page
+    per_page = 25
+    # Paginate both logs
+    registration_logs = Log.query.order_by(asc('id')).paginate(page=reg_page,
+                                                               per_page=per_page, error_out=False)
+    sec_logs = SecurityLog.query.order_by(asc('id')).paginate(page=sec_page,
+                                                              per_page=per_page, error_out=False)
 
     return render_template('security/security.html',
-                           registration_logs=registration_logs,
-                           sec_logs=sec_logs)
+                           registration_logs=registration_logs, sec_logs=sec_logs,
+                           reg_page=reg_page, sec_page=sec_page)
 
 
 def log_security_event(user, event_type, description, security_type):

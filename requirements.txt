@@ -8,7 +8,7 @@ Flask-WTF
 Flask-Admin
 WTForms
 python-dotenv
-pyotp
+pyotp~=2.9.0
 psycopg2-binary
 flask_limiter
 argon2-cffi
@@ -23,3 +23,6 @@ itsdangerous
 Jinja2
 MarkupSafe
 Werkzeug
+
+sqlalchemy
+freezegun

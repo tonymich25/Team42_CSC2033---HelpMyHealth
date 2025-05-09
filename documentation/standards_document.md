@@ -32,9 +32,3 @@
 **Tooling for BackEnd Development**
 * Pylint: Linter for Python
 * Docker used to containerise and run the app
-
-**Testing**
-
-**Security**
-
-**Performance**

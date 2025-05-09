@@ -1,0 +1,57 @@
+<!-- ================================================================================== -->
+<!-- This is the frontend for the Update Community form, which allows a user to
+     update a community if they are the creator.                                        -->
+<!-- ================================================================================== -->
+
+{% extends "base2.html" %}
+
+{% block title %}Update Community{% endblock %}
+
+{% block body_class %}update-community{% endblock %}
+
+{% block content %}
+
+    <div class="update-community">
+
+        <h2>Update Community Details</h2>
+
+        <form method="POST">
+            {{ form_update.csrf_token() }}
+
+             <div class="form-group">
+                 {{ form_update.name.label }}<span class="text-danger">*</span>
+                 {{ form_update.name(class="form-control") }}
+             </div>
+
+            <div class="form-group">
+                 {{ form_update.description.label }}<span class="text-danger">*</span>
+                 {{ form_update.description(class="form-control") }}
+             </div>
+
+            <div class="form-group">
+                 {{ form_update.image_filename.label }}
+                 {{ form_update.image_filename(class="form-control") }}
+             </div>
+
+            <div class="form-group">
+                 {{ form_update.category.label }}<span class="text-danger">*</span>
+                 {{ form_update.category(class="form-control") }}
+             </div>
+
+            <div class="form-group">
+                 {{ form_update.difficulty.label }}<span class="text-danger">*</span>
+                 {{ form_update.difficulty(class="form-control") }}
+             </div>
+
+            <div class="form-group">
+                {{ form_update.daily_challenge.label }}
+                {{ form_update.daily_challenge(class="form-control") }}
+             </div>
+
+            <button type="submit" class="btn">Update Community</button>
+        </form>
+
+        <a href="{{ url_for('community.community', community_id=community.id) }}" class="btn btn-back">Back to Community</a>
+
+    </div>
+{% endblock %}

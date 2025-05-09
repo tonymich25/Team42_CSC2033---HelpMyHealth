@@ -55,6 +55,7 @@
                           {% endif %}">
                     Join Community
                 </button>
+                <a href="{{ url_for('community.explore') }}" class="btn btn-join">Back to Explore</a>
             </div>
 
         <!-- If user has joined the community. -->
@@ -65,33 +66,46 @@
                 <a class="create" href="{{ url_for('community.create_post', community_id=community_id) }}">Create a Post</a>
                 <div class="messages">
                     {% for post in posts %}
-                    <div class="card">
+                    <div class="post">
 
                         <p><b>User: {{ user.firstname }} {{ user.surname }}</b></p>
                         <p>Posted: {{ post.created }}</p>
                         <h2>Title: {{ post.title }}</h2>
                         <p>Body: {{ post.body }}</p>
 
-                        <a class="update" href="{{ url_for('community.update_post', post_id=post.id) }}">Update Post</a>
-                        <a class="delete" href="{{ url_for('community.delete_post', post_id=post.id) }}">Delete This Post</a>
+                        <div class="post-actions">
+                            <a class="btn btn-edit" href="{{ url_for('community.update_post', post_id=post.id) }}">Update</a>
+                            <a class="btn btn-edit" href="{{ url_for('community.delete_post', post_id=post.id) }}">Delete</a>
+                        </div>
                     </div>
                     {% endfor %}
                 </div>
             </div>
 
-            <!-- Leave the community -->
-            <div class="community-unjoin">
-                <h2>Leave {{ community.name }}</h2>
-                <button hx-post="{{ url_for('community.join_community') }}"
-                        hx-vals='{"community_id": {{ community_id|int }}}'
-                        hx-trigger="click"
-                        hx-target="body"
-                        hx-swap="none"
-                        hx-on="htmx:afterRequest: window.location.reload();"
-                        class="btn btn-join">
-                    Leave Community
-                </button>
-            </div>
+            {% if is_community_creator(community_id) %}
+                <!-- Creator Options -->
+                <div class="community-creator-actions">
+                    <h2>You are the creator of {{ community.name }}</h2>
+                    <a class="btn btn-edit" href="{{ url_for('community.update_community', community_id=community.id) }}">Update Community</a>
+                    <a class="btn btn-danger" href="{{ url_for('community.delete_community', community_id=community.id) }}">Delete Community</a>
+                    <a href="{{ url_for('community.explore') }}" class="btn btn-join">Back to Explore</a>
+                </div>
+            {% else %}
+                <!-- Leave the community -->
+                <div class="community-unjoin">
+                    <h2>Leave {{ community.name }}</h2>
+                    <button hx-post="{{ url_for('community.join_community') }}"
+                            hx-vals='{"community_id": {{ community_id|int }}}'
+                            hx-trigger="click"
+                            hx-target="body"
+                            hx-swap="none"
+                            hx-on="htmx:afterRequest: window.location.reload();"
+                            class="btn btn-danger">
+                        Leave Community
+                    </button>
+                    <a href="{{ url_for('community.explore') }}" class="btn btn-join">Back to Explore</a>
+                </div>
+            {% endif %}
 
         {% endif %}
     </div>

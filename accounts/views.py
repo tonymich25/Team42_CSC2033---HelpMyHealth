@@ -17,7 +17,7 @@ from argon2 import PasswordHasher
 from security.views import log_security_event
 from accounts.forms import RegistrationForm, UpdatePasswordForm, DeleteAccountForm, CalculatorForm
 from accounts.forms import LoginForm
-from config import (User, db, Log, Post, UserProgress, UserCommunity, MealPlan, MealLog,
+from config import (User, db, Log, Post, UserProgress, UserCommunity, MealPlan,
                     WorkoutPlan, UserHabits, HabitLog, WaterLog, SecurityLog)
 from datetime import datetime, timedelta
 
@@ -121,16 +121,12 @@ def login():
             return redirect(url_for('accounts.account'))
 
         session['attempts'] += 1  # Increment attempts on failed login
-        log_security_event(current_user, "LOGIN", "Invalid Login Attempt",
-                           "WARNING")
+
         flash(
             f'Invalid email or password. Attempt {session["attempts"]} of {max_attempts}.',
             category='danger')
 
         if session['attempts'] >= max_attempts:
-            log_security_event(current_user,
-                            "LOGIN", "Maximum invalid login attempts reached",
-                                "WARNING")
             flash('Your account has been locked due to too many failed login attempts.',
                   category='danger')
             return render_template('accounts/locked.html')
@@ -212,7 +208,6 @@ def delete_account():
             Post.query.filter_by(userid=current_user.id).delete()
             UserCommunity.query.filter_by(userid=current_user.id).delete()
             MealPlan.query.filter_by(user_id=current_user.id).delete()
-            MealLog.query.filter_by(userid=current_user.id).delete()
             UserHabits.query.filter_by(userid=current_user.id).delete()
             HabitLog.query.filter_by(userid=current_user.id).delete()
             WorkoutPlan.query.filter_by(user_id=current_user.id).delete()
@@ -297,6 +292,11 @@ def account():
         elif goal == 'gain':
             tdee += 500
         calories = tdee
+
+        # Storing the calorie goal in the database
+        user = User.query.filter_by(id=current_user.id).first()
+        user.calorie_goal = calories
+        db.session.commit()
 
         # store in session so it sticks when user navigate away
         session['calc'] = {

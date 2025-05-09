@@ -12,9 +12,9 @@
 
         <form
             hx-post="{{ url_for('community.create_community') }}"
-            hx-target="#community-created-list-container"
-            hx-swap="outerHTML"
-            hx-on="htmx:afterRequest: window.location.href='#'">
+            hx-trigger="submit"
+            hx-on="htmx:afterRequest: window.location.reload();"
+        >
             {{ form_create.csrf_token() }}
 
              <div class="form-group">
@@ -44,7 +44,7 @@
 
             <div class="form-group">
                 {{ form_create.daily_challenge.label }}
-                 {{ form_create.daily_challenge(class="form-control") }}
+                {{ form_create.daily_challenge(class="form-control") }}
              </div>
 
 

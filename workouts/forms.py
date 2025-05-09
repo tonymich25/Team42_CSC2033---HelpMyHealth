@@ -29,4 +29,5 @@ class WorkoutReplaceForm(FlaskForm):
     difficulty = SelectField('Difficulty', choices=[("Beginner", "Beginner"),
                                                     ("Intermediate", "Intermediate"),
                                                     ("Hard", "Hard")],validators=[DataRequired()])
+    # Declaring the submit field to submit the data
     submit = SubmitField()

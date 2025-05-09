@@ -9,7 +9,6 @@
 # pylint: disable=too-few-public-methods, too-many-locals, too-many-statements
 # pylint: disable=too-many-instance-attributes, too-many-positional-arguments
 
-
 import base64
 import os
 import secrets
@@ -19,7 +18,7 @@ from dotenv import load_dotenv
 import pyotp
 from flask import Flask, url_for, render_template, redirect
 from flask_login import LoginManager, UserMixin, current_user
-from flask_admin import  Admin
+from flask_admin import Admin
 from flask_admin import AdminIndexView
 from flask_admin.contrib.sqla import ModelView
 from flask_admin.menu import MenuLink
@@ -28,6 +27,7 @@ from flask_limiter.util import get_remote_address
 from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import MetaData
+
 
 # Loading the env file
 load_dotenv()
@@ -424,6 +424,7 @@ class WorkoutPlan(db.Model):
     day = db.Column(db.String(10), nullable=False)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), nullable=False)
     workout_id = db.Column(db.Integer, db.ForeignKey('workouts.id'), nullable=False)
+    completed = db.Column(db.Boolean, nullable=False, default=False)
     user = db.relationship("User", foreign_keys = user_id)
     workout = db.relationship('Workout', foreign_keys = workout_id)
 
@@ -436,52 +437,17 @@ class Meal(db.Model):
                 id              A unique identifier for the meal
                 name            The name of the meal
                 calories        The number of calories that the meal contains
-                ingredients     The ingredients used to make the meal
-                meal_plan_id    A foreign key to identify what plan the meal belongs to
         """
     __tablename__ = 'meals'
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), nullable=False)
     calories = db.Column(db.Integer, nullable=False)
-    ingredients = db.Column(db.Text, nullable=False)
-    meal_plan_id = db.Column(db.Integer, db.ForeignKey('mealPlans.id'), nullable=True)
-    meal_plan = db.relationship("MealPlan", back_populates="meals")
+    meal_plan = db.relationship("MealPlan", backref="mealPlans")
 
     # Declaring the constructor
-    def __init__(self, name, calories, ingredients):
+    def __init__(self, name, calories):
         self.name = name
         self.calories = calories
-        self.ingredients = ingredients
-
-
-class MealLog(db.Model):
-    """
-        Creates a MealLog in the app to be added to the database.
-
-        Attributes:
-            id              A unique identifier for the log
-            userid          A foreign key to identify the log's user
-            meal_id         A foreign key to identify the log's meal
-            calories        The number of calories logged
-            date            The date that the log is tracking for
-     """
-    __tablename__ = 'meal_logs'
-
-    id = db.Column(db.Integer, primary_key=True)
-    userid = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True)
-    meal_id = db.Column(db.Integer, db.ForeignKey('meals.id'), nullable=False)
-    calories = db.Column(db.Integer, nullable=False)
-    date = db.Column(db.Date, nullable=False)
-
-    meal = db.relationship("Meal", backref="logs")
-
-    def __init__(self, userid, meal_id, calories, date):
-        self.userid = userid
-        self.meal_id = meal_id
-        self.calories = calories
-        self.date = date
-
-
 
 
 class MealPlan(db.Model):
@@ -490,20 +456,26 @@ class MealPlan(db.Model):
 
         Attributes:
             id              A unique identifier for the meal plan
-            total_calories  The combined calories of all meals in the plan
-            user_id         A foreign key to identify the plan's user
+            meal_id         A foreign key to identify the plan
+            user_id         A foreign key to identify the user
+            meal_time       Identifies what meal of the day the meal is for.
+            date            The date for which the plan applies for.
     """
     __tablename__ = 'mealPlans'
     id = db.Column(db.Integer, primary_key=True)
-    total_calories = db.Column(db.Integer, nullable=False)
-    meals = db.relationship("Meal", back_populates="meal_plan")
+    meal_id = db.Column(db.Integer, db.ForeignKey('meals.id'))
+    meal = db.relationship("Meal", back_populates="meal_plan")
     user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True)
     user = db.relationship("User", back_populates="meal_plans")
+    meal_time = db.Column(db.String(100), nullable=False)
+    date = db.Column(db.Date, nullable=False)
 
-    def __init__(self, total_calories, meals, user):
-        self.total_calories = total_calories
-        self.meals = meals
-        self.user = user
+
+    def __init__(self, meal_id, user_id, meal_time, meal_date):
+        self.meal_id = meal_id
+        self.user_id = user_id
+        self.meal_time = meal_time
+        self.date = meal_date
 
 
 class Habit(db.Model):
@@ -610,7 +582,8 @@ class ExtendedModelView(ModelView):
     def inaccessible_callback(self, name, **kwargs):
         if current_user.is_authenticated:
             # Generate log for Unauthorised Role Access Attempt
-            #log_security_event(current_user, "ADMIN DB", "User tried to access DB Admin page" "WARNING")
+            #log_security_event(current_user,
+            # "ADMIN DB", "User tried to access DB Admin page" "WARNING")
             return render_template('errors/forbidden.html')
 
         return redirect(url_for('accounts.login'))
@@ -629,8 +602,10 @@ class SecuredAdminIndexView(AdminIndexView):
 class UserView(ExtendedModelView):
     column_display_pk = True
     column_hide_backrefs = False
-    column_list = ('id', 'email', 'role', 'user_communities', 'password', 'firstname', 'lastname', 'phone', 'multifactorkey', 'multifactorenabled')
-    app.config['FLASK_ADMIN_FLUID_LAYOUT'] = True if os.getenv('FLASK_ADMIN_FLUID_LAYOUT') == 'True' else False
+    column_list = ('id', 'email', 'role', 'user_communities', 'password',
+                   'firstname', 'lastname', 'phone', 'multifactorkey', 'multifactorenabled')
+    app.config['FLASK_ADMIN_FLUID_LAYOUT'] \
+        = True if os.getenv('FLASK_ADMIN_FLUID_LAYOUT') == 'True' else False
 
     def on_model_change(self, form, model, is_created):
         # Only hash and update if a new password was entered
@@ -646,8 +621,10 @@ class UserView(ExtendedModelView):
 class CommunityView(ExtendedModelView):
     column_display_pk = True
     column_hide_backrefs = False
-    column_list = ('id', 'name', 'description', 'daily_challenge', 'image_filename', 'difficulty', 'category', 'creatorid')
-    app.config['FLASK_ADMIN_FLUID_LAYOUT'] = True if os.getenv('FLASK_ADMIN_FLUID_LAYOUT') == 'True' else False
+    column_list = ('id', 'name', 'description', 'daily_challenge',
+                   'image_filename', 'difficulty', 'category', 'creatorid')
+    app.config['FLASK_ADMIN_FLUID_LAYOUT'] \
+        = True if os.getenv('FLASK_ADMIN_FLUID_LAYOUT') == 'True' else False
 
     can_create = False
     can_edit = True

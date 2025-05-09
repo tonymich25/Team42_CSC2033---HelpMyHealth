@@ -26,7 +26,7 @@
             <h2>My Created Communities</h2>
             {% if not user_created_communities %}
                 <p>You have not created any communities.</p>
-            {% else %}
+            {% endif %}
                 <div id="community-created-list-container" class="community-cards">
                     {% for community in user_created_communities %}
                         <div class="card">
@@ -38,7 +38,6 @@
                         </div>
                     {% endfor %}
                 </div>
-            {% endif %}
             <a href="#communitycreator" class="btn btn-create">
                 Create New Community
             </a>
@@ -79,15 +78,19 @@
                     {% include "partials/community_filter_modal.html" %}
                 </div>
 
-                {% for community in communities %}
-                    <div class="card">
-                        <img src="{{ url_for('static', filename='images/community/' + community.image_filename) }}" class="card-img-top">
-                        <div class="card-header">
-                            <h3>{{ community.name }}</h3>
+                {% if communities %}
+                    {% for community in communities %}
+                        <div class="card">
+                            <img src="{{ url_for('static', filename='images/community/' + community.image_filename) }}" class="card-img-top">
+                            <div class="card-header">
+                                <h3>{{ community.name }}</h3>
+                            </div>
+                            <a href="{{ url_for('community.community', community_id=community.id) }}" class="btn-open">Open</a>
                         </div>
-                        <a href="{{ url_for('community.community', community_id=community.id) }}" class="btn-open">Open</a>
-                    </div>
-                {% endfor %}
+                    {% endfor %}
+                {% else %}
+                    <p class="no-results-message">No communities found matching these filters.</p>
+                {% endif %}
             </div>
         </div>
 

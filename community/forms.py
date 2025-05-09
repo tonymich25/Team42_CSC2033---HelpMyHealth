@@ -16,8 +16,10 @@ class CommunityForm(FlaskForm):
     parameter FlaskForm containing title, body
     returns none
     """
+    # Declaring the form's fields
     title = StringField(validators=[DataRequired()])
     body = TextAreaField(validators=[DataRequired()])
+    # Declaring the submit field for submitting the data
     submit = SubmitField()
 
 
@@ -29,6 +31,7 @@ class CommunityCreatorForm(FlaskForm):
               daily challenge
     returns none
     """
+    # Declaring the form's fields
     name = StringField(validators=[DataRequired()])
     description = TextAreaField(validators=[DataRequired()])
     difficulty = SelectField(choices=[
@@ -50,6 +53,7 @@ class CommunityCreatorForm(FlaskForm):
         ("meditate.jpg", "Meditation"),
         ("default_community_banner.png", "Default")])
     daily_challenge = TextAreaField()
+    # Declaring the submit field for submitting the data
     submit = SubmitField()
 
 
@@ -60,6 +64,7 @@ class CommunityFilterForm(FlaskForm):
     parameter FlaskForm containing category, difficulty
     returns none
     """
+    # Declaring the form's fields
     category = SelectField(choices=[
         ("all", "All"),
         ("exercise", "Exercise & Gym"),
@@ -84,6 +89,7 @@ class PostsForm(FlaskForm):
     returns none
     """
     # Declaring the required fields for the form
-    title = StringField(validators=[DataRequired()])
-    body = TextAreaField(validators=[DataRequired()])
-    submit = SubmitField()
+    title = StringField('Title', validators=[DataRequired()])
+    body = TextAreaField('Body', validators=[DataRequired()])
+    # Declaring the submit field for submitting the data
+    submit = SubmitField('Submit')

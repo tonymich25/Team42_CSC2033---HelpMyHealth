@@ -30,7 +30,7 @@ root {
     cursor: pointer;
 }
 
-.btn-primary {
+.btn-primary, .btn-success {
     background-color: var(--greenSecondary);
     color: white;
     padding: 10px 20px;
@@ -41,10 +41,25 @@ root {
     margin-top: 20px;
 }
 
+.btn-primary:hover, .btn-success:hover {
+    background-color: var(--greenHighlight);
+}
+
 .form-group {
      margin-top: 10px;
 }
 
+.form-group label {
+  display: inline !important;
+  margin-bottom: 0 !important;
+  vertical-align: middle;
+}
+
+.form-group .text-danger {
+  display: inline !important;
+  margin-left: 4px;
+  vertical-align: middle;
+}
 
 /* --------- Community create modal ---------- */
 .communitycreator {
