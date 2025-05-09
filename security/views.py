@@ -5,6 +5,7 @@
     This module provides functionality for the security page, each error handler, logging security
     events and HTTP security headers.
 """
+import random
 
 # pylint: disable=unused-argument
 
@@ -12,7 +13,7 @@ from flask import Blueprint, render_template, request
 from flask_login import login_required
 from sqlalchemy import asc
 
-from config import db, SecurityLog, Log
+from config import db, SecurityLog, Log, User
 from decorators import allow_roles
 
 # Declaring the security page blueprint
@@ -27,12 +28,14 @@ def security():
     reg_page = request.args.get('reg_page', 1, type=int)
     sec_page = request.args.get('sec_page', 1, type=int)
     # Entries per page
-    per_page = 25
+    per_page = 15
     # Paginate both logs
     registration_logs = Log.query.order_by(asc('id')).paginate(page=reg_page,
                                                                per_page=per_page, error_out=False)
     sec_logs = SecurityLog.query.order_by(asc('id')).paginate(page=sec_page,
                                                               per_page=per_page, error_out=False)
+    # Preload security logs
+    preload_security_logs()
 
     return render_template('security/security.html',
                            registration_logs=registration_logs, sec_logs=sec_logs,
@@ -60,6 +63,29 @@ def log_security_event(user, event_type, description, security_type):
         ip_address=request.remote_addr
     )
     db.session.add(log)
+    db.session.commit()
+
+
+def preload_security_logs(num_logs=40):
+    # Make no more than 40 logs
+    if SecurityLog.query.count() > 39:
+        return
+
+    user = User.query.first()
+    # Example event types
+    event_types = ['Successful Login', 'Failed Login', 'Password Change', 'Account Locked']
+    security_types = ['INFO', 'WARNING']
+
+    # Create logs, add them to DB and commit
+    for i in range(num_logs):
+        log = SecurityLog(
+            user_id=user.id,
+            event_type=random.choice(event_types),
+            description=f"Test event {i + 1}",
+            type=random.choice(security_types),
+            ip_address=f"192.168.1.{random.randint(1, 254)}"
+        )
+        db.session.add(log)
     db.session.commit()
 
 
